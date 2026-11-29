@@ -17,6 +17,7 @@ public class EventAudioFadeout : MonoEventReactingBehaviour
         private float _fadeOutTime;
 
         public bool IsForEvent(GameEvent gameEvent) => _gameEvent == gameEvent;
+
         public GameEvent TargetEvent => _gameEvent;
         public float FadeOutTime => _fadeOutTime;
     }
@@ -63,7 +64,8 @@ public class EventAudioFadeout : MonoEventReactingBehaviour
             {
                 Debug.LogWarning(
                     $"同じGameEventが重複登録されています。GameEvent: {eventFadeout.TargetEvent}, Index: {i}",
-                    this);
+                    this
+                );
             }
         }
     }

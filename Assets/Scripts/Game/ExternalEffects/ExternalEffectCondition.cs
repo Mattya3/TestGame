@@ -3,7 +3,9 @@ using UnityEngine;
 
 public static class ExternalEffectCondition
 {
-    public static bool AreAllPlayersInputtingHorizontal(PlayersCollectionReadonlyAccess playersAccess)
+    public static bool AreAllPlayersInputtingHorizontal(
+        PlayersCollectionReadonlyAccess playersAccess
+    )
     {
         if (playersAccess == null)
             return false;

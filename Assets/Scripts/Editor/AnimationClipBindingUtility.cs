@@ -19,15 +19,14 @@ internal static class AnimationClipBindingUtility
     // 置換先の競合はカーブ種別を問わず、Path・Type・Propertyで判断する。
     public static bool HasSameTarget(EditorCurveBinding a, EditorCurveBinding b)
     {
-        return a.path == b.path && a.type == b.type &&
-               a.propertyName == b.propertyName;
+        return a.path == b.path && a.type == b.type && a.propertyName == b.propertyName;
     }
 
     public static bool IsSameSource(EditorCurveBinding a, EditorCurveBinding b)
     {
-        return HasSameTarget(a, b) &&
-               a.isPPtrCurve == b.isPPtrCurve &&
-               a.isDiscreteCurve == b.isDiscreteCurve;
+        return HasSameTarget(a, b)
+            && a.isPPtrCurve == b.isPPtrCurve
+            && a.isDiscreteCurve == b.isDiscreteCurve;
     }
 
     public static string GetCurveKind(EditorCurveBinding binding)
@@ -41,7 +40,8 @@ internal static class AnimationClipBindingUtility
     public static AnimationClipChange CreateReplacement(
         AnimationClip clip,
         Predicate<EditorCurveBinding> isSource,
-        Func<EditorCurveBinding, EditorCurveBinding> getDestination)
+        Func<EditorCurveBinding, EditorCurveBinding> getDestination
+    )
     {
         var bindings = GetBindings(clip);
         var destinations = new List<EditorCurveBinding>();
@@ -57,8 +57,10 @@ internal static class AnimationClipBindingUtility
             if (HasSameTarget(source, destination))
                 continue;
 
-            if (Array.Exists(bindings, existing => HasSameTarget(existing, destination)) ||
-                destinations.Exists(planned => HasSameTarget(planned, destination)))
+            if (
+                Array.Exists(bindings, existing => HasSameTarget(existing, destination))
+                || destinations.Exists(planned => HasSameTarget(planned, destination))
+            )
             {
                 conflicts++;
                 continue;
@@ -78,7 +80,10 @@ internal static class AnimationClipBindingUtility
     }
 
     private static Action CreateCurveMove(
-        AnimationClip clip, EditorCurveBinding source, EditorCurveBinding destination)
+        AnimationClip clip,
+        EditorCurveBinding source,
+        EditorCurveBinding destination
+    )
     {
         // 計画作成時にデータを取得し、適用時にはカーブ種別などの情報を保持する。
         if (source.isPPtrCurve)

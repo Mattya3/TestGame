@@ -17,7 +17,9 @@ public class SortingLayerController : MonoBehaviour
             _renderer = GetComponentInChildren<Renderer>();
             if (_renderer == null)
             {
-                Debug.LogError("Renderer component not found on SortingLayerController GameObject.");
+                Debug.LogError(
+                    "Renderer component not found on SortingLayerController GameObject."
+                );
                 enabled = false;
                 return;
             }

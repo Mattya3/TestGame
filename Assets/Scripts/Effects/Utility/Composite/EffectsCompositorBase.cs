@@ -184,7 +184,7 @@ public abstract class EffectsCompositorBase : MonoBehaviour, IEffectsCompositor
     public abstract void PlayEffects();
     public abstract void StopEffects();
 
-    public virtual void SetVFXFloatProperty(int propertyId, float value) 
+    public virtual void SetVFXFloatProperty(int propertyId, float value)
     {
         if (_visualEffect == null)
             return;
@@ -194,7 +194,7 @@ public abstract class EffectsCompositorBase : MonoBehaviour, IEffectsCompositor
         _visualEffect.SetFloat(propertyId, value);
     }
 
-    public virtual void SetVFXVector2Property(int propertyId, Vector2 value) 
+    public virtual void SetVFXVector2Property(int propertyId, Vector2 value)
     {
         if (_visualEffect == null)
             return;
@@ -212,11 +212,12 @@ public abstract class EffectsCompositorBase : MonoBehaviour, IEffectsCompositor
             return;
 
         var parentScale = transform.parent.lossyScale;
-        if (Mathf.Approximately(parentScale.x, 0f) ||
-            Mathf.Approximately(parentScale.y, 0f) ||
-            Mathf.Approximately(parentScale.z, 0f))
+        if (
+            Mathf.Approximately(parentScale.x, 0f)
+            || Mathf.Approximately(parentScale.y, 0f)
+            || Mathf.Approximately(parentScale.z, 0f)
+        )
         {
-            
             return;
         }
 

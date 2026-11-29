@@ -49,5 +49,4 @@ public class DeadState : UnplayableState
     {
         return "Die";
     }
-
 }

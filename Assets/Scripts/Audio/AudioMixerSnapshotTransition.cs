@@ -11,8 +11,10 @@ public class AudioMixerSnapshotTransition : MonoEventReactingBehaviour
     {
         [SerializeField]
         private GameEvent _gameEvent;
+
         [SerializeField]
         private AudioMixerSnapshot _snapshot;
+
         [SerializeField, Min(0f)]
         private float _transitionTime;
 
@@ -74,7 +76,8 @@ public class AudioMixerSnapshotTransition : MonoEventReactingBehaviour
             {
                 Debug.LogWarning(
                     $"同じGameEventが重複登録されています。GameEvent: {transition.TargetEvent}, Index: {i}",
-                    this);
+                    this
+                );
             }
         }
     }
