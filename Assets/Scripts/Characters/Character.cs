@@ -10,7 +10,7 @@ public abstract class Character : MonoEventReactingBehaviour
     public enum FacingDirectionType
     {
         Left = -1,
-        Right = 1
+        Right = 1,
     }
 
     [SerializeField]
@@ -59,10 +59,7 @@ public abstract class Character : MonoEventReactingBehaviour
     protected FacingDirectionType FacingDirection
     {
         get => _facingDirection;
-        set
-        {
-            _facingDirection = value;
-        }
+        set { _facingDirection = value; }
     }
 
     protected void _ApplyMovement(Vector2 direction)
@@ -86,13 +83,9 @@ public abstract class Character : MonoEventReactingBehaviour
         _rigidBody.AddForce(Vector2.up * deltaVy * _rigidBody.mass, ForceMode2D.Impulse);
     }
 
-    protected override void OnFailure()
-    {
-    }
+    protected override void OnFailure() { }
 
-    protected override void OnSuccess()
-    {
-    }
+    protected override void OnSuccess() { }
 
     public void Freeze()
     {
