@@ -31,7 +31,10 @@ public class SoundEffectOutput : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning($"Cannot play sound effect. AudioSource or AudioClip is null. Bus: {bus}, Clip: {clip}", this);
+            Debug.LogWarning(
+                $"Cannot play sound effect. AudioSource or AudioClip is null. Bus: {bus}, Clip: {clip}",
+                this
+            );
         }
     }
 
