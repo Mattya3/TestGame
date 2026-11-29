@@ -18,7 +18,7 @@ public class OneShotEffectsCompositor : EffectsCompositorBase
     public override void Initialize(
         SoundEffectOutput soundEffectOutput,
         CameraMutableAccess cameraAccess,
-        TransformOffsetController transformOffsetController,
+        LocalTransformOffsetController transformOffsetController,
         Renderer renderer,
         Transform instantiationParent
     )
@@ -48,7 +48,9 @@ public class OneShotEffectsCompositor : EffectsCompositorBase
         else
         {
             Coroutine playCoroutine = null;
-            playCoroutine = StartCoroutine(_CoPlayEffects(() => _playCoroutines.Remove(playCoroutine)));
+            playCoroutine = StartCoroutine(
+                _CoPlayEffects(() => _playCoroutines.Remove(playCoroutine))
+            );
             _playCoroutines.Add(playCoroutine);
         }
 
