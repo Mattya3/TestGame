@@ -31,7 +31,8 @@ internal static class AnimationClipBatchProcessor
     public static AnimationClipBatchResult Run(
         AnimationClip[] clips,
         string undoName,
-        Func<AnimationClip, AnimationClipChange> createChange)
+        Func<AnimationClip, AnimationClipChange> createChange
+    )
     {
         var result = new AnimationClipBatchResult();
         Undo.IncrementCurrentGroup();

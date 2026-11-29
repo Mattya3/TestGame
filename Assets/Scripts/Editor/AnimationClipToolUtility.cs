@@ -12,16 +12,21 @@ internal static class AnimationClipToolUtility
 
     public static bool IsEditableClip(AnimationClip clip)
     {
-        return clip != null && AssetDatabase.GetAssetPath(clip).EndsWith(
-            ".anim", StringComparison.OrdinalIgnoreCase);
+        return clip != null
+            && AssetDatabase
+                .GetAssetPath(clip)
+                .EndsWith(".anim", StringComparison.OrdinalIgnoreCase);
     }
 
     public static void ShowResult(
-        AnimationClipBatchResult result, string itemName, bool showConflicts = false)
+        AnimationClipBatchResult result,
+        string itemName,
+        bool showConflicts = false
+    )
     {
         string message =
-            $"変更したクリップ：{result.ChangedClips} 個\n" +
-            $"置換した{itemName}：{result.ChangedItems} 件\n";
+            $"変更したクリップ：{result.ChangedClips} 個\n"
+            + $"置換した{itemName}：{result.ChangedItems} 件\n";
 
         if (showConflicts)
         {

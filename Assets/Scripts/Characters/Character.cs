@@ -11,7 +11,7 @@ public abstract class Character : MonoEventReactingBehaviour
     public enum FacingDirectionType
     {
         Left = -1,
-        Right = 1
+        Right = 1,
     }
 
     [SerializeField]
@@ -52,7 +52,7 @@ public abstract class Character : MonoEventReactingBehaviour
         _isInitialized = true;
     }
 
-    protected virtual void Update() {}
+    protected virtual void Update() { }
 
     protected virtual void LateUpdate()
     {
@@ -97,13 +97,9 @@ public abstract class Character : MonoEventReactingBehaviour
         _rigidBody.AddForce(Vector2.up * deltaVy * _rigidBody.mass, ForceMode2D.Impulse);
     }
 
-    protected override void OnFailure()
-    {
-    }
+    protected override void OnFailure() { }
 
-    protected override void OnSuccess()
-    {
-    }
+    protected override void OnSuccess() { }
 
     protected void FreezePhysics()
     {
@@ -135,7 +131,6 @@ public abstract class Character : MonoEventReactingBehaviour
     {
         EffectsPlayer.Stop(effectKey);
     }
-    
 
     public Bounds Bounds => _collider.bounds;
 
