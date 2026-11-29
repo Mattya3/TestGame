@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+[RequireComponent(typeof(PlayersCollectionReadonlyAccess))]
+[RequireComponent(typeof(PlayersCollectionMutableAccess))]
 public class ExternalEffectManager : MonoBehaviour
 {
     [SerializeField]
@@ -14,39 +16,42 @@ public class ExternalEffectManager : MonoBehaviour
         .ExternalEffectType
         .None;
 
-    private IEnumerator Start()
+    private PlayersCollectionReadonlyAccess _playersReadonlyAccess;
+    private PlayersCollectionMutableAccess _playersMutableAccess;
+
+    private void Awake()
     {
-        Player[] players = null;
-        yield return new WaitUntil(() =>
-        {
-            players = FindObjectsByType<Player>(FindObjectsSortMode.InstanceID);
-            return players.Length == Constants.PLAYER_COUNT;
-        });
-        Initialize(players);
+        _playersReadonlyAccess = GetComponent<PlayersCollectionReadonlyAccess>();
+        _playersMutableAccess = GetComponent<PlayersCollectionMutableAccess>();
     }
 
-    private void Initialize(IReadOnlyList<Player> players)
+    private void Start()
     {
-        if (players == null)
-        {
-            Debug.LogError("players が null です。", this);
-            return;
-        }
+        Initialize();
+    }
 
-        for (int i = 0; i < players.Count; i++)
+    private void Initialize()
+    {
+        for (int i = 0; i < _playersMutableAccess.Count; i++)
         {
-            Player player = players[i];
-            if (player == null)
-                continue;
-
             Constants.ExternalEffectType effectType = _GetExternalEffectType(i);
-            IExternalEffect externalEffect = ExternalEffectFactory.Create(effectType, players, i);
-            if (player.ExternalEffectApplier == null)
+            IExternalEffectTarget target = _playersMutableAccess.CreatePlayerExternalEffectTarget(
+                i
+            );
+            if (target == null)
             {
-                Debug.LogError("PlayerExternalEffectApplier が初期化されていません。", player);
+                Debug.LogError(
+                    $"Failed to create external effect target for player at index {i}.",
+                    this
+                );
                 continue;
             }
-            player.ExternalEffectApplier.SetExternalEffect(externalEffect);
+            IExternalEffect externalEffect = ExternalEffectFactory.Create(
+                effectType,
+                _playersReadonlyAccess,
+                target
+            );
+            _playersMutableAccess.SetExternalEffect(i, externalEffect);
         }
     }
 

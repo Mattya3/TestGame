@@ -5,7 +5,7 @@ using UnityEngine;
 using static Constants;
 
 [RequireComponent(typeof(GameManagerMutableAccess))]
-public class PlayersManager : MonoBehaviour, IPlayersCollection
+public class PlayersCollection : MonoBehaviour, IPlayersCollection
 {
     private List<Player> _players = new List<Player>();
     private GameManagerMutableAccess _gameManagerAccess;
@@ -27,7 +27,7 @@ public class PlayersManager : MonoBehaviour, IPlayersCollection
 
     private bool _isInitialized = false;
 
-    public bool AreAllPlayersAlive { get; private set; } = true;
+    private bool _areAllPlayersAlive = true;
 
     private void Awake()
     {
@@ -115,7 +115,7 @@ public class PlayersManager : MonoBehaviour, IPlayersCollection
         if (_isInitialized)
             return;
 
-        foreach(var player in _players)
+        foreach (var player in _players)
             player.EnsureInitialized();
 
         _isInitialized = true;
@@ -132,7 +132,6 @@ public class PlayersManager : MonoBehaviour, IPlayersCollection
             return;
 
         _players.Add(player);
-        _aliveFlagsList.Add(true);
         player.OnDied += (reason) =>
         {
             _HandlePlayerDeath(player, reason);
@@ -145,20 +144,18 @@ public class PlayersManager : MonoBehaviour, IPlayersCollection
 
     private void _HandlePlayerDeath(Player deadPlayer, DeathReason deathReason)
     {
-        if (!AreAllPlayersAlive)
+        if (!_areAllPlayersAlive)
             return;
+        _areAllPlayersAlive = false;
 
-        _SetPlayersDead();
         _FreezeAllPlayers();
         _gameManagerAccess.HandleFailure();
     }
 
     private void _HandlePlayerGoal(Player player)
     {
-        if (!AreAllPlayersAlive)
+        if (!_areAllPlayersAlive)
             return;
-
-        player.Freeze();
 
         if (!_AllPlayersReachedGoal())
             return;
@@ -166,16 +163,11 @@ public class PlayersManager : MonoBehaviour, IPlayersCollection
         _gameManagerAccess.HandleSuccess();
     }
 
-    private void _SetPlayersDead()
-    {
-        AreAllPlayersAlive = false;
-    }
-
     private void _FreezeAllPlayers()
     {
         foreach (var player in _players)
         {
-            player.EnterFrozenState();
+            player.Freeze();
         }
     }
 
@@ -236,5 +228,21 @@ public class PlayersManager : MonoBehaviour, IPlayersCollection
             }
             return _aliveFlagsReadOnly;
         }
+    }
+
+    public IExternalEffectTarget CreatePlayerExternalEffectTarget(int index)
+    {
+        if (index < 0 || index >= _players.Count)
+            throw new System.ArgumentOutOfRangeException(nameof(index));
+
+        return new Player.PlayerExternalEffectTarget(_players[index]);
+    }
+
+    public void SetExternalEffect(int index, IExternalEffect externalEffect)
+    {
+        if (index < 0 || index >= _players.Count)
+            throw new System.ArgumentOutOfRangeException(nameof(index));
+
+        _players[index].SetExternalEffect(externalEffect);
     }
 }

@@ -13,17 +13,15 @@ public partial class Player : Character
     private IPlayerState _currentState;
 
     private PlayerExternalEffectApplier _externalEffectApplier;
-    private bool _isAlive = true;
     private Vector2 _inputDirection;
+    private Func<Vector2, Vector2> _inputDirectionConversion;
     private IPlayerStateContext _stateContext;
 
-    private AnimationTransitions _animationTransitions;
     private StageSceneContextReadonlyAccess _stageContextAccess;
 
-    public bool IsInGoalState => _currentState is GoalState;
-    public bool IsAlive => _isAlive;
+    public bool IsInGoalState => _currentState?.HasReachedGoal ?? false;
+    public bool IsAlive => _currentState?.IsAlive ?? true;
     public Vector2 InputDirection => _inputDirection;
-    public IExternalEffectApplier ExternalEffectApplier => _externalEffectApplier;
 
     protected override void Awake()
     {
@@ -33,14 +31,6 @@ public partial class Player : Character
 
         _stateContext = new StateContext(this);
         _externalEffectApplier = new PlayerExternalEffectApplier();
-
-        _animationTransitions = GetComponentInChildren<AnimationTransitions>();
-        if (_animationTransitions == null)
-        {
-            Debug.LogError("AnimationTransitions component not found in Player's children.");
-            enabled = false;
-            return;
-        }
     }
 
     protected override void Start()
@@ -54,18 +44,23 @@ public partial class Player : Character
         _ChangeState(_CreateInitialState());
     }
 
-    protected override void _Move()
+    protected override void Update()
     {
+        base.Update();
+        _currentState?.Update(_inputDirection);
+    }
+
+    protected override string GetAnimationName()
+    {
+        return _currentState?.GetAnimationName() ?? AnimationTransitions.IGNORED_ANIMATION_NAME;
+    }
+
+    protected override void FixedUpdate()
+    {
+        base.FixedUpdate();
         // memo: このメソッドはここではない気がするが(character側にこれを置きたい), 次issueで対応
         _externalEffectApplier.UpdateEffectState();
-
-        if (_currentState == null)
-            return;
-
-        _currentState.OnMove(_inputDirection);
-
-        _animationTransitions.SetFacingDirection(FacingDirection);
-        _animationTransitions.Play(_currentState.GetAnimationName());
+        _currentState?.FixedUpdate(_inputDirection);
     }
 
     protected override void OnGamePlayStart()
@@ -80,45 +75,37 @@ public partial class Player : Character
         inputSetup.Setup(playerIndex);
     }
 
-    public void OnMove(InputAction.CallbackContext context)
+    public void OnMoveInput(InputAction.CallbackContext context)
     {
         _inputDirection = context.ReadValue<Vector2>();
     }
 
-    public void OnJump(InputAction.CallbackContext context)
+    public void OnJumpInput(InputAction.CallbackContext context)
     {
         if (!context.performed)
             return;
-        if (_currentState == null)
-            return;
 
-        _currentState.OnJump();
+        _currentState?.OnJumpInput();
     }
 
     public void Die(DeathReason deathReason)
     {
-        if (_currentState == null)
-            return;
-
-        _currentState.Die(deathReason);
+        _currentState?.Die(deathReason);
     }
 
     public void Goal()
     {
-        if (_currentState == null)
-            return;
-
-        _currentState.Goal();
+        _currentState?.Goal();
     }
 
-    public void EnterFrozenState()
+    public void Freeze()
     {
-        if (_currentState == null)
-            return;
-        if (_currentState is UnplayableState)
-            return;
+        _currentState?.Freeze();
+    }
 
-        _ChangeState(new FrozenState(_stateContext));
+    public void SetExternalEffect(IExternalEffect externalEffect)
+    {
+        _externalEffectApplier.SetExternalEffect(externalEffect);
     }
 
     private void _ChangeState(IPlayerState nextState)
@@ -136,18 +123,16 @@ public partial class Player : Character
 
     private void _MoveByInput(Vector2 inputDirection)
     {
-        Vector2 direction = _externalEffectApplier.GetMoveDirection(inputDirection);
+        Vector2 direction =
+            _inputDirectionConversion != null
+                ? _inputDirectionConversion(inputDirection)
+                : inputDirection;
         _ApplyMovement(direction);
-    }
-
-    private bool _IsGrounded()
-    {
-        return _groundDetector.IsGrounded();
     }
 
     private bool _TryJump()
     {
-        if (!_IsGrounded())
+        if (!IsGrounded())
             return false;
 
         _ApplyJump();
@@ -156,33 +141,12 @@ public partial class Player : Character
 
     private void _NotifyDied(DeathReason deathReason)
     {
-        _isAlive = false;
         OnDied?.Invoke(deathReason);
     }
 
     private void _NotifyGoalReached()
     {
         OnGoal?.Invoke(this);
-    }
-
-    private void _SetAnimatorSpeed(float speed)
-    {
-        _animationTransitions.SetAnimatorSpeed(speed);
-    }
-
-    private void _SetAnimatorUpdateMode(AnimatorUpdateMode updateMode)
-    {
-        _animationTransitions.SetAnimatorUpdateMode(updateMode);
-    }
-
-    private void _PlayCharacterEffect(string effectKey)
-    {
-        EffectsPlayer.Play(effectKey, FacingDirection);
-    }
-
-    private void _StopCharacterEffect(string effectKey)
-    {
-        EffectsPlayer.Stop(effectKey);
     }
 
     private IPlayerState _CreateInitialState()
