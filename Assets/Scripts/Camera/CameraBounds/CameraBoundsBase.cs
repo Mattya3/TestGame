@@ -25,7 +25,7 @@ public class CameraBoundsBase : MonoBehaviour, ICameraBounds
         DrawGizmos();
     }
 
-    public virtual void EnsureInitialized() {}
+    public virtual void EnsureInitialized() { }
 
     public virtual Vector3 Bound(Vector3 pos, Vector3 originalPos, Camera camera)
     {
@@ -36,7 +36,7 @@ public class CameraBoundsBase : MonoBehaviour, ICameraBounds
         );
     }
 
-    public virtual void DrawGizmos() {}
+    public virtual void DrawGizmos() { }
 
     protected bool FreezeX => _freezeX;
     protected bool FreezeY => _freezeY;

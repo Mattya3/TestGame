@@ -20,7 +20,9 @@ public class HoleMaskController : MonoUIImageMaterialAccessBehaviour
     private static readonly int ColorID = Shader.PropertyToID("_BaseColor");
     private static readonly int MaskThresholdID = Shader.PropertyToID("_MaskThreshold");
     private static readonly int CameraAspectID = Shader.PropertyToID("_CameraAspect");
-    private static readonly int ViewportRectPositionID = Shader.PropertyToID("_ViewportRectPosition");
+    private static readonly int ViewportRectPositionID = Shader.PropertyToID(
+        "_ViewportRectPosition"
+    );
     private static readonly int ViewportRectSizeID = Shader.PropertyToID("_ViewportRectSize");
     private static readonly int[] TargetViewportPositionIDs = new int[MAX_NUM_TARGETS]
     {
@@ -53,9 +55,7 @@ public class HoleMaskController : MonoUIImageMaterialAccessBehaviour
     {
         if (!material.HasProperty(ColorID))
         {
-            Debug.LogError(
-                $"Material {material.name} does not have a property named '_Color'."
-            );
+            Debug.LogError($"Material {material.name} does not have a property named '_Color'.");
             return false;
         }
         if (!material.HasProperty(MaskThresholdID))
@@ -118,8 +118,14 @@ public class HoleMaskController : MonoUIImageMaterialAccessBehaviour
             return;
 
         material.SetFloat(CameraAspectID, _cameraAccess.AspectRatio);
-        material.SetVector(ViewportRectPositionID, new Vector2(_cameraAccess.ViewportRect.x, _cameraAccess.ViewportRect.y));
-        material.SetVector(ViewportRectSizeID, new Vector2(_cameraAccess.ViewportRect.width, _cameraAccess.ViewportRect.height));
+        material.SetVector(
+            ViewportRectPositionID,
+            new Vector2(_cameraAccess.ViewportRect.x, _cameraAccess.ViewportRect.y)
+        );
+        material.SetVector(
+            ViewportRectSizeID,
+            new Vector2(_cameraAccess.ViewportRect.width, _cameraAccess.ViewportRect.height)
+        );
 
         var enabledList = _target.AreEnabled;
         var screenPositionsList = _target.ViewportPositions;

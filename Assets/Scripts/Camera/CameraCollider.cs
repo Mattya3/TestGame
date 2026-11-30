@@ -14,7 +14,9 @@ public class CameraCollider : MonoBehaviour
         _colliders = GetComponentsInChildren<Collider2D>();
         if (_colliders.Length != EXPECTED_COLLIDER_COUNT)
         {
-            Debug.LogError($"Expected {EXPECTED_COLLIDER_COUNT} colliders, but found {_colliders.Length}");
+            Debug.LogError(
+                $"Expected {EXPECTED_COLLIDER_COUNT} colliders, but found {_colliders.Length}"
+            );
             return;
         }
         if (_colliders[0] == null || _colliders[1] == null)
@@ -35,11 +37,27 @@ public class CameraCollider : MonoBehaviour
         var rightColliderBounds = _colliders[1].bounds;
         float screenHalfHeight = 2f * camera.orthographicSize;
         float screenHalfWidth = screenHalfHeight * camera.aspect;
-        float leftColliderX = camera.transform.position.x - screenHalfWidth / 2f - leftColliderBounds.extents.x - ALIGNMENT_MARGIN;
-        float rightColliderX = camera.transform.position.x + screenHalfWidth / 2f + rightColliderBounds.extents.x + ALIGNMENT_MARGIN;
+        float leftColliderX =
+            camera.transform.position.x
+            - screenHalfWidth / 2f
+            - leftColliderBounds.extents.x
+            - ALIGNMENT_MARGIN;
+        float rightColliderX =
+            camera.transform.position.x
+            + screenHalfWidth / 2f
+            + rightColliderBounds.extents.x
+            + ALIGNMENT_MARGIN;
 
-        _colliders[0].transform.position = new Vector3(leftColliderX, camera.transform.position.y, _colliders[0].transform.position.z);
-        _colliders[1].transform.position = new Vector3(rightColliderX, camera.transform.position.y, _colliders[1].transform.position.z);
+        _colliders[0].transform.position = new Vector3(
+            leftColliderX,
+            camera.transform.position.y,
+            _colliders[0].transform.position.z
+        );
+        _colliders[1].transform.position = new Vector3(
+            rightColliderX,
+            camera.transform.position.y,
+            _colliders[1].transform.position.z
+        );
     }
 
     public void EnableColliders(bool enable)

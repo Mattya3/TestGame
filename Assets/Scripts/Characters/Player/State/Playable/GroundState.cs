@@ -43,7 +43,7 @@ public class GroundState : PlayableState
     {
         if (!Context.TryJump())
             return;
-        
+
         Context.PlayCharacterEffect(_EFFECT_KEY_JUMP);
         Context.ChangeState(new AirState(Context));
     }

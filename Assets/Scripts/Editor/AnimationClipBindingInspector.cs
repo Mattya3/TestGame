@@ -7,8 +7,7 @@ public static class AnimationClipBindingInspector
     [MenuItem("Tools/Log Selected Animation Clip Bindings")]
     private static void LogSelectedBindings()
     {
-        var clips =
-            AnimationClipToolUtility.GetSelectedClips();
+        var clips = AnimationClipToolUtility.GetSelectedClips();
 
         if (clips.Length == 0)
         {
@@ -33,7 +32,8 @@ public static class AnimationClipBindingInspector
         StringBuilder text,
         string category,
         EditorCurveBinding[] bindings,
-        bool isObjectReference)
+        bool isObjectReference
+    )
     {
         text.AppendLine($"\n【{category}】");
 
@@ -43,9 +43,9 @@ public static class AnimationClipBindingInspector
                 continue;
 
             text.AppendLine(
-                $"Path: \"{binding.path}\" | " +
-                $"Type: {binding.type?.FullName} | " +
-                $"Property: {binding.propertyName}"
+                $"Path: \"{binding.path}\" | "
+                    + $"Type: {binding.type?.FullName} | "
+                    + $"Property: {binding.propertyName}"
             );
         }
     }

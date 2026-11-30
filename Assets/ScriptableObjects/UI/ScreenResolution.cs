@@ -1,6 +1,9 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "ScreenResolution", menuName = "Scriptable Objects/UI/ScreenResolution")]
+[CreateAssetMenu(
+    fileName = "ScreenResolution",
+    menuName = "Scriptable Objects/UI/ScreenResolution"
+)]
 public class ScreenResolution : ScriptableObject
 {
     [SerializeField]

@@ -51,12 +51,12 @@ public class GameEventHub : MonoBehaviour, IAccessTarget
 
         _eventActions[gameEvent] -= eventAction;
     }
-    
+
     public void RegisterArgumentedEventAction(Action<GameEvent> eventAction)
     {
         _argumentedEventActions += eventAction;
     }
-    
+
     public void UnregisterArgumentedEventAction(Action<GameEvent> eventAction)
     {
         _argumentedEventActions -= eventAction;

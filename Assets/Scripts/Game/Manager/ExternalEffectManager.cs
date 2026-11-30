@@ -35,13 +35,22 @@ public class ExternalEffectManager : MonoBehaviour
         for (int i = 0; i < _playersMutableAccess.Count; i++)
         {
             Constants.ExternalEffectType effectType = _GetExternalEffectType(i);
-            IExternalEffectTarget target = _playersMutableAccess.CreatePlayerExternalEffectTarget(i);
+            IExternalEffectTarget target = _playersMutableAccess.CreatePlayerExternalEffectTarget(
+                i
+            );
             if (target == null)
             {
-                Debug.LogError($"Failed to create external effect target for player at index {i}.", this);
+                Debug.LogError(
+                    $"Failed to create external effect target for player at index {i}.",
+                    this
+                );
                 continue;
             }
-            IExternalEffect externalEffect = ExternalEffectFactory.Create(effectType, _playersReadonlyAccess, target);
+            IExternalEffect externalEffect = ExternalEffectFactory.Create(
+                effectType,
+                _playersReadonlyAccess,
+                target
+            );
             _playersMutableAccess.SetExternalEffect(i, externalEffect);
         }
     }

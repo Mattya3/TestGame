@@ -123,7 +123,10 @@ public partial class Player : Character
 
     private void _MoveByInput(Vector2 inputDirection)
     {
-        Vector2 direction = _inputDirectionConversion != null ? _inputDirectionConversion(inputDirection) : inputDirection;
+        Vector2 direction =
+            _inputDirectionConversion != null
+                ? _inputDirectionConversion(inputDirection)
+                : inputDirection;
         _ApplyMovement(direction);
     }
 

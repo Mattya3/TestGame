@@ -5,7 +5,10 @@ public sealed class ReverseGravityExternalEffect : IExternalEffect
     private readonly PlayersCollectionReadonlyAccess _players;
     private readonly IExternalEffectTarget _target;
 
-    public ReverseGravityExternalEffect(PlayersCollectionReadonlyAccess playersAccess, IExternalEffectTarget target)
+    public ReverseGravityExternalEffect(
+        PlayersCollectionReadonlyAccess playersAccess,
+        IExternalEffectTarget target
+    )
     {
         _players = playersAccess;
         _target = target;

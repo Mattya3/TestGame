@@ -48,7 +48,9 @@ public class OneShotEffectsCompositor : EffectsCompositorBase
         else
         {
             Coroutine playCoroutine = null;
-            playCoroutine = StartCoroutine(_CoPlayEffects(() => _playCoroutines.Remove(playCoroutine)));
+            playCoroutine = StartCoroutine(
+                _CoPlayEffects(() => _playCoroutines.Remove(playCoroutine))
+            );
             _playCoroutines.Add(playCoroutine);
         }
 

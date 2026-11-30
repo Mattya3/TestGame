@@ -15,11 +15,13 @@ public class LocalTransformOffsetController : MonoBehaviour, IAnimationWindowPre
     // Animatorから操作できるようSerializedFieldを付与
     [SerializeField, HideInInspector]
     private Vector3 _animationPositionOffset = Vector3.zero;
+
     [SerializeField, HideInInspector]
     private Vector3 _animationRotationOffset = Vector3.zero;
+
     [SerializeField, HideInInspector]
     private Vector3 _animationScaleOffset = Vector3.one;
-    
+
     private Vector3 _defaultLocalPosition;
     private Quaternion _defaultLocalRotation;
     private Vector3 _defaultLocalScale;
@@ -73,13 +75,12 @@ public class LocalTransformOffsetController : MonoBehaviour, IAnimationWindowPre
         _ResetToDefaultLocalTransform();
     }
 
-    public Playable BuildPreviewGraph(
-        PlayableGraph graph, Playable input)
+    public Playable BuildPreviewGraph(PlayableGraph graph, Playable input)
     {
         return input;
     }
 
-    public void UpdatePreviewGraph(PlayableGraph graph) {}
+    public void UpdatePreviewGraph(PlayableGraph graph) { }
 
     private void OnDisable()
     {
@@ -90,7 +91,7 @@ public class LocalTransformOffsetController : MonoBehaviour, IAnimationWindowPre
     {
         if (!_isDirty)
             return;
-            
+
         if (Application.IsPlaying(gameObject) || _isPreviewing)
             _ApplyOffsets();
     }
@@ -128,9 +129,15 @@ public class LocalTransformOffsetController : MonoBehaviour, IAnimationWindowPre
         if (_targetTransform == null)
             return;
 
-        _targetTransform.localPosition = _defaultLocalPosition + _effectPositionOffset + _animationPositionOffset;
-        _targetTransform.localRotation = _defaultLocalRotation * Quaternion.Euler(_effectRotationOffset + _animationRotationOffset);
-        _targetTransform.localScale = Vector3.Scale(_defaultLocalScale, Vector3.Scale(_effectScaleOffset, _animationScaleOffset));
+        _targetTransform.localPosition =
+            _defaultLocalPosition + _effectPositionOffset + _animationPositionOffset;
+        _targetTransform.localRotation =
+            _defaultLocalRotation
+            * Quaternion.Euler(_effectRotationOffset + _animationRotationOffset);
+        _targetTransform.localScale = Vector3.Scale(
+            _defaultLocalScale,
+            Vector3.Scale(_effectScaleOffset, _animationScaleOffset)
+        );
         _isDirty = false;
     }
 }

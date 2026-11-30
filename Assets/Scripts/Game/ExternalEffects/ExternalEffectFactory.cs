@@ -12,20 +12,11 @@ public static class ExternalEffectFactory
         switch (externalEffectType)
         {
             case Constants.ExternalEffectType.ReverseInput:
-                return new ReverseInputExternalEffect(
-                    playersAccess,
-                    target
-                );
+                return new ReverseInputExternalEffect(playersAccess, target);
             case Constants.ExternalEffectType.ReverseGravity:
-                return new ReverseGravityExternalEffect(
-                    playersAccess,
-                    target
-                );
+                return new ReverseGravityExternalEffect(playersAccess, target);
             case Constants.ExternalEffectType.StopVerticalMovement:
-                return new StopVerticalMovementExternalEffect(
-                    playersAccess,
-                    target
-                );
+                return new StopVerticalMovementExternalEffect(playersAccess, target);
             case Constants.ExternalEffectType.None:
             default:
                 return new NoneExternalEffect();

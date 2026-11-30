@@ -1,16 +1,24 @@
-﻿using UnityEngine;
+﻿using System;
 using System.Collections.Generic;
-using System;
+using UnityEngine;
 
 public class AnimationTransitions : MonoBehaviour
 {
     public static string IGNORED_ANIMATION_NAME = "";
 
-    private static string _FacingDirectionToString(Character.FacingDirectionType facingDirection) => facingDirection == Character.FacingDirectionType.Left ? "L" : "R";
+    private static string _FacingDirectionToString(Character.FacingDirectionType facingDirection) =>
+        facingDirection == Character.FacingDirectionType.Left ? "L" : "R";
 
-    private static int _AnimatorStateToHash(string stateName, Character.FacingDirectionType facingDirection) => Animator.StringToHash($"Base Layer.{stateName}_{_FacingDirectionToString(facingDirection)}");
+    private static int _AnimatorStateToHash(
+        string stateName,
+        Character.FacingDirectionType facingDirection
+    ) =>
+        Animator.StringToHash(
+            $"Base Layer.{stateName}_{_FacingDirectionToString(facingDirection)}"
+        );
 
-    private static int _TransitionToHash(string source, string destination) => Animator.StringToHash($"{source}->{destination}");
+    private static int _TransitionToHash(string source, string destination) =>
+        Animator.StringToHash($"{source}->{destination}");
 
     [Serializable]
     private struct TransitionOneShot
@@ -48,25 +56,31 @@ public class AnimationTransitions : MonoBehaviour
     {
         Initial,
         Loop,
-        OneShot
+        OneShot,
     }
 
     private string _desiredAnimationName = IGNORED_ANIMATION_NAME;
     private string _currentOneShotAnimation = IGNORED_ANIMATION_NAME;
     private Phase _currentPhase;
     private List<Phase> _phaseInstances = new List<Phase>();
-    private Character.FacingDirectionType _currentFacingDirection = Character.FacingDirectionType.Right;
+    private Character.FacingDirectionType _currentFacingDirection = Character
+        .FacingDirectionType
+        .Right;
     private Dictionary<int, string> _transitionMap = new Dictionary<int, string>();
 
     private void Awake()
     {
         if (_animator == null)
         {
-            Debug.LogWarning($"Animator is not assigned in {nameof(AnimationTransitions)} on {gameObject.name}. Attempting to find Animator component.");
+            Debug.LogWarning(
+                $"Animator is not assigned in {nameof(AnimationTransitions)} on {gameObject.name}. Attempting to find Animator component."
+            );
             _animator = GetComponent<Animator>();
             if (_animator == null)
             {
-                Debug.LogError($"Animator component not found on {gameObject.name}. Please assign an Animator in the inspector.");
+                Debug.LogError(
+                    $"Animator component not found on {gameObject.name}. Please assign an Animator in the inspector."
+                );
                 enabled = false;
                 return;
             }
@@ -84,7 +98,9 @@ public class AnimationTransitions : MonoBehaviour
             if (!_transitionMap.ContainsKey(hash))
                 _transitionMap.Add(hash, transition.OneShot);
             else
-                Debug.LogWarning($"Duplicate transition from {transition.Source} to {transition.Destination} found in {nameof(AnimationTransitions)} on {gameObject.name}. Only the first one will be used.");
+                Debug.LogWarning(
+                    $"Duplicate transition from {transition.Source} to {transition.Destination} found in {nameof(AnimationTransitions)} on {gameObject.name}. Only the first one will be used."
+                );
         }
     }
 
@@ -134,12 +150,16 @@ public class AnimationTransitions : MonoBehaviour
     {
         if (!_animator.isActiveAndEnabled || !_animator.isInitialized)
         {
-            Debug.LogWarning("Cannot complete current animation because the animator is not ready or not initialized");
+            Debug.LogWarning(
+                "Cannot complete current animation because the animator is not ready or not initialized"
+            );
             return;
         }
         if (_animator.IsInTransition(0))
         {
-            Debug.LogWarning("Cannot complete current animation because the animator is in transition.");
+            Debug.LogWarning(
+                "Cannot complete current animation because the animator is in transition."
+            );
             return;
         }
 
@@ -147,23 +167,29 @@ public class AnimationTransitions : MonoBehaviour
         var info = _animator.GetCurrentAnimatorStateInfo(0);
         if (info.loop)
         {
-            Debug.LogWarning("Cannot complete current animation because it is a looping animation.");
+            Debug.LogWarning(
+                "Cannot complete current animation because it is a looping animation."
+            );
             return;
         }
         if (info.normalizedTime >= 1f)
-        return;
+            return;
 
         var playbackSpeed = _animator.speed * info.speed * info.speedMultiplier;
         if (playbackSpeed <= 0f)
         {
-            Debug.LogWarning("Cannot complete current animation because the playback speed is non-positive.");
+            Debug.LogWarning(
+                "Cannot complete current animation because the playback speed is non-positive."
+            );
             return;
         }
         float remainingTime = (1f - info.normalizedTime) * info.length / playbackSpeed;
         _animator.Update(remainingTime + 1e-3f); // 浮動小数点誤差を考慮してわずかに余分に進める
         var updatedInfo = _animator.GetCurrentAnimatorStateInfo(0);
         if (updatedInfo.normalizedTime < 1f)
-            Debug.LogWarning("Failed to complete current animation. Normalized time is still less than 1 after update.");
+            Debug.LogWarning(
+                "Failed to complete current animation. Normalized time is still less than 1 after update."
+            );
     }
 
     private void LateUpdate()
@@ -204,14 +230,17 @@ public class AnimationTransitions : MonoBehaviour
     private class InitialPhase : Phase
     {
         private readonly AnimationTransitions _context;
+
         public InitialPhase(AnimationTransitions context)
         {
             _context = context;
         }
+
         public void Update()
         {
             // No specific update logic for initial phase
         }
+
         public void OnPlay(string originalAnimation, string newAnimation)
         {
             _context._PlayAnimationFromScratch(newAnimation);
@@ -230,14 +259,17 @@ public class AnimationTransitions : MonoBehaviour
     private class LoopPhase : Phase
     {
         private readonly AnimationTransitions _context;
+
         public LoopPhase(AnimationTransitions context)
         {
             _context = context;
         }
+
         public void Update()
         {
             // No specific update logic for loop phase
         }
+
         public void OnPlay(string originalAnimation, string newAnimation)
         {
             // Check if there's a one-shot transition from the current loop to the new loop
@@ -255,6 +287,7 @@ public class AnimationTransitions : MonoBehaviour
                 _context._PlayAnimationFromScratch(newAnimation);
             }
         }
+
         public void OnFacingDirectionChanged(Character.FacingDirectionType newFacingDirection)
         {
             // When facing direction changes, re-play the current animation to reflect the new direction
@@ -273,6 +306,7 @@ public class AnimationTransitions : MonoBehaviour
         {
             _context = context;
         }
+
         public void Update()
         {
             var stateInfo = _context._animator.GetCurrentAnimatorStateInfo(0);
@@ -284,6 +318,7 @@ public class AnimationTransitions : MonoBehaviour
             _context._PlayAnimationFromScratch(_context._desiredAnimationName);
             _context._ChangePhase(PhaseType.Loop);
         }
+
         public void OnPlay(string originalAnimation, string newAnimation)
         {
             // Check if there's a one-shot transition from the current loop to the new loop

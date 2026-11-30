@@ -42,12 +42,13 @@ public class AnimationClipBindingReplacer : EditorWindow
 
     private void UpdateTypeLabels()
     {
-        _types.Sort((a, b) =>
-            string.CompareOrdinal(a.AssemblyQualifiedName, b.AssemblyQualifiedName));
+        _types.Sort(
+            (a, b) => string.CompareOrdinal(a.AssemblyQualifiedName, b.AssemblyQualifiedName)
+        );
 
-        _typeLabels = _types.ConvertAll(type =>
-            $"{type.FullName} ({type.Assembly.GetName().Name})"
-        ).ToArray();
+        _typeLabels = _types
+            .ConvertAll(type => $"{type.FullName} ({type.Assembly.GetName().Name})")
+            .ToArray();
     }
 
     private void OnSelectionChange()
@@ -62,31 +63,29 @@ public class AnimationClipBindingReplacer : EditorWindow
 
     private void OnGUI()
     {
-        AnimationClip[] clips =
-            AnimationClipToolUtility.GetSelectedClips();
+        AnimationClip[] clips = AnimationClipToolUtility.GetSelectedClips();
 
         GUILayout.Label("変更元", EditorStyles.boldLabel);
 
         // 変更元は一覧から選択する。
         using (new EditorGUI.DisabledScope(true))
         {
-            EditorGUILayout.TextField(
-                "Old Path", _hasSource ? _source.path : ""
-            );
+            EditorGUILayout.TextField("Old Path", _hasSource ? _source.path : "");
 
             EditorGUILayout.TextField(
                 "Old Type",
                 _hasSource ? _source.type?.FullName ?? "(Missing Type)" : ""
             );
 
-            EditorGUILayout.TextField(
-                "Old Property", _hasSource ? _source.propertyName : ""
-            );
+            EditorGUILayout.TextField("Old Property", _hasSource ? _source.propertyName : "");
         }
 
         if (_hasSource)
         {
-            EditorGUILayout.LabelField("カーブの種類", AnimationClipBindingUtility.GetCurveKind(_source));
+            EditorGUILayout.LabelField(
+                "カーブの種類",
+                AnimationClipBindingUtility.GetCurveKind(_source)
+            );
         }
 
         EditorGUILayout.Space();
@@ -97,33 +96,32 @@ public class AnimationClipBindingReplacer : EditorWindow
             _newPath = EditorGUILayout.TextField("New Path", _newPath);
 
             int currentIndex = _types.IndexOf(_newType);
-            int selectedIndex = EditorGUILayout.Popup(
-                "New Type", currentIndex, _typeLabels
-            );
+            int selectedIndex = EditorGUILayout.Popup("New Type", currentIndex, _typeLabels);
 
             if (selectedIndex >= 0 && selectedIndex < _types.Count)
             {
                 _newType = _types[selectedIndex];
             }
 
-            _newProperty = EditorGUILayout.TextField(
-                "New Property", _newProperty
-            );
+            _newProperty = EditorGUILayout.TextField("New Property", _newProperty);
         }
 
         bool unchanged =
-            _hasSource &&
-            _source.path == _newPath &&
-            _source.type == _newType &&
-            _source.propertyName == _newProperty;
+            _hasSource
+            && _source.path == _newPath
+            && _source.type == _newType
+            && _source.propertyName == _newProperty;
 
-        using (new EditorGUI.DisabledScope(
-            !_hasSource ||
-            _source.type == null ||
-            _newType == null ||
-            string.IsNullOrWhiteSpace(_newProperty) ||
-            clips.Length == 0 ||
-            unchanged))
+        using (
+            new EditorGUI.DisabledScope(
+                !_hasSource
+                    || _source.type == null
+                    || _newType == null
+                    || string.IsNullOrWhiteSpace(_newProperty)
+                    || clips.Length == 0
+                    || unchanged
+            )
+        )
         {
             if (GUILayout.Button("選択中のクリップを一括置換"))
             {
@@ -134,15 +132,12 @@ public class AnimationClipBindingReplacer : EditorWindow
         }
 
         EditorGUILayout.Space();
-        GUILayout.Label(
-            $"プロパティ一覧：選択中 {clips.Length} クリップ",
-            EditorStyles.boldLabel
-        );
+        GUILayout.Label($"プロパティ一覧：選択中 {clips.Length} クリップ", EditorStyles.boldLabel);
 
         EditorGUILayout.HelpBox(
-            "Projectで対象の .anim ファイルを選択してください。\n" +
-            "下のプロパティをクリックすると変更元と変更先の初期値が入ります。\n" +
-            "パスの空欄はルートです。New Propertyには内部名を指定してください。",
+            "Projectで対象の .anim ファイルを選択してください。\n"
+                + "下のプロパティをクリックすると変更元と変更先の初期値が入ります。\n"
+                + "パスの空欄はルートです。New Propertyには内部名を指定してください。",
             MessageType.Info
         );
 
@@ -167,15 +162,13 @@ public class AnimationClipBindingReplacer : EditorWindow
     {
         foreach (EditorCurveBinding binding in bindings)
         {
-            string path = string.IsNullOrEmpty(binding.path)
-                ? "(Root)"
-                : binding.path;
+            string path = string.IsNullOrEmpty(binding.path) ? "(Root)" : binding.path;
 
             string typeName = binding.type?.FullName ?? "(Missing Type)";
 
             string label =
-                $"{binding.propertyName}\n" +
-                $"Path: {path} | Type: {typeName} | {AnimationClipBindingUtility.GetCurveKind(binding)}";
+                $"{binding.propertyName}\n"
+                + $"Path: {path} | Type: {typeName} | {AnimationClipBindingUtility.GetCurveKind(binding)}";
 
             if (GUILayout.Button(label, GUILayout.MinHeight(38)))
             {
@@ -199,9 +192,8 @@ public class AnimationClipBindingReplacer : EditorWindow
 
     private void ReplaceSelected(AnimationClip[] clips)
     {
-        var result = AnimationClipBatchProcessor.Run(
-            clips, "Replace Animation Bindings",
-            clip => AnimationClipBindingUtility.CreateReplacement(
+        var result = AnimationClipBatchProcessor.Run(clips, "Replace Animation Bindings", clip =>
+            AnimationClipBindingUtility.CreateReplacement(
                 clip,
                 binding => AnimationClipBindingUtility.IsSameSource(binding, _source),
                 binding =>
@@ -210,7 +202,9 @@ public class AnimationClipBindingReplacer : EditorWindow
                     binding.type = _newType;
                     binding.propertyName = _newProperty;
                     return binding;
-                }));
+                }
+            )
+        );
 
         AnimationClipToolUtility.ShowResult(result, "カーブ", showConflicts: true);
     }
