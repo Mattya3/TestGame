@@ -169,8 +169,8 @@ MonoBehaviour:
     serializedVersion: 2
     x: 89
     y: -549
-    width: 1084
-    height: 1974
+    width: 1598
+    height: 1975
 --- !u!114 &114350483966674976
 MonoBehaviour:
   m_ObjectHideFlags: 1
