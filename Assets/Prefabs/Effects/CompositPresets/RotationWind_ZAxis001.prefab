@@ -48,7 +48,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LoopingEffectsCompositor
   _playInUnscaledTime: 0
   _ignoreParentScale: 1
-  _playbackSpeedRate: 1
+  _playbackSpeedRate: 0.8
   _loopTime: 0.2
   _fadeOutTime: 1
 --- !u!2083052967 &2678149706083594254
@@ -69,7 +69,7 @@ VisualEffect:
   m_PropertySheet:
     m_Float:
       m_Array:
-      - m_Value: 2.5
+      - m_Value: 2
         m_Name: Size
         m_Overridden: 1
       - m_Value: 0.3
@@ -84,7 +84,7 @@ VisualEffect:
         m_Overridden: 1
     m_Vector4f:
       m_Array:
-      - m_Value: {x: 0.72305524, y: 0.8631573, z: 0.8631573, w: 0.11764706}
+      - m_Value: {x: 0.72305524, y: 0.8631573, z: 0.8631573, w: 0.078431375}
         m_Name: OuterColor
         m_Overridden: 1
       - m_Value: {x: 1, y: 1, z: 1, w: 0.11764706}
