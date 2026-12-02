@@ -2071,7 +2071,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a6d7fdab618c0d4bb2c80242e6b5f3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EffectsCompositTester
-  _effectPrefab: {fileID: 8555158167546874534, guid: 02244661cab494b9a9fa13b9af3d4a29, type: 3}
+  _effectPrefab: {fileID: 8555158167546874534, guid: 4b0921b51c0204c8999813fb882f5abf, type: 3}
   _soundEffectOutput: {fileID: 1700165875}
   _cameraAccess: {fileID: 1700165873}
   _transformOffsetController: {fileID: 1700165874}
