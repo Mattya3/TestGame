@@ -12,7 +12,7 @@ public class EntranceState : UnplayableState
     public EntranceState(IPlayerStateContext context)
         : base(context)
     {
-        _entranceAnimationIndex = 4; //Random.Range(0, NUM_ENTRANCE_ANIMATIONS);
+        _entranceAnimationIndex = Random.Range(0, NUM_ENTRANCE_ANIMATIONS);
     }
 
     public override void OnEnabled()
