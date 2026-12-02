@@ -576,6 +576,8 @@ MonoBehaviour:
     _effectPrefab: {fileID: 8555158167546874534, guid: 4b0921b51c0204c8999813fb882f5abf, type: 3}
   - _key: RotationWindZ
     _effectPrefab: {fileID: 8555158167546874534, guid: 02244661cab494b9a9fa13b9af3d4a29, type: 3}
+  - _key: EntranceTwinkle
+    _effectPrefab: {fileID: 8555158167546874534, guid: 2656de0e875db41f19dc929d02ad77be, type: 3}
 --- !u!114 &6816282281450693163
 MonoBehaviour:
   m_ObjectHideFlags: 0
