@@ -77,7 +77,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2284074820323039523, guid: 114dddb149104214c853ea48195c3de7, type: 3}
       propertyPath: m_PropertySheet.m_Float.m_Array.Array.size
-      value: 5
+      value: 7
       objectReference: {fileID: 0}
     - target: {fileID: 2284074820323039523, guid: 114dddb149104214c853ea48195c3de7, type: 3}
       propertyPath: m_PropertySheet.m_Vector3f.m_Array.Array.size
@@ -112,6 +112,14 @@ PrefabInstance:
       value: MinDuration
       objectReference: {fileID: 0}
     - target: {fileID: 2284074820323039523, guid: 114dddb149104214c853ea48195c3de7, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[5].m_Name
+      value: MinSize
+      objectReference: {fileID: 0}
+    - target: {fileID: 2284074820323039523, guid: 114dddb149104214c853ea48195c3de7, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[6].m_Name
+      value: MaxSize
+      objectReference: {fileID: 0}
+    - target: {fileID: 2284074820323039523, guid: 114dddb149104214c853ea48195c3de7, type: 3}
       propertyPath: m_PropertySheet.m_Uint.m_Array.Array.data[0].m_Value
       value: 12
       objectReference: {fileID: 0}
@@ -134,6 +142,14 @@ PrefabInstance:
     - target: {fileID: 2284074820323039523, guid: 114dddb149104214c853ea48195c3de7, type: 3}
       propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[4].m_Value
       value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2284074820323039523, guid: 114dddb149104214c853ea48195c3de7, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[5].m_Value
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2284074820323039523, guid: 114dddb149104214c853ea48195c3de7, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[6].m_Value
+      value: 1.2
       objectReference: {fileID: 0}
     - target: {fileID: 2284074820323039523, guid: 114dddb149104214c853ea48195c3de7, type: 3}
       propertyPath: m_PropertySheet.m_Vector3f.m_Array.Array.data[0].m_Name
@@ -172,8 +188,16 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2284074820323039523, guid: 114dddb149104214c853ea48195c3de7, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[5].m_Overridden
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2284074820323039523, guid: 114dddb149104214c853ea48195c3de7, type: 3}
+      propertyPath: m_PropertySheet.m_Float.m_Array.Array.data[6].m_Overridden
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2284074820323039523, guid: 114dddb149104214c853ea48195c3de7, type: 3}
       propertyPath: m_PropertySheet.m_Vector3f.m_Array.Array.data[0].m_Value.x
-      value: 12
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 2284074820323039523, guid: 114dddb149104214c853ea48195c3de7, type: 3}
       propertyPath: m_PropertySheet.m_Vector3f.m_Array.Array.data[0].m_Value.y
