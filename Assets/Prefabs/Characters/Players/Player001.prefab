@@ -166,7 +166,7 @@ CircleCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 6200000, guid: 8c90ed86c01fd40e584b34afafa544ea, type: 2}
+  m_Material: {fileID: 6200000, guid: 021eb8f3e9bbde1499efdb750140b282, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
