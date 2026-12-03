@@ -6,13 +6,38 @@ public class GroundDetector : MonoBehaviour
     private const float GROUND_CHECK_THICKNESS = 0.005f;
     private const float GROUND_MOVE_MARGIN = 0.001f;
 
-    private Collider2D _collider;
+    [SerializeField]
+    private Collider2D _groundingCollider;
+
+    [SerializeField]
     private Rigidbody2D _rigidBody;
 
     private void Awake()
     {
-        _collider = GetComponentInParent<Collider2D>();
-        _rigidBody = GetComponentInParent<Rigidbody2D>();
+        if (_groundingCollider == null)
+        {
+            _groundingCollider = GetComponentInChildren<Collider2D>();
+            if (_groundingCollider == null)
+            {
+                Debug.LogError(
+                    "Grounding Collider2D component not found on GroundDetector GameObject or its children."
+                );
+                enabled = false;
+                return;
+            }
+        }
+        if (_rigidBody == null)
+        {
+            _rigidBody = GetComponent<Rigidbody2D>();
+            if (_rigidBody == null)
+            {
+                Debug.LogError(
+                    "Rigidbody2D component not found on GroundDetector GameObject."
+                );
+                enabled = false;
+                return;
+            }
+        }
     }
 
     public bool IsGrounded()
@@ -27,7 +52,7 @@ public class GroundDetector : MonoBehaviour
             return Vector2.zero;
 
         Rigidbody2D groundRigidbody = hit.collider.attachedRigidbody;
-        return groundRigidbody.GetPointVelocity(_collider.bounds.center);
+        return groundRigidbody.GetPointVelocity(_groundingCollider.bounds.center);
     }
 
     private RaycastHit2D _GetValidGroundHit(params string[] layerNames)
@@ -40,7 +65,7 @@ public class GroundDetector : MonoBehaviour
         if (groundRigidbody == null)
             return hit;
 
-        float groundVelocityY = groundRigidbody.GetPointVelocity(_collider.bounds.center).y;
+        float groundVelocityY = groundRigidbody.GetPointVelocity(_groundingCollider.bounds.center).y;
         float relativeVy = _rigidBody.linearVelocity.y - groundVelocityY;
 
         // 相対上向き速度が閾値（GROUND_MOVE_MARGIN）を上回る場合は接地していないものとみなす
@@ -51,7 +76,7 @@ public class GroundDetector : MonoBehaviour
 
     private RaycastHit2D _GroundCheck(params string[] layerNames)
     {
-        Bounds bounds = _collider.bounds;
+        Bounds bounds = _groundingCollider.bounds;
         Vector2 origin = new Vector2(bounds.center.x, bounds.min.y - GROUND_CHECK_THICKNESS * 2);
         Vector2 boxSize = new Vector2(bounds.size.x, GROUND_CHECK_THICKNESS);
         int mask = LayerMask.GetMask(layerNames);

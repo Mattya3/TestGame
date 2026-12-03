@@ -3,7 +3,7 @@ using UnityEngine;
 using static Constants;
 
 [RequireComponent(typeof(Rigidbody2D))]
-[RequireComponent(typeof(Collider2D))]
+//[RequireComponent(typeof(Collider2D))]
 [RequireComponent(typeof(AnimationTransitions))]
 [RequireComponent(typeof(CharacterEffectsPlayer))]
 public abstract class Character : MonoEventReactingBehaviour
@@ -31,9 +31,18 @@ public abstract class Character : MonoEventReactingBehaviour
     protected virtual void Awake()
     {
         _rigidBody = GetComponent<Rigidbody2D>();
-        _collider = GetComponent<Collider2D>();
         _effectsPlayer = GetComponent<CharacterEffectsPlayer>();
         _animationTransitions = GetComponent<AnimationTransitions>();
+
+        _collider = GetComponentInChildren<Collider2D>();
+        if (_collider == null)
+        {
+            Debug.LogError(
+                "Collider2D component not found on Character GameObject or its children."
+            );
+            enabled = false;
+            return;
+        }
     }
 
     protected virtual void Start()
