@@ -21,7 +21,6 @@ public abstract class Character : MonoEventReactingBehaviour
 
     private Rigidbody2D _rigidBody;
     private Collider2D[] _colliders;
-    private Bounds _colliderBounds = new Bounds(Vector3.zero, Vector3.zero);
     private AnimationTransitions _animationTransitions;
     private CharacterEffectsPlayer _effectsPlayer;
     private FacingDirectionType _facingDirection = FacingDirectionType.Right;
@@ -43,9 +42,6 @@ public abstract class Character : MonoEventReactingBehaviour
             enabled = false;
             return;
         }
-        _colliderBounds = _colliders[0].bounds;
-        for (int i = 1; i < _colliders.Length; i++)
-            _colliderBounds.Encapsulate(_colliders[i].bounds);
     }
 
     protected virtual void Start()
@@ -149,7 +145,19 @@ public abstract class Character : MonoEventReactingBehaviour
         EffectsPlayer.Stop(effectKey);
     }
 
-    public Bounds Bounds => _colliderBounds;
+    public Bounds Bounds
+    {
+        get
+        {
+            if (_colliders == null || _colliders.Length == 0)
+                return default;
+
+            Bounds bounds = _colliders[0].bounds;
+            for (int i = 1; i < _colliders.Length; i++)
+                bounds.Encapsulate(_colliders[i].bounds);
+            return bounds;
+        }
+    }
 
     protected CharacterEffectsPlayer EffectsPlayer => _effectsPlayer;
 
