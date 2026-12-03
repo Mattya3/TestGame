@@ -31,9 +31,7 @@ public class GroundDetector : MonoBehaviour
             _rigidBody = GetComponent<Rigidbody2D>();
             if (_rigidBody == null)
             {
-                Debug.LogError(
-                    "Rigidbody2D component not found on GroundDetector GameObject."
-                );
+                Debug.LogError("Rigidbody2D component not found on GroundDetector GameObject.");
                 enabled = false;
                 return;
             }
@@ -65,7 +63,9 @@ public class GroundDetector : MonoBehaviour
         if (groundRigidbody == null)
             return hit;
 
-        float groundVelocityY = groundRigidbody.GetPointVelocity(_groundingCollider.bounds.center).y;
+        float groundVelocityY = groundRigidbody
+            .GetPointVelocity(_groundingCollider.bounds.center)
+            .y;
         float relativeVy = _rigidBody.linearVelocity.y - groundVelocityY;
 
         // 相対上向き速度が閾値（GROUND_MOVE_MARGIN）を上回る場合は接地していないものとみなす
