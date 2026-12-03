@@ -3,7 +3,6 @@ using UnityEngine;
 using static Constants;
 
 [RequireComponent(typeof(Rigidbody2D))]
-//[RequireComponent(typeof(Collider2D))]
 [RequireComponent(typeof(AnimationTransitions))]
 [RequireComponent(typeof(CharacterEffectsPlayer))]
 public abstract class Character : MonoEventReactingBehaviour
