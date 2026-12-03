@@ -20,7 +20,8 @@ public abstract class Character : MonoEventReactingBehaviour
     protected GroundDetector _groundDetector;
 
     private Rigidbody2D _rigidBody;
-    private Collider2D _collider;
+    private Collider2D[] _colliders;
+    private Bounds _colliderBounds = new Bounds(Vector3.zero, Vector3.zero);
     private AnimationTransitions _animationTransitions;
     private CharacterEffectsPlayer _effectsPlayer;
     private FacingDirectionType _facingDirection = FacingDirectionType.Right;
@@ -33,8 +34,8 @@ public abstract class Character : MonoEventReactingBehaviour
         _effectsPlayer = GetComponent<CharacterEffectsPlayer>();
         _animationTransitions = GetComponent<AnimationTransitions>();
 
-        _collider = GetComponentInChildren<Collider2D>();
-        if (_collider == null)
+        _colliders = GetComponentsInChildren<Collider2D>();
+        if (_colliders == null || _colliders.Length == 0)
         {
             Debug.LogError(
                 "Collider2D component not found on Character GameObject or its children."
@@ -42,6 +43,9 @@ public abstract class Character : MonoEventReactingBehaviour
             enabled = false;
             return;
         }
+        _colliderBounds = _colliders[0].bounds;
+        for (int i = 1; i < _colliders.Length; i++)
+            _colliderBounds.Encapsulate(_colliders[i].bounds);
     }
 
     protected virtual void Start()
@@ -145,7 +149,7 @@ public abstract class Character : MonoEventReactingBehaviour
         EffectsPlayer.Stop(effectKey);
     }
 
-    public Bounds Bounds => _collider.bounds;
+    public Bounds Bounds => _colliderBounds;
 
     protected CharacterEffectsPlayer EffectsPlayer => _effectsPlayer;
 
