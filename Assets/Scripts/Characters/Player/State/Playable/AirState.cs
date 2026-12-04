@@ -20,6 +20,10 @@ public class AirState : PlayableState
         if (!Context.IsJumpInputPressed)
             _isJumping = false;
 
+        // 上昇中かつジャンプ中でない場合は上昇速度を減衰させる
+        if (Context.CurrentLinearVelocity.y > 0 && !_isJumping)
+            Context.ApplyVerticalVelocityDamping(0.85f);
+
         Context.MoveByInput(inputDirection);
 
         if (Context.IsGrounded())

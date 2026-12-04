@@ -24,6 +24,11 @@ public partial class Player
             _player._MoveByInput(inputDirection);
         }
 
+        void IPlayerStateContext.ApplyVerticalVelocityDamping(float dampingFactor)
+        {
+            _player.ApplyVerticalVelocityDamping(dampingFactor);
+        }
+
         bool IPlayerStateContext.IsGrounded()
         {
             return _player.CurrentGroundState.IsGrounded;
