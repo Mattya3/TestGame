@@ -115,8 +115,6 @@ public abstract class Character : MonoEventReactingBehaviour
             ApplyMovementGrounded(direction);
         else
             ApplyMovementAirborne(direction);
-
-        return;
     }
 
     protected void ApplyMovementGrounded(Vector2 direction)
