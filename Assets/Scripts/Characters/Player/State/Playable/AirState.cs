@@ -4,12 +4,21 @@ public class AirState : PlayableState
 {
     private static readonly string _EFFECT_KEY_LAND = "Land";
 
-    public AirState(IPlayerStateContext context)
-        : base(context) { }
+    private bool _isJumping = false;
+
+    public AirState(IPlayerStateContext context, bool jump=false)
+        : base(context)
+    {
+        _isJumping = jump;
+    }
 
     public override void FixedUpdate(Vector2 inputDirection)
     {
         base.FixedUpdate(inputDirection);
+
+        // ジャンプボタンを離すとジャンプ中フラグを解除
+        if (!Context.IsJumpInputPressed)
+            _isJumping = false;
 
         Context.MoveByInput(inputDirection);
 
