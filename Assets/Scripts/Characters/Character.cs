@@ -14,7 +14,7 @@ public abstract class Character : MonoEventReactingBehaviour
     }
 
     [SerializeField]
-    private PlayerActionConfiguration _ActionConfiguration;
+    private PlayerActionConfiguration _actionConfiguration;
 
     [SerializeField]
     private GroundDetector _groundDetector;
@@ -40,6 +40,23 @@ public abstract class Character : MonoEventReactingBehaviour
         {
             Debug.LogError(
                 "Collider2D component not found on Character GameObject or its children."
+            );
+            enabled = false;
+            return;
+        }
+
+        if (_actionConfiguration == null)
+        {
+            Debug.LogError(
+                "PlayerActionConfiguration is not assigned in the inspector."
+            );
+            enabled = false;
+            return;
+        }
+        if (_groundDetector == null)
+        {
+            Debug.LogError(
+                "GroundDetector is not assigned in the inspector."
             );
             enabled = false;
             return;
@@ -94,11 +111,41 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void _ApplyMovement(Vector2 direction)
     {
+        if (CurrentGroundState.IsGrounded)
+            ApplyMovementGrounded(direction);
+        else
+            ApplyMovementAirborne(direction);
+
+        return;
+
         Vector2 groundVelocity = CurrentGroundState.GroundVelocity;
         _rigidBody.linearVelocity = new Vector2(
-            direction.x * _ActionConfiguration._moveSpeed + groundVelocity.x,
+            direction.x * _actionConfiguration._moveSpeed + groundVelocity.x,
             _rigidBody.linearVelocity.y
         );
+    }
+
+    protected void ApplyMovementGrounded(Vector2 direction)
+    {
+        Vector2 groundVelocity = CurrentGroundState.GroundVelocity;
+        float groundFriction = CurrentGroundState.GroundFriction;
+
+        float targetVelocityX = direction.x * _actionConfiguration._moveSpeed + groundVelocity.x;
+        float currentVelocityX = _rigidBody.linearVelocity.x;
+        float deltaVx = targetVelocityX - currentVelocityX;
+        float frictionFactor = 1f - groundFriction;
+        float adjustedDeltaVx = deltaVx * frictionFactor;
+        _rigidBody.AddForce(new Vector2(adjustedDeltaVx * _rigidBody.mass, 0f), ForceMode2D.Impulse);
+    }
+
+    protected void ApplyMovementAirborne(Vector2 direction)
+    {
+        Vector2 groundVelocity = CurrentGroundState.GroundVelocity;
+        float targetVelocityX = direction.x * _actionConfiguration._moveSpeed + groundVelocity.x;
+        float currentVelocityX = _rigidBody.linearVelocity.x;
+        float deltaVx = targetVelocityX - currentVelocityX;
+        float adjustedDeltaVx = deltaVx * _actionConfiguration._airControlFactor;
+        _rigidBody.AddForce(new Vector2(adjustedDeltaVx * _rigidBody.mass, 0f), ForceMode2D.Impulse);
     }
 
     protected void _ApplyJump()
@@ -107,7 +154,7 @@ public abstract class Character : MonoEventReactingBehaviour
             return;
 
         float deltaVy = Mathf.Max(
-            _ActionConfiguration._jumpInitialVelocity - _rigidBody.linearVelocity.y,
+            _actionConfiguration._jumpInitialVelocity - _rigidBody.linearVelocity.y,
             0f
         );
         _rigidBody.AddForce(Vector2.up * deltaVy * _rigidBody.mass, ForceMode2D.Impulse);
