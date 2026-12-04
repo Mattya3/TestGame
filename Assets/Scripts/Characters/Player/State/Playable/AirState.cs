@@ -4,11 +4,13 @@ public class AirState : PlayableState
 {
     private static readonly string _EFFECT_KEY_LAND = "Land";
 
+    private bool _enteredByJump = false;
     private bool _isJumping = false;
 
     public AirState(IPlayerStateContext context, bool jump = false)
         : base(context)
     {
+        _enteredByJump = jump;
         _isJumping = jump;
     }
 
@@ -21,7 +23,7 @@ public class AirState : PlayableState
             _isJumping = false;
 
         // 上昇中かつジャンプ中でない場合は上昇速度を減衰させる
-        if (Context.CurrentLinearVelocity.y > 0 && !_isJumping)
+        if (_enteredByJump && Context.CurrentLinearVelocity.y > 0 && !_isJumping)
             Context.ApplyJumpVelocityDamping();
 
         Context.MoveByInput(inputDirection);
