@@ -132,8 +132,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void ApplyMovementAirborne(Vector2 direction)
     {
-        Vector2 groundVelocity = CurrentGroundState.GroundVelocity;
-        float targetVelocityX = direction.x * _actionConfiguration._moveSpeed + groundVelocity.x;
+        float targetVelocityX = direction.x * _actionConfiguration._moveSpeed;
         float currentVelocityX = _rigidBody.linearVelocity.x;
         float deltaVx = targetVelocityX - currentVelocityX;
         float adjustedDeltaVx = deltaVx * _actionConfiguration._airControlFactor;
