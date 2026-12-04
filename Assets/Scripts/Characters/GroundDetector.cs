@@ -3,8 +3,8 @@ using static Constants;
 
 public class GroundDetector : MonoBehaviour
 {
-    private const float GROUND_CHECK_THICKNESS = 0.005f;
-    private const float GROUND_MOVE_MARGIN = 0.001f;
+    private const float GROUND_CHECK_THICKNESS = 5e-3f;
+    private const float GROUND_MOVE_MARGIN = 1e-3f;
 
     [SerializeField]
     private Collider2D _groundingCollider;
@@ -62,6 +62,23 @@ public class GroundDetector : MonoBehaviour
     public bool IsGrounded()
     {
         return _GetValidGroundHit(Layers.SOLID, Layers.PLAYER).collider != null;
+    }
+
+    public GroundState GetGroundState()
+    {
+        RaycastHit2D hit = _GetValidGroundHit(Layers.SOLID, Layers.PLAYER);
+        if (hit.collider == null)
+            return new GroundState(false);
+
+        Rigidbody2D groundRigidbody = hit.collider.attachedRigidbody;
+        Vector2 groundVelocity = groundRigidbody != null
+            ? groundRigidbody.GetPointVelocity(_groundingCollider.bounds.center + Vector3.down * _groundingCollider.bounds.extents.y)
+            : Vector2.zero;
+        Vector2 groundNormal = hit.normal;
+        float groundFriction = hit.collider.sharedMaterial != null
+            ? hit.collider.sharedMaterial.friction
+            : 0f;
+        return new GroundState(true, groundVelocity, groundNormal, groundFriction);
     }
 
     public Vector2 GetGroundVelocity()
