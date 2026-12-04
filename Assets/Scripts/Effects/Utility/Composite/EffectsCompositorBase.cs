@@ -63,7 +63,7 @@ public abstract class EffectsCompositorBase : MonoBehaviour, IEffectsCompositor
     }
 
     protected void InitializeComponents(
-        AudioSource audioSource,
+        SoundEffectOutput soundEffectOutput,
         CameraMutableAccess cameraAccess,
         TransformOffsetController transformOffsetController,
         Renderer renderer,
@@ -75,7 +75,7 @@ public abstract class EffectsCompositorBase : MonoBehaviour, IEffectsCompositor
 
         foreach (var soundEffect in _soundEffects)
         {
-            soundEffect.Initialize(audioSource);
+            soundEffect.Initialize(soundEffectOutput);
         }
         foreach (var lightSourceEffect in _lightSourceEffects)
         {
@@ -163,7 +163,7 @@ public abstract class EffectsCompositorBase : MonoBehaviour, IEffectsCompositor
         _parentCompositor != null ? _parentCompositor.PlaybackSpeedRate : _playbackSpeedRate;
 
     public abstract void Initialize(
-        AudioSource audioSource,
+        SoundEffectOutput soundEffectOutput,
         CameraMutableAccess cameraAccess,
         TransformOffsetController transformOffsetController,
         Renderer renderer,
@@ -171,4 +171,24 @@ public abstract class EffectsCompositorBase : MonoBehaviour, IEffectsCompositor
     );
     public abstract void PlayEffects();
     public abstract void StopEffects();
+
+    public virtual void SetVFXFloatProperty(int propertyId, float value)
+    {
+        if (_visualEffect == null)
+            return;
+        if (!_visualEffect.HasFloat(propertyId))
+            return;
+
+        _visualEffect.SetFloat(propertyId, value);
+    }
+
+    public virtual void SetVFXVector2Property(int propertyId, Vector2 value)
+    {
+        if (_visualEffect == null)
+            return;
+        if (!_visualEffect.HasVector2(propertyId))
+            return;
+
+        _visualEffect.SetVector2(propertyId, value);
+    }
 }

@@ -1,13 +1,14 @@
-using UnityEngine;
+﻿using UnityEngine;
 using static Constants;
 
 public class FrozenState : UnplayableState
 {
-    public FrozenState(IPlayerStateContext context, PlayerSounds sounds)
-        : base(context, sounds) { }
+    public FrozenState(IPlayerStateContext context)
+        : base(context) { }
 
     public override void OnEnabled()
     {
+        Context.SetAnimatorSpeed(0f);
         Context.Freeze();
     }
 
