@@ -537,7 +537,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c6da054f73cb64dbd9ba4cecfbb19c2e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
-  _ActionConfiguration: {fileID: 11400000, guid: 571cce6c34da34715818d94fa829cd87, type: 2}
+  _actionConfiguration: {fileID: 11400000, guid: 571cce6c34da34715818d94fa829cd87, type: 2}
   _groundDetector: {fileID: 5123218380326906968}
 --- !u!114 &1529969032720809445
 MonoBehaviour:

@@ -133,8 +133,7 @@ public abstract class Character : MonoEventReactingBehaviour
         float targetVelocityX = direction.x * _actionConfiguration._moveSpeed + groundVelocity.x;
         float currentVelocityX = _rigidBody.linearVelocity.x;
         float deltaVx = targetVelocityX - currentVelocityX;
-        float frictionFactor = 1f - groundFriction;
-        float adjustedDeltaVx = deltaVx * frictionFactor;
+        float adjustedDeltaVx = deltaVx * groundFriction;
         _rigidBody.AddForce(new Vector2(adjustedDeltaVx * _rigidBody.mass, 0f), ForceMode2D.Impulse);
     }
 
