@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class ReverseInputExternalEffect : IExternalEffect
@@ -22,12 +22,20 @@ public sealed class ReverseInputExternalEffect : IExternalEffect
 
     public void Apply()
     {
+        _ReverseTargetHorizontalVelocity();
         _target.RegisterInputDirectionConversion(_ConvertInputDirection);
     }
 
     public void Reset()
     {
+        _ReverseTargetHorizontalVelocity();
         _target.RegisterInputDirectionConversion(null);
+    }
+
+    private void _ReverseTargetHorizontalVelocity()
+    {
+        var currentVelocity = _target.CurrentLinearVelocity;
+        _target.SetLinearVelocity(new Vector2(-currentVelocity.x, currentVelocity.y));
     }
 
     private Vector2 _ConvertInputDirection(Vector2 inputDirection)

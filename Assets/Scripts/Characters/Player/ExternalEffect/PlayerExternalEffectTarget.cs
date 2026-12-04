@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 public partial class Player
@@ -40,9 +40,17 @@ public partial class Player
             _rigidbody.linearVelocity = new Vector2(_rigidbody.linearVelocity.x, 0f);
         }
 
+        public void SetLinearVelocity(Vector2 velocity)
+        {
+            _rigidbody.linearVelocity = velocity;
+        }
+
         public float GetDefaultGravityScale()
         {
             return _defaultGravityScale;
         }
+
+
+        public Vector2 CurrentLinearVelocity => _rigidbody.linearVelocity;
     }
 }
