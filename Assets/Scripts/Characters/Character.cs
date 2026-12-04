@@ -127,10 +127,11 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void ApplyMovementGrounded(Vector2 direction)
     {
+        var alignedDirection = _AlignToGround(direction);
         Vector2 groundVelocity = CurrentGroundState.GroundVelocity;
         float groundFriction = CurrentGroundState.GroundFriction;
 
-        float targetVelocityX = direction.x * _actionConfiguration._moveSpeed + groundVelocity.x;
+        float targetVelocityX = alignedDirection.x * _actionConfiguration._moveSpeed + groundVelocity.x;
         float currentVelocityX = _rigidBody.linearVelocity.x;
         float deltaVx = targetVelocityX - currentVelocityX;
         float adjustedDeltaVx = deltaVx * groundFriction;
@@ -213,4 +214,11 @@ public abstract class Character : MonoEventReactingBehaviour
     protected Vector2 CurrentLinearVelocity => _rigidBody.linearVelocity;
 
     protected GroundDetector.GroundState CurrentGroundState => _groundState;
+
+    private Vector2 _AlignToGround(Vector2 direction)
+    {
+        Vector2 groundNormal = CurrentGroundState.GroundNormal;
+        Vector2 rightVector = new Vector2(groundNormal.y, -groundNormal.x);
+        return direction.ComplexMultiply(rightVector);
+    }
 }
