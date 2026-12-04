@@ -24,6 +24,11 @@ public partial class Player
             _player._MoveByInput(inputDirection);
         }
 
+        void IPlayerStateContext.ApplyJumpVelocityDamping()
+        {
+            _player.ApplyVerticalVelocityDamping(_player.JumpVelocityDampingFactor);
+        }
+
         bool IPlayerStateContext.IsGrounded()
         {
             return _player.CurrentGroundState.IsGrounded;
@@ -75,6 +80,7 @@ public partial class Player
         }
 
         Vector2 IPlayerStateContext.CurrentInputDirection => _player._inputDirection;
+        bool IPlayerStateContext.IsJumpInputPressed => _player._isJumpInputPressed;
         Vector2 IPlayerStateContext.CurrentLinearVelocity => _player.CurrentLinearVelocity;
 
         FacingDirectionType IPlayerStateContext.FacingDirection

@@ -6,6 +6,7 @@ public interface IPlayerStateContext
     Object LogContext { get; }
     void ChangeState(IPlayerState nextState);
     void MoveByInput(Vector2 inputDirection);
+    void ApplyJumpVelocityDamping();
     bool IsGrounded();
     bool TryJump();
     void FreezePhysics();
@@ -18,6 +19,7 @@ public interface IPlayerStateContext
     void StopCharacterEffect(string effectKey);
 
     Vector2 CurrentInputDirection { get; }
+    bool IsJumpInputPressed { get; }
     Vector2 CurrentLinearVelocity { get; }
 
     Character.FacingDirectionType FacingDirection { get; set; }

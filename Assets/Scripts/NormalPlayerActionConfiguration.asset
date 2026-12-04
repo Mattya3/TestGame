@@ -15,3 +15,4 @@ MonoBehaviour:
   _moveSpeed: 5
   _jumpInitialVelocity: 15
   _airControlFactor: 0.1
+  _jumpVelocityDampingFactor: 0.9

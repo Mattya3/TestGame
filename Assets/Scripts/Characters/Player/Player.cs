@@ -14,6 +14,7 @@ public partial class Player : Character
 
     private PlayerExternalEffectApplier _externalEffectApplier;
     private Vector2 _inputDirection;
+    private bool _isJumpInputPressed;
     private Func<Vector2, Vector2> _inputDirectionConversion;
     private IPlayerStateContext _stateContext;
 
@@ -83,6 +84,8 @@ public partial class Player : Character
 
     public void OnJumpInput(InputAction.CallbackContext context)
     {
+        _isJumpInputPressed = context.performed;
+
         if (!context.performed)
             return;
 
@@ -128,7 +131,7 @@ public partial class Player : Character
             _inputDirectionConversion != null
                 ? _inputDirectionConversion(inputDirection)
                 : inputDirection;
-        _ApplyMovement(direction);
+        ApplyMovement(direction);
     }
 
     private bool _TryJump()
@@ -136,7 +139,7 @@ public partial class Player : Character
         if (!CurrentGroundState.IsGrounded)
             return false;
 
-        _ApplyJump();
+        ApplyJump();
         return true;
     }
 
