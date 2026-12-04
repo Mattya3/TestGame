@@ -117,12 +117,6 @@ public abstract class Character : MonoEventReactingBehaviour
             ApplyMovementAirborne(direction);
 
         return;
-
-        Vector2 groundVelocity = CurrentGroundState.GroundVelocity;
-        _rigidBody.linearVelocity = new Vector2(
-            direction.x * _actionConfiguration._moveSpeed + groundVelocity.x,
-            _rigidBody.linearVelocity.y
-        );
     }
 
     protected void ApplyMovementGrounded(Vector2 direction)
