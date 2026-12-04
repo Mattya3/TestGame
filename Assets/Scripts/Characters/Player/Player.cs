@@ -14,6 +14,7 @@ public partial class Player : Character
     private PlayerExternalEffectApplier _externalEffectApplier;
     private bool _isAlive = true;
     private Vector2 _inputDirection;
+    private Vector2 _lastMovementForceDirection;
     private IPlayerStateContext _stateContext;
 
     private AnimationTransitions _animationTransitions;
@@ -127,6 +128,8 @@ public partial class Player : Character
     {
         Vector2 direction = _externalEffectApplier.GetMoveDirection(inputDirection);
         _ApplyMovement(direction);
+
+        _lastMovementForceDirection = direction;
     }
 
     private bool _IsGrounded()
@@ -166,7 +169,7 @@ public partial class Player : Character
 
     private void _PlayCharacterEffect(string effectKey)
     {
-        EffectsPlayer.Play(effectKey, FacingDirection);
+        EffectsPlayer.Play(effectKey, FacingDirection, _lastMovementForceDirection);
     }
 
     private IPlayerState _CreateInitialState()

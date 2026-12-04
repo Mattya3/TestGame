@@ -7,6 +7,9 @@ public class CharacterEffectsPlayer : MonoBehaviour
     private static readonly int FACING_DIRECTION_PROPERTY_ID = Shader.PropertyToID(
         "_FacingDirection"
     );
+    private static readonly int FORCE_DIRECTION_PROPERTY_ID = Shader.PropertyToID(
+        "_ForceDirection"
+    );
 
     private static Vector2 _FacingDirectionToVector(Character.FacingDirectionType facingDirection)
     {
@@ -110,7 +113,11 @@ public class CharacterEffectsPlayer : MonoBehaviour
             player.Cleanup();
     }
 
-    public void Play(string key, Character.FacingDirectionType facingDirection)
+    public void Play(
+        string key,
+        Character.FacingDirectionType facingDirection,
+        Vector2 forceDirection
+    )
     {
         if (_effectPlayers.TryGetValue(key, out var player))
         {
@@ -118,6 +125,7 @@ public class CharacterEffectsPlayer : MonoBehaviour
                 FACING_DIRECTION_PROPERTY_ID,
                 _FacingDirectionToVector(facingDirection)
             );
+            player.SetVFXVector2Property(FORCE_DIRECTION_PROPERTY_ID, forceDirection);
             player.PlayEffects();
         }
         else
