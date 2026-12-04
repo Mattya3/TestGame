@@ -121,7 +121,8 @@ public abstract class Character : MonoEventReactingBehaviour
         var groundTangentVelocity = _ToGroundTangentSpace(groundVelocity);
         float groundFriction = CurrentGroundState.GroundFriction;
 
-        Vector2 targetTangentVelocity = horizontalDirection * _actionConfiguration._moveSpeed + groundTangentVelocity;
+        Vector2 targetTangentVelocity =
+            horizontalDirection * _actionConfiguration._moveSpeed + groundTangentVelocity;
         Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
         Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
         Vector2 adjustedDeltaV = new Vector2(deltaV.x * groundFriction, 0);
@@ -137,7 +138,10 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 deltaV = targetVelocity - currentVelocity;
         Vector2 adjustedDeltaV = deltaV * _actionConfiguration._airControlFactor;
 
-        _rigidBody.AddForce(new Vector2(adjustedDeltaV.x, 0) * _rigidBody.mass, ForceMode2D.Impulse);
+        _rigidBody.AddForce(
+            new Vector2(adjustedDeltaV.x, 0) * _rigidBody.mass,
+            ForceMode2D.Impulse
+        );
     }
 
     protected void _ApplyJump()
@@ -213,7 +217,10 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 rightVector = new Vector2(groundNormal.y, -groundNormal.x);
         rightVector = groundNormal.y < 0f ? -rightVector : rightVector;
 
-        return new Vector2(Vector2.Dot(direction, rightVector), Vector2.Dot(direction, groundNormal));
+        return new Vector2(
+            Vector2.Dot(direction, rightVector),
+            Vector2.Dot(direction, groundNormal)
+        );
     }
 
     private Vector2 _AlignToGround(Vector2 direction)
