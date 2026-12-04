@@ -124,7 +124,7 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 targetTangentVelocity = horizontalDirection * _actionConfiguration._moveSpeed + groundTangentVelocity;
         Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
         Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
-        Vector2 adjustedDeltaV = new Vector2(deltaV.x * groundFriction, deltaV.y);
+        Vector2 adjustedDeltaV = new Vector2(deltaV.x * groundFriction, 0);
         var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);
 
         _rigidBody.AddForce(alignedAdjustedDeltaV * _rigidBody.mass, ForceMode2D.Impulse);
