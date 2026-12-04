@@ -28,8 +28,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 0.25, y: 0.25, z: 0.25}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 8368867623444757617}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 5
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2037681905371050396, guid: 8a8b606bb81bc473ebbee28a9e2b73c1, type: 3}
+  m_Sprite: {fileID: 21300000, guid: f09ecb9eeb0c63f47857f5abb63c00eb, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -283,6 +283,8 @@ GameObject:
   - component: {fileID: 8942516767250795539}
   - component: {fileID: 1529969032720809445}
   - component: {fileID: 2978545842823711266}
+  - component: {fileID: 4295684135927181264}
+  - component: {fileID: 3582197858781000411}
   - component: {fileID: 360478932538162378}
   - component: {fileID: 3158664309901774910}
   - component: {fileID: 6668691793731276845}
@@ -345,17 +347,17 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
+  m_Offset: {x: -0.0014888048, y: 0.012553453}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 0.58, y: 0.64}
-    newSize: {x: 1, y: 1}
+    oldSize: {x: 4, y: 4}
+    newSize: {x: 4, y: 4}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.58, y: 0.64}
+  m_Size: {x: 0.5264032, y: 0.60875535}
   m_EdgeRadius: 0
 --- !u!50 &4421612749158369328
 Rigidbody2D:
@@ -493,6 +495,57 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5de0238992ab82a4993c1811c3359178, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInputSetup
+--- !u!95 &4295684135927181264
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5426529304151448434}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: d590678b9ddccbc40856dab2ce50c74d, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &3582197858781000411
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5426529304151448434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7f3aae4585fe1b4a9ac1d7e8ee64d4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationTransitions
+  _animator: {fileID: 4295684135927181264}
+  _transitions:
+  - _source: Idle
+    _destination: AirUp
+    _oneShot: Jump
+  - _source: Run
+    _destination: AirUp
+    _oneShot: Jump
+  - _source: AirUp
+    _destination: AirDown
+    _oneShot: AirApex
+  - _source: AirDown
+    _destination: Idle
+    _oneShot: Land
+  - _source: AirDown
+    _destination: Run
+    _oneShot: LandRun
 --- !u!114 &360478932538162378
 MonoBehaviour:
   m_ObjectHideFlags: 0

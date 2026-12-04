@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using static Constants;
 
 public partial class Player
@@ -47,6 +47,25 @@ public partial class Player
         void IPlayerStateContext.NotifyGoalReached()
         {
             _player._NotifyGoalReached();
+        }
+
+        void IPlayerStateContext.SetAnimatorSpeed(float speed)
+        {
+            _player._SetAnimatorSpeed(speed);
+        }
+
+        void IPlayerStateContext.SetAnimatorUpdateMode(AnimatorUpdateMode updateMode)
+        {
+            _player._SetAnimatorUpdateMode(updateMode);
+        }
+
+        Vector2 IPlayerStateContext.CurrentInputDirection => _player._inputDirection;
+        Vector2 IPlayerStateContext.CurrentLinearVelocity => _player.CurrentLinearVelocity;
+
+        FacingDirectionType IPlayerStateContext.FacingDirection
+        {
+            get => _player.FacingDirection;
+            set => _player.FacingDirection = value;
         }
     }
 }

@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using static Constants;
 
 public class DeadState : UnplayableState
@@ -13,6 +13,7 @@ public class DeadState : UnplayableState
 
     public override void OnEnabled()
     {
+        Context.SetAnimatorUpdateMode(AnimatorUpdateMode.UnscaledTime);
         Context.NotifyDied(_deathReason);
         Context.Freeze();
         Sounds.OnDeath();
@@ -26,5 +27,10 @@ public class DeadState : UnplayableState
     public override void Goal()
     {
         Debug.LogWarning("Goal() was called while in DeadState.", Context.LogContext);
+    }
+
+    public override string GetAnimationName()
+    {
+        return "Die";
     }
 }

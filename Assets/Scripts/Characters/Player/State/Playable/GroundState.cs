@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class GroundState : PlayableState
 {
@@ -14,6 +14,7 @@ public class GroundState : PlayableState
         }
 
         Context.MoveByInput(inputDirection);
+        Context.SetFacingDirectionByVector(inputDirection);
     }
 
     public override void OnJump()
@@ -23,5 +24,10 @@ public class GroundState : PlayableState
 
         Sounds.OnJump();
         Context.ChangeState(new AirState(Context, Sounds));
+    }
+
+    public override string GetAnimationName()
+    {
+        return Mathf.Approximately(Context.CurrentInputDirection.x, 0) ? "Idle" : "Run";
     }
 }
