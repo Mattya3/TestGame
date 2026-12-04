@@ -2,14 +2,16 @@
 
 public class GroundState : PlayableState
 {
-    public GroundState(IPlayerStateContext context, PlayerSounds sounds)
-        : base(context, sounds) { }
+    private static readonly string _EFFECT_KEY_JUMP = "Jump";
+
+    public GroundState(IPlayerStateContext context)
+        : base(context) { }
 
     public override void OnMove(Vector2 inputDirection)
     {
         if (!Context.IsGrounded())
         {
-            Context.ChangeState(new AirState(Context, Sounds));
+            Context.ChangeState(new AirState(Context));
             return;
         }
 
@@ -22,8 +24,8 @@ public class GroundState : PlayableState
         if (!Context.TryJump())
             return;
 
-        Sounds.OnJump();
-        Context.ChangeState(new AirState(Context, Sounds));
+        Context.PlayCharacterEffect(_EFFECT_KEY_JUMP);
+        Context.ChangeState(new AirState(Context));
     }
 
     public override string GetAnimationName()

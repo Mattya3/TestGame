@@ -11,12 +11,10 @@ public partial class Player : Character
 
     private IPlayerState _currentState;
 
-    [SerializeField]
-    private PlayerSounds _sounds;
-
     private PlayerExternalEffectApplier _externalEffectApplier;
     private bool _isAlive = true;
     private Vector2 _inputDirection;
+    private Vector2 _lastMovementForceDirection;
     private IPlayerStateContext _stateContext;
 
     private AnimationTransitions _animationTransitions;
@@ -29,13 +27,6 @@ public partial class Player : Character
     protected override void Awake()
     {
         base.Awake();
-
-        if (_sounds == null || !_sounds.IsValid())
-        {
-            Debug.LogError("PlayerSounds is not properly set up.");
-            enabled = false;
-            return;
-        }
 
         _stateContext = new StateContext(this);
         _externalEffectApplier = new PlayerExternalEffectApplier();
@@ -117,7 +108,7 @@ public partial class Player : Character
         if (_currentState is UnplayableState)
             return;
 
-        _ChangeState(new FrozenState(_stateContext, _sounds));
+        _ChangeState(new FrozenState(_stateContext));
     }
 
     private void _ChangeState(IPlayerState nextState)
@@ -137,6 +128,8 @@ public partial class Player : Character
     {
         Vector2 direction = _externalEffectApplier.GetMoveDirection(inputDirection);
         _ApplyMovement(direction);
+
+        _lastMovementForceDirection = direction;
     }
 
     private bool _IsGrounded()
@@ -156,7 +149,6 @@ public partial class Player : Character
     private void _NotifyDied(DeathReason deathReason)
     {
         _isAlive = false;
-        EffectsPlayer.PlayDeathEffect(deathReason);
         OnDied?.Invoke(deathReason);
     }
 
@@ -175,10 +167,15 @@ public partial class Player : Character
         _animationTransitions.SetAnimatorUpdateMode(updateMode);
     }
 
+    private void _PlayCharacterEffect(string effectKey)
+    {
+        EffectsPlayer.Play(effectKey, FacingDirection, _lastMovementForceDirection);
+    }
+
     private IPlayerState _CreateInitialState()
     {
         return _groundDetector.IsGrounded()
-            ? new GroundState(_stateContext, _sounds)
-            : new AirState(_stateContext, _sounds);
+            ? new GroundState(_stateContext)
+            : new AirState(_stateContext);
     }
 }

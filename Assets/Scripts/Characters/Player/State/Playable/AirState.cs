@@ -2,8 +2,10 @@
 
 public class AirState : PlayableState
 {
-    public AirState(IPlayerStateContext context, PlayerSounds sounds)
-        : base(context, sounds) { }
+    private static readonly string _EFFECT_KEY_LAND = "Land";
+
+    public AirState(IPlayerStateContext context)
+        : base(context) { }
 
     public override void OnMove(Vector2 inputDirection)
     {
@@ -11,8 +13,8 @@ public class AirState : PlayableState
 
         if (Context.IsGrounded())
         {
-            Sounds.OnLand();
-            Context.ChangeState(new GroundState(Context, Sounds));
+            Context.PlayCharacterEffect(_EFFECT_KEY_LAND);
+            Context.ChangeState(new GroundState(Context));
         }
     }
 
