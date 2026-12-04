@@ -213,6 +213,8 @@ public abstract class Character : MonoEventReactingBehaviour
     {
         Vector2 groundNormal = CurrentGroundState.GroundNormal;
         Vector2 rightVector = new Vector2(groundNormal.y, -groundNormal.x);
+        rightVector = groundNormal.y < 0f ? -rightVector : rightVector;
+
         return direction.ComplexMultiply(rightVector);
     }
 }
