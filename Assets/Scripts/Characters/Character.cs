@@ -98,7 +98,8 @@ public abstract class Character : MonoEventReactingBehaviour
     protected virtual float MoveSpeed => _actionConfiguration._moveSpeed;
     protected virtual float JumpInitialVelocity => _actionConfiguration._jumpInitialVelocity;
     protected virtual float AirControlFactor => _actionConfiguration._airControlFactor;
-    protected virtual float JumpVelocityDampingFactor => _actionConfiguration._jumpVelocityDampingFactor;
+    protected virtual float JumpVelocityDampingFactor =>
+        _actionConfiguration._jumpVelocityDampingFactor;
 
     protected FacingDirectionType FacingDirection
     {
@@ -126,8 +127,7 @@ public abstract class Character : MonoEventReactingBehaviour
         var groundTangentVelocity = _ToGroundTangentSpace(groundVelocity);
         float groundFriction = CurrentGroundState.GroundFriction;
 
-        Vector2 targetTangentVelocity =
-            horizontalDirection * MoveSpeed + groundTangentVelocity;
+        Vector2 targetTangentVelocity = horizontalDirection * MoveSpeed + groundTangentVelocity;
         Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
         Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
         Vector2 adjustedDeltaV = new Vector2(deltaV.x * groundFriction, 0);
@@ -154,10 +154,7 @@ public abstract class Character : MonoEventReactingBehaviour
         if (!CurrentGroundState.IsGrounded)
             return;
 
-        float deltaVy = Mathf.Max(
-            JumpInitialVelocity - _rigidBody.linearVelocity.y,
-            0f
-        );
+        float deltaVy = Mathf.Max(JumpInitialVelocity - _rigidBody.linearVelocity.y, 0f);
         _rigidBody.AddForce(Vector2.up * deltaVy * _rigidBody.mass, ForceMode2D.Impulse);
     }
 

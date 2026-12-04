@@ -6,7 +6,7 @@ public class AirState : PlayableState
 
     private bool _isJumping = false;
 
-    public AirState(IPlayerStateContext context, bool jump=false)
+    public AirState(IPlayerStateContext context, bool jump = false)
         : base(context)
     {
         _isJumping = jump;
