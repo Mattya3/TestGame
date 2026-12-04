@@ -70,6 +70,9 @@ public class GroundDetector : MonoBehaviour
 
     public GroundState GetGroundState()
     {
+        if (_groundingCollider == null || _rigidBody == null)
+            return new GroundState(false);
+
         RaycastHit2D hit = _GetValidGroundHit();
         if (hit.collider == null)
             return new GroundState(false);
