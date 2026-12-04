@@ -156,6 +156,13 @@ public abstract class Character : MonoEventReactingBehaviour
         _rigidBody.AddForce(Vector2.up * deltaVy * _rigidBody.mass, ForceMode2D.Impulse);
     }
 
+    protected void ApplyVerticalVelocityDamping(float dampingFactor)
+    {
+        Vector2 currentVelocity = _rigidBody.linearVelocity;
+        float newVy = currentVelocity.y * dampingFactor;
+        _rigidBody.linearVelocity = new Vector2(currentVelocity.x, newVy);
+    }
+
     protected override void OnFailure() { }
 
     protected override void OnSuccess() { }
