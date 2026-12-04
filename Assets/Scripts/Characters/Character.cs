@@ -3,7 +3,6 @@ using UnityEngine;
 using static Constants;
 
 [RequireComponent(typeof(Rigidbody2D))]
-[RequireComponent(typeof(Collider2D))]
 [RequireComponent(typeof(AnimationTransitions))]
 [RequireComponent(typeof(CharacterEffectsPlayer))]
 public abstract class Character : MonoEventReactingBehaviour
@@ -21,7 +20,7 @@ public abstract class Character : MonoEventReactingBehaviour
     protected GroundDetector _groundDetector;
 
     private Rigidbody2D _rigidBody;
-    private Collider2D _collider;
+    private Collider2D[] _colliders;
     private AnimationTransitions _animationTransitions;
     private CharacterEffectsPlayer _effectsPlayer;
     private FacingDirectionType _facingDirection = FacingDirectionType.Right;
@@ -31,9 +30,18 @@ public abstract class Character : MonoEventReactingBehaviour
     protected virtual void Awake()
     {
         _rigidBody = GetComponent<Rigidbody2D>();
-        _collider = GetComponent<Collider2D>();
         _effectsPlayer = GetComponent<CharacterEffectsPlayer>();
         _animationTransitions = GetComponent<AnimationTransitions>();
+
+        _colliders = GetComponentsInChildren<Collider2D>();
+        if (_colliders == null || _colliders.Length == 0)
+        {
+            Debug.LogError(
+                "Collider2D component not found on Character GameObject or its children."
+            );
+            enabled = false;
+            return;
+        }
     }
 
     protected virtual void Start()
@@ -137,7 +145,19 @@ public abstract class Character : MonoEventReactingBehaviour
         EffectsPlayer.Stop(effectKey);
     }
 
-    public Bounds Bounds => _collider.bounds;
+    public Bounds Bounds
+    {
+        get
+        {
+            if (_colliders == null || _colliders.Length == 0)
+                return default;
+
+            Bounds bounds = _colliders[0].bounds;
+            for (int i = 1; i < _colliders.Length; i++)
+                bounds.Encapsulate(_colliders[i].bounds);
+            return bounds;
+        }
+    }
 
     protected CharacterEffectsPlayer EffectsPlayer => _effectsPlayer;
 
