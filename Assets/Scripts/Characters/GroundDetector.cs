@@ -12,6 +12,27 @@ public class GroundDetector : MonoBehaviour
     [SerializeField]
     private Rigidbody2D _rigidBody;
 
+    public struct GroundState
+    {
+        private readonly bool _isGrounded;
+        private readonly Vector2 _groundVelocity;
+        private readonly Vector2 _groundNormal;
+        private readonly float _groundFriction;
+
+        public GroundState(bool isGrounded=false, Vector2 groundVelocity=default, Vector2 groundNormal=default, float groundFriction=0f)
+        {
+            _isGrounded = isGrounded;
+            _groundVelocity = groundVelocity;
+            _groundNormal = groundNormal;
+            _groundFriction = groundFriction;
+        }
+
+        public bool IsGrounded => _isGrounded;
+        public Vector2 GroundVelocity => _groundVelocity;
+        public Vector2 GroundNormal => _groundNormal;
+        public float GroundFriction => _groundFriction;
+    }
+
     private void Awake()
     {
         if (_groundingCollider == null)
