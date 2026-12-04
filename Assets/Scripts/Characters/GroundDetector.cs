@@ -12,6 +12,8 @@ public class GroundDetector : MonoBehaviour
     [SerializeField]
     private Rigidbody2D _rigidBody;
 
+    private int _groundLayerMask = 0;
+
     public struct GroundState
     {
         private readonly bool _isGrounded;
@@ -57,16 +59,18 @@ public class GroundDetector : MonoBehaviour
                 return;
             }
         }
+
+        _groundLayerMask = LayerMask.GetMask(Layers.SOLID, Layers.PLAYER);
     }
 
     public bool IsGrounded()
     {
-        return _GetValidGroundHit(Layers.SOLID, Layers.PLAYER).collider != null;
+        return _GetValidGroundHit().collider != null;
     }
 
     public GroundState GetGroundState()
     {
-        RaycastHit2D hit = _GetValidGroundHit(Layers.SOLID, Layers.PLAYER);
+        RaycastHit2D hit = _GetValidGroundHit();
         if (hit.collider == null)
             return new GroundState(false);
 
@@ -83,7 +87,7 @@ public class GroundDetector : MonoBehaviour
 
     public Vector2 GetGroundVelocity()
     {
-        RaycastHit2D hit = _GetValidGroundHit(Layers.PLAYER);
+        RaycastHit2D hit = _GetValidGroundHit();
         if (hit.collider == null || hit.collider.attachedRigidbody == null)
             return Vector2.zero;
 
@@ -91,9 +95,9 @@ public class GroundDetector : MonoBehaviour
         return groundRigidbody.GetPointVelocity(_groundingCollider.bounds.center);
     }
 
-    private RaycastHit2D _GetValidGroundHit(params string[] layerNames)
+    private RaycastHit2D _GetValidGroundHit()
     {
-        RaycastHit2D hit = _GroundCheck(layerNames);
+        RaycastHit2D hit = _GroundCheck();
         if (hit.collider == null)
             return hit;
 
@@ -112,12 +116,11 @@ public class GroundDetector : MonoBehaviour
         return hit;
     }
 
-    private RaycastHit2D _GroundCheck(params string[] layerNames)
+    private RaycastHit2D _GroundCheck()
     {
         Bounds bounds = _groundingCollider.bounds;
         Vector2 origin = new Vector2(bounds.center.x, bounds.min.y - GROUND_CHECK_THICKNESS * 2);
         Vector2 boxSize = new Vector2(bounds.size.x, GROUND_CHECK_THICKNESS);
-        int mask = LayerMask.GetMask(layerNames);
-        return Physics2D.BoxCast(origin, boxSize, 0f, Vector2.down, GROUND_CHECK_THICKNESS, mask);
+        return Physics2D.BoxCast(origin, boxSize, 0f, Vector2.down, GROUND_CHECK_THICKNESS, _groundLayerMask);
     }
 }
