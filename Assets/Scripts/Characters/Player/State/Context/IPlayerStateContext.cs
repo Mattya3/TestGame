@@ -18,6 +18,7 @@ public interface IPlayerStateContext
     void StopCharacterEffect(string effectKey);
 
     Vector2 CurrentInputDirection { get; }
+    bool IsJumpInputPressed { get; }
     Vector2 CurrentLinearVelocity { get; }
 
     Character.FacingDirectionType FacingDirection { get; set; }

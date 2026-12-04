@@ -75,6 +75,7 @@ public partial class Player
         }
 
         Vector2 IPlayerStateContext.CurrentInputDirection => _player._inputDirection;
+        bool IPlayerStateContext.IsJumpInputPressed => _player._isJumpInputPressed;
         Vector2 IPlayerStateContext.CurrentLinearVelocity => _player.CurrentLinearVelocity;
 
         FacingDirectionType IPlayerStateContext.FacingDirection
