@@ -6,7 +6,7 @@ public interface IPlayerStateContext
     Object LogContext { get; }
     void ChangeState(IPlayerState nextState);
     void MoveByInput(Vector2 inputDirection);
-    void ApplyVerticalVelocityDamping(float dampingFactor);
+    void ApplyJumpVelocityDamping();
     bool IsGrounded();
     bool TryJump();
     void FreezePhysics();

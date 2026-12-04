@@ -11,4 +11,7 @@ public class PlayerActionConfiguration : ScriptableObject
 
     [SerializeField, Range(0f, 1f)]
     public float _airControlFactor;
+
+    [SerializeField, Range(0f, 1f)]
+    public float _jumpVelocityDampingFactor;
 }

@@ -95,6 +95,11 @@ public abstract class Character : MonoEventReactingBehaviour
         return AnimationTransitions.IGNORED_ANIMATION_NAME;
     }
 
+    protected virtual float MoveSpeed => _actionConfiguration._moveSpeed;
+    protected virtual float JumpInitialVelocity => _actionConfiguration._jumpInitialVelocity;
+    protected virtual float AirControlFactor => _actionConfiguration._airControlFactor;
+    protected virtual float JumpVelocityDampingFactor => _actionConfiguration._jumpVelocityDampingFactor;
+
     protected FacingDirectionType FacingDirection
     {
         get => _facingDirection;
@@ -122,7 +127,7 @@ public abstract class Character : MonoEventReactingBehaviour
         float groundFriction = CurrentGroundState.GroundFriction;
 
         Vector2 targetTangentVelocity =
-            horizontalDirection * _actionConfiguration._moveSpeed + groundTangentVelocity;
+            horizontalDirection * MoveSpeed + groundTangentVelocity;
         Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
         Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
         Vector2 adjustedDeltaV = new Vector2(deltaV.x * groundFriction, 0);
@@ -133,10 +138,10 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void ApplyMovementAirborne(Vector2 direction)
     {
-        Vector2 targetVelocity = direction * _actionConfiguration._moveSpeed;
+        Vector2 targetVelocity = direction * MoveSpeed;
         Vector2 currentVelocity = _rigidBody.linearVelocity;
         Vector2 deltaV = targetVelocity - currentVelocity;
-        Vector2 adjustedDeltaV = deltaV * _actionConfiguration._airControlFactor;
+        Vector2 adjustedDeltaV = deltaV * AirControlFactor;
 
         _rigidBody.AddForce(
             new Vector2(adjustedDeltaV.x, 0) * _rigidBody.mass,
@@ -150,7 +155,7 @@ public abstract class Character : MonoEventReactingBehaviour
             return;
 
         float deltaVy = Mathf.Max(
-            _actionConfiguration._jumpInitialVelocity - _rigidBody.linearVelocity.y,
+            JumpInitialVelocity - _rigidBody.linearVelocity.y,
             0f
         );
         _rigidBody.AddForce(Vector2.up * deltaVy * _rigidBody.mass, ForceMode2D.Impulse);
