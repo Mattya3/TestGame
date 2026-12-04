@@ -47,17 +47,13 @@ public abstract class Character : MonoEventReactingBehaviour
 
         if (_actionConfiguration == null)
         {
-            Debug.LogError(
-                "PlayerActionConfiguration is not assigned in the inspector."
-            );
+            Debug.LogError("PlayerActionConfiguration is not assigned in the inspector.");
             enabled = false;
             return;
         }
         if (_groundDetector == null)
         {
-            Debug.LogError(
-                "GroundDetector is not assigned in the inspector."
-            );
+            Debug.LogError("GroundDetector is not assigned in the inspector.");
             enabled = false;
             return;
         }

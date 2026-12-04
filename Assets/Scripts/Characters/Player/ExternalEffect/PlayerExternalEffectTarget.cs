@@ -50,7 +50,6 @@ public partial class Player
             return _defaultGravityScale;
         }
 
-
         public Vector2 CurrentLinearVelocity => _rigidbody.linearVelocity;
     }
 }
