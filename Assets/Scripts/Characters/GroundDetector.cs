@@ -63,11 +63,6 @@ public class GroundDetector : MonoBehaviour
         _groundLayerMask = LayerMask.GetMask(Layers.SOLID, Layers.PLAYER);
     }
 
-    public bool IsGrounded()
-    {
-        return _GetValidGroundHit().collider != null;
-    }
-
     public GroundState GetGroundState()
     {
         RaycastHit2D hit = _GetValidGroundHit();
@@ -83,16 +78,6 @@ public class GroundDetector : MonoBehaviour
             ? hit.collider.sharedMaterial.friction
             : 0f;
         return new GroundState(true, groundVelocity, groundNormal, groundFriction);
-    }
-
-    public Vector2 GetGroundVelocity()
-    {
-        RaycastHit2D hit = _GetValidGroundHit();
-        if (hit.collider == null || hit.collider.attachedRigidbody == null)
-            return Vector2.zero;
-
-        Rigidbody2D groundRigidbody = hit.collider.attachedRigidbody;
-        return groundRigidbody.GetPointVelocity(_groundingCollider.bounds.center);
     }
 
     private RaycastHit2D _GetValidGroundHit()

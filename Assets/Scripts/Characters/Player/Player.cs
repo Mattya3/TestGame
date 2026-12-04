@@ -41,6 +41,7 @@ public partial class Player : Character
 
     protected override void Initialize()
     {
+        base.Initialize();
         _ChangeState(_CreateInitialState());
     }
 
@@ -132,7 +133,7 @@ public partial class Player : Character
 
     private bool _TryJump()
     {
-        if (!IsGrounded())
+        if (!CurrentGroundState.IsGrounded)
             return false;
 
         _ApplyJump();
@@ -160,7 +161,7 @@ public partial class Player : Character
 
     private IPlayerState _CreateGamePlayStartState()
     {
-        return _groundDetector.IsGrounded()
+        return CurrentGroundState.IsGrounded
             ? new GroundState(_stateContext)
             : new AirState(_stateContext);
     }

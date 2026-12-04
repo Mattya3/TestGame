@@ -17,13 +17,15 @@ public abstract class Character : MonoEventReactingBehaviour
     private PlayerActionConfiguration _ActionConfiguration;
 
     [SerializeField]
-    protected GroundDetector _groundDetector;
+    private GroundDetector _groundDetector;
 
     private Rigidbody2D _rigidBody;
     private Collider2D[] _colliders;
     private AnimationTransitions _animationTransitions;
     private CharacterEffectsPlayer _effectsPlayer;
+
     private FacingDirectionType _facingDirection = FacingDirectionType.Right;
+    private GroundDetector.GroundState _groundState;
 
     private bool _isInitialized = false;
 
@@ -49,7 +51,10 @@ public abstract class Character : MonoEventReactingBehaviour
         EnsureInitialized();
     }
 
-    protected virtual void Initialize() { }
+    protected virtual void Initialize()
+    {
+        _groundState = _groundDetector.GetGroundState();
+    }
 
     public void EnsureInitialized()
     {
@@ -67,7 +72,10 @@ public abstract class Character : MonoEventReactingBehaviour
         _animationTransitions.Play(GetAnimationName());
     }
 
-    protected virtual void FixedUpdate() { }
+    protected virtual void FixedUpdate()
+    {
+        _groundState = _groundDetector.GetGroundState();
+    }
 
     protected virtual string GetAnimationName()
     {
@@ -86,7 +94,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void _ApplyMovement(Vector2 direction)
     {
-        Vector2 groundVelocity = _groundDetector.GetGroundVelocity();
+        Vector2 groundVelocity = CurrentGroundState.GroundVelocity;
         _rigidBody.linearVelocity = new Vector2(
             direction.x * _ActionConfiguration._moveSpeed + groundVelocity.x,
             _rigidBody.linearVelocity.y
@@ -95,7 +103,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void _ApplyJump()
     {
-        if (!_groundDetector.IsGrounded())
+        if (!CurrentGroundState.IsGrounded)
             return;
 
         float deltaVy = Mathf.Max(
@@ -113,11 +121,6 @@ public abstract class Character : MonoEventReactingBehaviour
     {
         _rigidBody.linearVelocity = Vector2.zero;
         _rigidBody.bodyType = RigidbodyType2D.Static;
-    }
-
-    protected bool IsGrounded()
-    {
-        return _groundDetector.IsGrounded();
     }
 
     protected void SetAnimatorSpeed(float speed)
@@ -162,4 +165,6 @@ public abstract class Character : MonoEventReactingBehaviour
     protected CharacterEffectsPlayer EffectsPlayer => _effectsPlayer;
 
     protected Vector2 CurrentLinearVelocity => _rigidBody.linearVelocity;
+
+    protected GroundDetector.GroundState CurrentGroundState => _groundState;
 }
