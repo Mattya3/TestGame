@@ -135,7 +135,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9027337526873383300}
   - component: {fileID: 6528225659537736176}
-  m_Layer: 7
+  m_Layer: 3
   m_Name: HeadCollider
   m_TagString: Untagged
   m_Icon: {fileID: 0}

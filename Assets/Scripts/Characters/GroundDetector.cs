@@ -3,8 +3,8 @@ using static Constants;
 
 public class GroundDetector : MonoBehaviour
 {
-    private const float GROUND_CHECK_THICKNESS = 5e-3f;
-    private const float GROUND_MOVE_MARGIN = 1e-3f;
+    private const float GROUND_CHECK_THICKNESS = 5e-2f;
+    private const float GROUND_MOVE_MARGIN = 1e-2f;
 
     [SerializeField]
     private Collider2D _groundingCollider;
@@ -60,7 +60,7 @@ public class GroundDetector : MonoBehaviour
             }
         }
 
-        _groundLayerMask = LayerMask.GetMask(Layers.SOLID, Layers.PLAYER);
+        _groundLayerMask = LayerMask.GetMask(Layers.SOLID);
     }
 
     public GroundState GetGroundState()
@@ -104,7 +104,7 @@ public class GroundDetector : MonoBehaviour
     private RaycastHit2D _GroundCheck()
     {
         Bounds bounds = _groundingCollider.bounds;
-        Vector2 origin = new Vector2(bounds.center.x, bounds.min.y - GROUND_CHECK_THICKNESS * 2);
+        Vector2 origin = new Vector2(bounds.center.x, bounds.min.y);
         Vector2 boxSize = new Vector2(bounds.size.x, GROUND_CHECK_THICKNESS);
         return Physics2D.BoxCast(origin, boxSize, 0f, Vector2.down, GROUND_CHECK_THICKNESS, _groundLayerMask);
     }
