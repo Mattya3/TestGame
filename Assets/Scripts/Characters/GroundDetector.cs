@@ -3,14 +3,42 @@ using static Constants;
 
 public class GroundDetector : MonoBehaviour
 {
-    private const float GROUND_CHECK_THICKNESS = 0.005f;
-    private const float GROUND_MOVE_MARGIN = 0.001f;
+    private const float GROUND_CHECK_THICKNESS = 5e-2f;
+    private const float GROUND_MOVE_MARGIN = 1e-2f;
 
     [SerializeField]
     private Collider2D _groundingCollider;
 
     [SerializeField]
     private Rigidbody2D _rigidBody;
+
+    private int _groundLayerMask = 0;
+
+    public struct GroundState
+    {
+        private readonly bool _isGrounded;
+        private readonly Vector2 _groundVelocity;
+        private readonly Vector2 _groundNormal;
+        private readonly float _groundFriction;
+
+        public GroundState(
+            bool isGrounded = false,
+            Vector2 groundVelocity = default,
+            Vector2 groundNormal = default,
+            float groundFriction = 0f
+        )
+        {
+            _isGrounded = isGrounded;
+            _groundVelocity = groundVelocity;
+            _groundNormal = groundNormal;
+            _groundFriction = groundFriction;
+        }
+
+        public bool IsGrounded => _isGrounded;
+        public Vector2 GroundVelocity => _groundVelocity;
+        public Vector2 GroundNormal => _groundNormal;
+        public float GroundFriction => _groundFriction;
+    }
 
     private void Awake()
     {
@@ -36,26 +64,40 @@ public class GroundDetector : MonoBehaviour
                 return;
             }
         }
+
+        _groundLayerMask = LayerMask.GetMask(Layers.SOLID);
     }
 
-    public bool IsGrounded()
+    public GroundState GetGroundState()
     {
-        return _GetValidGroundHit(Layers.SOLID, Layers.PLAYER).collider != null;
-    }
+        if (_groundingCollider == null || _rigidBody == null)
+            return new GroundState(false);
 
-    public Vector2 GetGroundVelocity()
-    {
-        RaycastHit2D hit = _GetValidGroundHit(Layers.PLAYER);
-        if (hit.collider == null || hit.collider.attachedRigidbody == null)
-            return Vector2.zero;
+        RaycastHit2D hit = _GetValidGroundHit();
+        if (hit.collider == null)
+            return new GroundState(false);
 
         Rigidbody2D groundRigidbody = hit.collider.attachedRigidbody;
-        return groundRigidbody.GetPointVelocity(_groundingCollider.bounds.center);
+        Vector2 groundVelocity =
+            groundRigidbody != null
+                ? groundRigidbody.GetPointVelocity(
+                    _groundingCollider.bounds.center
+                        + Vector3.down * _groundingCollider.bounds.extents.y
+                )
+                : Vector2.zero;
+        Vector2 groundNormal = hit.normal;
+        float groundFriction =
+            hit.collider.sharedMaterial != null ? hit.collider.sharedMaterial.friction : 0f;
+        if (hit.collider.TryGetComponent<CustomColliderProperties>(out var customProperties))
+        {
+            groundFriction = customProperties.Friction;
+        }
+        return new GroundState(true, groundVelocity, groundNormal, groundFriction);
     }
 
-    private RaycastHit2D _GetValidGroundHit(params string[] layerNames)
+    private RaycastHit2D _GetValidGroundHit()
     {
-        RaycastHit2D hit = _GroundCheck(layerNames);
+        RaycastHit2D hit = _GroundCheck();
         if (hit.collider == null)
             return hit;
 
@@ -74,12 +116,18 @@ public class GroundDetector : MonoBehaviour
         return hit;
     }
 
-    private RaycastHit2D _GroundCheck(params string[] layerNames)
+    private RaycastHit2D _GroundCheck()
     {
         Bounds bounds = _groundingCollider.bounds;
-        Vector2 origin = new Vector2(bounds.center.x, bounds.min.y - GROUND_CHECK_THICKNESS * 2);
+        Vector2 origin = new Vector2(bounds.center.x, bounds.min.y);
         Vector2 boxSize = new Vector2(bounds.size.x, GROUND_CHECK_THICKNESS);
-        int mask = LayerMask.GetMask(layerNames);
-        return Physics2D.BoxCast(origin, boxSize, 0f, Vector2.down, GROUND_CHECK_THICKNESS, mask);
+        return Physics2D.BoxCast(
+            origin,
+            boxSize,
+            0f,
+            Vector2.down,
+            GROUND_CHECK_THICKNESS,
+            _groundLayerMask
+        );
     }
 }

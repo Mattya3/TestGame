@@ -14,16 +14,18 @@ public abstract class Character : MonoEventReactingBehaviour
     }
 
     [SerializeField]
-    private PlayerActionConfiguration _ActionConfiguration;
+    private PlayerActionConfiguration _actionConfiguration;
 
     [SerializeField]
-    protected GroundDetector _groundDetector;
+    private GroundDetector _groundDetector;
 
     private Rigidbody2D _rigidBody;
     private Collider2D[] _colliders;
     private AnimationTransitions _animationTransitions;
     private CharacterEffectsPlayer _effectsPlayer;
+
     private FacingDirectionType _facingDirection = FacingDirectionType.Right;
+    private GroundDetector.GroundState _groundState;
 
     private bool _isInitialized = false;
 
@@ -42,6 +44,19 @@ public abstract class Character : MonoEventReactingBehaviour
             enabled = false;
             return;
         }
+
+        if (_actionConfiguration == null)
+        {
+            Debug.LogError("PlayerActionConfiguration is not assigned in the inspector.");
+            enabled = false;
+            return;
+        }
+        if (_groundDetector == null)
+        {
+            Debug.LogError("GroundDetector is not assigned in the inspector.");
+            enabled = false;
+            return;
+        }
     }
 
     protected virtual void Start()
@@ -49,7 +64,10 @@ public abstract class Character : MonoEventReactingBehaviour
         EnsureInitialized();
     }
 
-    protected virtual void Initialize() { }
+    protected virtual void Initialize()
+    {
+        _groundState = _groundDetector.GetGroundState();
+    }
 
     public void EnsureInitialized()
     {
@@ -67,7 +85,10 @@ public abstract class Character : MonoEventReactingBehaviour
         _animationTransitions.Play(GetAnimationName());
     }
 
-    protected virtual void FixedUpdate() { }
+    protected virtual void FixedUpdate()
+    {
+        _groundState = _groundDetector.GetGroundState();
+    }
 
     protected virtual string GetAnimationName()
     {
@@ -86,20 +107,50 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void _ApplyMovement(Vector2 direction)
     {
-        Vector2 groundVelocity = _groundDetector.GetGroundVelocity();
-        _rigidBody.linearVelocity = new Vector2(
-            direction.x * _ActionConfiguration._moveSpeed + groundVelocity.x,
-            _rigidBody.linearVelocity.y
+        if (CurrentGroundState.IsGrounded)
+            ApplyMovementGrounded(direction);
+        else
+            ApplyMovementAirborne(direction);
+    }
+
+    protected void ApplyMovementGrounded(Vector2 direction)
+    {
+        var horizontalDirection = new Vector2(direction.x, 0f);
+
+        Vector2 groundVelocity = CurrentGroundState.GroundVelocity;
+        var groundTangentVelocity = _ToGroundTangentSpace(groundVelocity);
+        float groundFriction = CurrentGroundState.GroundFriction;
+
+        Vector2 targetTangentVelocity =
+            horizontalDirection * _actionConfiguration._moveSpeed + groundTangentVelocity;
+        Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
+        Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
+        Vector2 adjustedDeltaV = new Vector2(deltaV.x * groundFriction, 0);
+        var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);
+
+        _rigidBody.AddForce(alignedAdjustedDeltaV * _rigidBody.mass, ForceMode2D.Impulse);
+    }
+
+    protected void ApplyMovementAirborne(Vector2 direction)
+    {
+        Vector2 targetVelocity = direction * _actionConfiguration._moveSpeed;
+        Vector2 currentVelocity = _rigidBody.linearVelocity;
+        Vector2 deltaV = targetVelocity - currentVelocity;
+        Vector2 adjustedDeltaV = deltaV * _actionConfiguration._airControlFactor;
+
+        _rigidBody.AddForce(
+            new Vector2(adjustedDeltaV.x, 0) * _rigidBody.mass,
+            ForceMode2D.Impulse
         );
     }
 
     protected void _ApplyJump()
     {
-        if (!_groundDetector.IsGrounded())
+        if (!CurrentGroundState.IsGrounded)
             return;
 
         float deltaVy = Mathf.Max(
-            _ActionConfiguration._jumpInitialVelocity - _rigidBody.linearVelocity.y,
+            _actionConfiguration._jumpInitialVelocity - _rigidBody.linearVelocity.y,
             0f
         );
         _rigidBody.AddForce(Vector2.up * deltaVy * _rigidBody.mass, ForceMode2D.Impulse);
@@ -113,11 +164,6 @@ public abstract class Character : MonoEventReactingBehaviour
     {
         _rigidBody.linearVelocity = Vector2.zero;
         _rigidBody.bodyType = RigidbodyType2D.Static;
-    }
-
-    protected bool IsGrounded()
-    {
-        return _groundDetector.IsGrounded();
     }
 
     protected void SetAnimatorSpeed(float speed)
@@ -162,4 +208,27 @@ public abstract class Character : MonoEventReactingBehaviour
     protected CharacterEffectsPlayer EffectsPlayer => _effectsPlayer;
 
     protected Vector2 CurrentLinearVelocity => _rigidBody.linearVelocity;
+
+    protected GroundDetector.GroundState CurrentGroundState => _groundState;
+
+    private Vector2 _ToGroundTangentSpace(Vector2 direction)
+    {
+        Vector2 groundNormal = CurrentGroundState.GroundNormal;
+        Vector2 rightVector = new Vector2(groundNormal.y, -groundNormal.x);
+        rightVector = groundNormal.y < 0f ? -rightVector : rightVector;
+
+        return new Vector2(
+            Vector2.Dot(direction, rightVector),
+            Vector2.Dot(direction, groundNormal)
+        );
+    }
+
+    private Vector2 _AlignToGround(Vector2 direction)
+    {
+        Vector2 groundNormal = CurrentGroundState.GroundNormal;
+        Vector2 rightVector = new Vector2(groundNormal.y, -groundNormal.x);
+        rightVector = groundNormal.y < 0f ? -rightVector : rightVector;
+
+        return direction.ComplexMultiply(rightVector);
+    }
 }
