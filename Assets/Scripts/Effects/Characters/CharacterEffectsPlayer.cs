@@ -1,10 +1,61 @@
-﻿using UnityEngine;
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine;
 
 public class CharacterEffectsPlayer : MonoBehaviour
 {
-    [Header("Reference")]
+    private static readonly int FACING_DIRECTION_PROPERTY_ID = Shader.PropertyToID(
+        "_FacingDirection"
+    );
+
+    private static Vector2 _FacingDirectionToVector(Character.FacingDirectionType facingDirection)
+    {
+        return facingDirection == Character.FacingDirectionType.Right
+            ? Vector2.right
+            : Vector2.left;
+    }
+
+    [Serializable]
+    private struct KeyedEffectPrefab
+    {
+        [SerializeField]
+        private string _key;
+
+        [SerializeField]
+        private GameObject _effectPrefab;
+
+        public EffectsCompositePlayer CreatePlayer(
+            SoundEffectOutput soundEffectOutput,
+            CameraMutableAccess cameraAccess,
+            TransformOffsetController transformOffsetController,
+            Renderer renderer,
+            Vector3 position,
+            Quaternion rotation,
+            Transform parent
+        )
+        {
+            return new EffectsCompositePlayer(
+                _effectPrefab,
+                soundEffectOutput,
+                cameraAccess,
+                transformOffsetController,
+                renderer,
+                position,
+                rotation,
+                parent
+            );
+        }
+
+        public string Key => _key;
+
+        public bool HasValidPrefab => _effectPrefab != null;
+    }
+
     [SerializeField]
-    private AudioSource _audioSource;
+    private Transform _sourceTransform;
+
+    [SerializeField]
+    private SoundEffectOutput _soundEffectOutput;
 
     [SerializeField]
     private CameraMutableAccess _cameraAccess;
@@ -15,62 +66,81 @@ public class CharacterEffectsPlayer : MonoBehaviour
     [SerializeField]
     private Renderer _renderer;
 
-    [Header("Effect Prefabs")]
     [SerializeField]
-    private GameObject _deadZoneDeathEffectPrefab;
+    private List<KeyedEffectPrefab> _effectPrefabs = new List<KeyedEffectPrefab>();
 
-    [SerializeField]
-    private GameObject _fallDeathEffectPrefab;
-
-    private EffectsCompositePlayer _deadZonePlayer;
-    private EffectsCompositePlayer _fallPlayer;
+    private Dictionary<string, EffectsCompositePlayer> _effectPlayers =
+        new Dictionary<string, EffectsCompositePlayer>();
 
     private void Awake()
     {
-        _deadZonePlayer = new EffectsCompositePlayer(
-            _deadZoneDeathEffectPrefab,
-            _audioSource,
-            _cameraAccess,
-            _transformOffsetController,
-            _renderer,
-            transform.position,
-            transform.rotation,
-            transform
-        );
-        _fallPlayer = new EffectsCompositePlayer(
-            _fallDeathEffectPrefab,
-            _audioSource,
-            _cameraAccess,
-            _transformOffsetController,
-            _renderer,
-            transform.position,
-            transform.rotation,
-            transform
-        );
+        if (_sourceTransform == null)
+            _sourceTransform = transform;
+
+        foreach (var keyedPrefab in _effectPrefabs)
+        {
+            if (keyedPrefab.Key == null || keyedPrefab.Key.Trim() == "")
+            {
+                Debug.LogError("Effect key cannot be null or empty.");
+                continue;
+            }
+            if (_effectPlayers.ContainsKey(keyedPrefab.Key))
+            {
+                Debug.LogError(
+                    $"Duplicate effect key found: {keyedPrefab.Key}. Each effect must have a unique key."
+                );
+                continue;
+            }
+            if (!keyedPrefab.HasValidPrefab)
+            {
+                Debug.LogError($"Effect prefab for key '{keyedPrefab.Key}' is not set.");
+                continue;
+            }
+
+            var player = keyedPrefab.CreatePlayer(
+                _soundEffectOutput,
+                _cameraAccess,
+                _transformOffsetController,
+                _renderer,
+                _sourceTransform.position,
+                _sourceTransform.rotation,
+                _sourceTransform
+            );
+            _effectPlayers[keyedPrefab.Key] = player;
+        }
     }
 
     private void OnDestroy()
     {
-        _deadZonePlayer?.Cleanup();
-        _fallPlayer?.Cleanup();
+        foreach (var player in _effectPlayers.Values)
+            player.Cleanup();
     }
 
-    public void PlayDeathEffect(Constants.DeathReason deathReason)
+    public void Play(string key, Character.FacingDirectionType facingDirection)
     {
-        EffectsCompositePlayer player = null;
-        switch (deathReason)
+        if (_effectPlayers.TryGetValue(key, out var player))
         {
-            case Constants.DeathReason.DeadZone:
-                player = _deadZonePlayer;
-                break;
-            case Constants.DeathReason.Fall:
-                player = _fallPlayer;
-                break;
-            default:
-                Debug.LogError($"Unhandled DeathReason value: {deathReason}");
-                return;
+            player.SetVFXVector2Property(
+                FACING_DIRECTION_PROPERTY_ID,
+                _FacingDirectionToVector(facingDirection)
+            );
+            player.PlayEffects();
         }
+        else
+        {
+            Debug.LogError($"Effect with key '{key}' not found.");
+        }
+    }
 
-        player?.PlayEffects();
+    public void Stop(string key)
+    {
+        if (_effectPlayers.TryGetValue(key, out var player))
+        {
+            player.StopEffects();
+        }
+        else
+        {
+            Debug.LogError($"Effect with key '{key}' not found.");
+        }
     }
 }

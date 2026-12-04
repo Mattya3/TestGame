@@ -1,16 +1,20 @@
-using UnityEngine;
+﻿using UnityEngine;
 using static Constants;
 
 public class GoalState : UnplayableState
 {
-    public GoalState(IPlayerStateContext context, PlayerSounds sounds)
-        : base(context, sounds) { }
+    private static readonly string _EFFECT_KEY_GOAL = "Goal";
+
+    public GoalState(IPlayerStateContext context)
+        : base(context) { }
 
     public override void OnEnabled()
     {
+        base.OnEnabled();
+
+        Context.PlayCharacterEffect(_EFFECT_KEY_GOAL);
         Context.NotifyGoalReached();
         Context.Freeze();
-        Sounds.OnGoal();
     }
 
     public override void Die(DeathReason deathReason)

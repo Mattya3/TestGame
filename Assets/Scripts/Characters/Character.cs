@@ -7,6 +7,12 @@ using static Constants;
 [RequireComponent(typeof(CharacterEffectsPlayer))]
 public abstract class Character : MonoEventReactingBehaviour
 {
+    public enum FacingDirectionType
+    {
+        Left = -1,
+        Right = 1,
+    }
+
     [SerializeField]
     private PlayerActionConfiguration _ActionConfiguration;
 
@@ -16,6 +22,7 @@ public abstract class Character : MonoEventReactingBehaviour
     private Rigidbody2D _rigidBody;
     private Collider2D _collider;
     private CharacterEffectsPlayer _effectsPlayer;
+    private FacingDirectionType _facingDirection = FacingDirectionType.Right;
 
     private bool _isInitialized = false;
 
@@ -49,6 +56,12 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected abstract void _Move();
 
+    protected FacingDirectionType FacingDirection
+    {
+        get => _facingDirection;
+        set { _facingDirection = value; }
+    }
+
     protected void _ApplyMovement(Vector2 direction)
     {
         Vector2 groundVelocity = _groundDetector.GetGroundVelocity();
@@ -70,15 +83,9 @@ public abstract class Character : MonoEventReactingBehaviour
         _rigidBody.AddForce(Vector2.up * deltaVy * _rigidBody.mass, ForceMode2D.Impulse);
     }
 
-    protected override void OnFailure()
-    {
-        enabled = false;
-    }
+    protected override void OnFailure() { }
 
-    protected override void OnSuccess()
-    {
-        enabled = false;
-    }
+    protected override void OnSuccess() { }
 
     public void Freeze()
     {
@@ -89,4 +96,6 @@ public abstract class Character : MonoEventReactingBehaviour
     public Bounds Bounds => _collider.bounds;
 
     protected CharacterEffectsPlayer EffectsPlayer => _effectsPlayer;
+
+    protected Vector2 CurrentLinearVelocity => _rigidBody.linearVelocity;
 }

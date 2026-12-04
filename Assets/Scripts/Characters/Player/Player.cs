@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 using static Constants;
 
 [RequireComponent(typeof(PlayerInputSetup))]
+[RequireComponent(typeof(StageSceneContextReadonlyAccess))]
 public partial class Player : Character
 {
     public event Action<Player> OnGoal;
@@ -11,13 +12,13 @@ public partial class Player : Character
 
     private IPlayerState _currentState;
 
-    [SerializeField]
-    private PlayerSounds _sounds;
-
     private PlayerExternalEffectApplier _externalEffectApplier;
     private bool _isAlive = true;
     private Vector2 _inputDirection;
     private IPlayerStateContext _stateContext;
+
+    private AnimationTransitions _animationTransitions;
+    private StageSceneContextReadonlyAccess _stageContextAccess;
 
     public bool IsInGoalState => _currentState is GoalState;
     public bool IsAlive => _isAlive;
@@ -28,19 +29,23 @@ public partial class Player : Character
     {
         base.Awake();
 
-        if (_sounds == null || !_sounds.IsValid())
-        {
-            Debug.LogError("PlayerSounds is not properly set up.");
-            enabled = false;
-            return;
-        }
+        _stageContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
 
         _stateContext = new StateContext(this);
         _externalEffectApplier = new PlayerExternalEffectApplier();
+
+        _animationTransitions = GetComponentInChildren<AnimationTransitions>();
+        if (_animationTransitions == null)
+        {
+            Debug.LogError("AnimationTransitions component not found in Player's children.");
+            enabled = false;
+            return;
+        }
     }
 
     protected override void Start()
     {
+        // Character側でInitializeが呼ばれるので，ここでは呼ばない
         base.Start();
     }
 
@@ -58,6 +63,15 @@ public partial class Player : Character
             return;
 
         _currentState.OnMove(_inputDirection);
+
+        _animationTransitions.SetFacingDirection(FacingDirection);
+        _animationTransitions.Play(_currentState.GetAnimationName());
+    }
+
+    protected override void OnGamePlayStart()
+    {
+        base.OnGamePlayStart();
+        _ChangeState(_CreateGamePlayStartState());
     }
 
     public void SetupPlayerInput(int playerIndex)
@@ -104,7 +118,7 @@ public partial class Player : Character
         if (_currentState is UnplayableState)
             return;
 
-        _ChangeState(new FrozenState(_stateContext, _sounds));
+        _ChangeState(new FrozenState(_stateContext));
     }
 
     private void _ChangeState(IPlayerState nextState)
@@ -143,7 +157,6 @@ public partial class Player : Character
     private void _NotifyDied(DeathReason deathReason)
     {
         _isAlive = false;
-        EffectsPlayer.PlayDeathEffect(deathReason);
         OnDied?.Invoke(deathReason);
     }
 
@@ -152,10 +165,39 @@ public partial class Player : Character
         OnGoal?.Invoke(this);
     }
 
+    private void _SetAnimatorSpeed(float speed)
+    {
+        _animationTransitions.SetAnimatorSpeed(speed);
+    }
+
+    private void _SetAnimatorUpdateMode(AnimatorUpdateMode updateMode)
+    {
+        _animationTransitions.SetAnimatorUpdateMode(updateMode);
+    }
+
+    private void _PlayCharacterEffect(string effectKey)
+    {
+        EffectsPlayer.Play(effectKey, FacingDirection);
+    }
+
+    private void _StopCharacterEffect(string effectKey)
+    {
+        EffectsPlayer.Stop(effectKey);
+    }
+
     private IPlayerState _CreateInitialState()
     {
+        // リスタート時はEntranceStateを経由せずにゲームプレイ開始状態に遷移する
+        if (_stageContextAccess.AfterRestart)
+            return _CreateGamePlayStartState();
+
+        return new EntranceState(_stateContext);
+    }
+
+    private IPlayerState _CreateGamePlayStartState()
+    {
         return _groundDetector.IsGrounded()
-            ? new GroundState(_stateContext, _sounds)
-            : new AirState(_stateContext, _sounds);
+            ? new GroundState(_stateContext)
+            : new AirState(_stateContext);
     }
 }
