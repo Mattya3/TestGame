@@ -119,24 +119,29 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void ApplyMovementGrounded(Vector2 direction)
     {
-        var alignedDirection = _AlignToGround(direction);
+        var horizontalDirection = new Vector2(direction.x, 0f);
+
         Vector2 groundVelocity = CurrentGroundState.GroundVelocity;
+        var groundTangentVelocity = _ToGroundTangentSpace(groundVelocity);
         float groundFriction = CurrentGroundState.GroundFriction;
 
-        float targetVelocityX = alignedDirection.x * _actionConfiguration._moveSpeed + groundVelocity.x;
-        float currentVelocityX = _rigidBody.linearVelocity.x;
-        float deltaVx = targetVelocityX - currentVelocityX;
-        float adjustedDeltaVx = deltaVx * groundFriction;
-        _rigidBody.AddForce(new Vector2(adjustedDeltaVx * _rigidBody.mass, 0f), ForceMode2D.Impulse);
+        Vector2 targetTangentVelocity = horizontalDirection * _actionConfiguration._moveSpeed + groundTangentVelocity;
+        Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
+        Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
+        Vector2 adjustedDeltaV = new Vector2(deltaV.x * groundFriction, deltaV.y);
+        var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);
+
+        _rigidBody.AddForce(alignedAdjustedDeltaV * _rigidBody.mass, ForceMode2D.Impulse);
     }
 
     protected void ApplyMovementAirborne(Vector2 direction)
     {
-        float targetVelocityX = direction.x * _actionConfiguration._moveSpeed;
-        float currentVelocityX = _rigidBody.linearVelocity.x;
-        float deltaVx = targetVelocityX - currentVelocityX;
-        float adjustedDeltaVx = deltaVx * _actionConfiguration._airControlFactor;
-        _rigidBody.AddForce(new Vector2(adjustedDeltaVx * _rigidBody.mass, 0f), ForceMode2D.Impulse);
+        Vector2 targetVelocity = direction * _actionConfiguration._moveSpeed;
+        Vector2 currentVelocity = _rigidBody.linearVelocity;
+        Vector2 deltaV = targetVelocity - currentVelocity;
+        Vector2 adjustedDeltaV = deltaV * _actionConfiguration._airControlFactor;
+
+        _rigidBody.AddForce(new Vector2(adjustedDeltaV.x, 0) * _rigidBody.mass, ForceMode2D.Impulse);
     }
 
     protected void _ApplyJump()
@@ -205,6 +210,15 @@ public abstract class Character : MonoEventReactingBehaviour
     protected Vector2 CurrentLinearVelocity => _rigidBody.linearVelocity;
 
     protected GroundDetector.GroundState CurrentGroundState => _groundState;
+
+    private Vector2 _ToGroundTangentSpace(Vector2 direction)
+    {
+        Vector2 groundNormal = CurrentGroundState.GroundNormal;
+        Vector2 rightVector = new Vector2(groundNormal.y, -groundNormal.x);
+        rightVector = groundNormal.y < 0f ? -rightVector : rightVector;
+
+        return new Vector2(Vector2.Dot(direction, rightVector), Vector2.Dot(direction, groundNormal));
+    }
 
     private Vector2 _AlignToGround(Vector2 direction)
     {
