@@ -7,12 +7,14 @@ public class EntranceState : UnplayableState
     private static readonly float ENTRANCE_ANIMATION_MAX_DELAY = 0.05f;
 
     private int _entranceAnimationIndex = 0;
+    private string _animationName = null;
     private float _entranceAnimationDelay = 0.0f;
 
     public EntranceState(IPlayerStateContext context)
         : base(context)
     {
         _entranceAnimationIndex = Random.Range(0, NUM_ENTRANCE_ANIMATIONS);
+        _animationName = $"Entrance{_entranceAnimationIndex + 1}";
     }
 
     public override void OnEnabled()
@@ -37,6 +39,6 @@ public class EntranceState : UnplayableState
         if (ElapsedTimeInState < _entranceAnimationDelay)
             return AnimationTransitions.IGNORED_ANIMATION_NAME;
 
-        return $"Entrance{_entranceAnimationIndex + 1}";
+        return _animationName;
     }
 }
