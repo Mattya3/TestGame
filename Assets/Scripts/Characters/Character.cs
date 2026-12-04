@@ -47,17 +47,13 @@ public abstract class Character : MonoEventReactingBehaviour
 
         if (_actionConfiguration == null)
         {
-            Debug.LogError(
-                "PlayerActionConfiguration is not assigned in the inspector."
-            );
+            Debug.LogError("PlayerActionConfiguration is not assigned in the inspector.");
             enabled = false;
             return;
         }
         if (_groundDetector == null)
         {
-            Debug.LogError(
-                "GroundDetector is not assigned in the inspector."
-            );
+            Debug.LogError("GroundDetector is not assigned in the inspector.");
             enabled = false;
             return;
         }
@@ -123,11 +119,15 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 groundVelocity = CurrentGroundState.GroundVelocity;
         float groundFriction = CurrentGroundState.GroundFriction;
 
-        float targetVelocityX = alignedDirection.x * _actionConfiguration._moveSpeed + groundVelocity.x;
+        float targetVelocityX =
+            alignedDirection.x * _actionConfiguration._moveSpeed + groundVelocity.x;
         float currentVelocityX = _rigidBody.linearVelocity.x;
         float deltaVx = targetVelocityX - currentVelocityX;
         float adjustedDeltaVx = deltaVx * groundFriction;
-        _rigidBody.AddForce(new Vector2(adjustedDeltaVx * _rigidBody.mass, 0f), ForceMode2D.Impulse);
+        _rigidBody.AddForce(
+            new Vector2(adjustedDeltaVx * _rigidBody.mass, 0f),
+            ForceMode2D.Impulse
+        );
     }
 
     protected void ApplyMovementAirborne(Vector2 direction)
@@ -137,7 +137,10 @@ public abstract class Character : MonoEventReactingBehaviour
         float currentVelocityX = _rigidBody.linearVelocity.x;
         float deltaVx = targetVelocityX - currentVelocityX;
         float adjustedDeltaVx = deltaVx * _actionConfiguration._airControlFactor;
-        _rigidBody.AddForce(new Vector2(adjustedDeltaVx * _rigidBody.mass, 0f), ForceMode2D.Impulse);
+        _rigidBody.AddForce(
+            new Vector2(adjustedDeltaVx * _rigidBody.mass, 0f),
+            ForceMode2D.Impulse
+        );
     }
 
     protected void _ApplyJump()

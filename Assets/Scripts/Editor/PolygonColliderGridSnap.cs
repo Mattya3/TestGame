@@ -1,10 +1,9 @@
-﻿using UnityEngine;
-using UnityEditor;
+﻿using UnityEditor;
+using UnityEngine;
 
 public static class PolygonColliderGridSnap
 {
-    [MenuItem(
-        "CONTEXT/PolygonCollider2D/Snap Points to World Grid")]
+    [MenuItem("CONTEXT/PolygonCollider2D/Snap Points to World Grid")]
     private static void SnapPoints(MenuCommand command)
     {
         var collider = (PolygonCollider2D)command.context;
@@ -22,24 +21,20 @@ public static class PolygonColliderGridSnap
             for (int i = 0; i < points.Length; i++)
             {
                 // ローカル座標 → ワールド座標
-                Vector3 world = transform.TransformPoint(
-                    points[i] + collider.offset);
+                Vector3 world = transform.TransformPoint(points[i] + collider.offset);
 
                 // ワールド座標でスナップ
                 world.x = Snap(world.x, gridSize.x);
                 world.y = Snap(world.y, gridSize.y);
 
                 // ワールド座標 → ローカル座標
-                points[i] =
-                    (Vector2)transform.InverseTransformPoint(world)
-                    - collider.offset;
+                points[i] = (Vector2)transform.InverseTransformPoint(world) - collider.offset;
             }
 
             collider.SetPath(p, points);
         }
 
-        PrefabUtility.RecordPrefabInstancePropertyModifications(
-            collider);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(collider);
 
         EditorUtility.SetDirty(collider);
         SceneView.RepaintAll();

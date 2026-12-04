@@ -21,7 +21,12 @@ public class GroundDetector : MonoBehaviour
         private readonly Vector2 _groundNormal;
         private readonly float _groundFriction;
 
-        public GroundState(bool isGrounded=false, Vector2 groundVelocity=default, Vector2 groundNormal=default, float groundFriction=0f)
+        public GroundState(
+            bool isGrounded = false,
+            Vector2 groundVelocity = default,
+            Vector2 groundNormal = default,
+            float groundFriction = 0f
+        )
         {
             _isGrounded = isGrounded;
             _groundVelocity = groundVelocity;
@@ -70,13 +75,16 @@ public class GroundDetector : MonoBehaviour
             return new GroundState(false);
 
         Rigidbody2D groundRigidbody = hit.collider.attachedRigidbody;
-        Vector2 groundVelocity = groundRigidbody != null
-            ? groundRigidbody.GetPointVelocity(_groundingCollider.bounds.center + Vector3.down * _groundingCollider.bounds.extents.y)
-            : Vector2.zero;
+        Vector2 groundVelocity =
+            groundRigidbody != null
+                ? groundRigidbody.GetPointVelocity(
+                    _groundingCollider.bounds.center
+                        + Vector3.down * _groundingCollider.bounds.extents.y
+                )
+                : Vector2.zero;
         Vector2 groundNormal = hit.normal;
-        float groundFriction = hit.collider.sharedMaterial != null
-            ? hit.collider.sharedMaterial.friction
-            : 0f;
+        float groundFriction =
+            hit.collider.sharedMaterial != null ? hit.collider.sharedMaterial.friction : 0f;
         if (hit.collider.TryGetComponent<CustomColliderProperties>(out var customProperties))
         {
             groundFriction = customProperties.Friction;
@@ -110,6 +118,13 @@ public class GroundDetector : MonoBehaviour
         Bounds bounds = _groundingCollider.bounds;
         Vector2 origin = new Vector2(bounds.center.x, bounds.min.y);
         Vector2 boxSize = new Vector2(bounds.size.x, GROUND_CHECK_THICKNESS);
-        return Physics2D.BoxCast(origin, boxSize, 0f, Vector2.down, GROUND_CHECK_THICKNESS, _groundLayerMask);
+        return Physics2D.BoxCast(
+            origin,
+            boxSize,
+            0f,
+            Vector2.down,
+            GROUND_CHECK_THICKNESS,
+            _groundLayerMask
+        );
     }
 }
