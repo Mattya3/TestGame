@@ -105,7 +105,7 @@ public abstract class Character : MonoEventReactingBehaviour
         }
     }
 
-    protected void _ApplyMovement(Vector2 direction)
+    protected void ApplyMovement(Vector2 direction)
     {
         if (CurrentGroundState.IsGrounded)
             ApplyMovementGrounded(direction);
@@ -144,7 +144,7 @@ public abstract class Character : MonoEventReactingBehaviour
         );
     }
 
-    protected void _ApplyJump()
+    protected void ApplyJump()
     {
         if (!CurrentGroundState.IsGrounded)
             return;

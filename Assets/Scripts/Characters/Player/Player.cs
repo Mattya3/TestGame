@@ -131,7 +131,7 @@ public partial class Player : Character
             _inputDirectionConversion != null
                 ? _inputDirectionConversion(inputDirection)
                 : inputDirection;
-        _ApplyMovement(direction);
+        ApplyMovement(direction);
     }
 
     private bool _TryJump()
@@ -139,7 +139,7 @@ public partial class Player : Character
         if (!CurrentGroundState.IsGrounded)
             return false;
 
-        _ApplyJump();
+        ApplyJump();
         return true;
     }
 
