@@ -1,14 +1,18 @@
-﻿using UnityEngine;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class CharacterEffectsPlayer : MonoBehaviour
 {
-    private static readonly int FACING_DIRECTION_PROPERTY_ID = Shader.PropertyToID("_FacingDirection");
+    private static readonly int FACING_DIRECTION_PROPERTY_ID = Shader.PropertyToID(
+        "_FacingDirection"
+    );
 
     private static Vector2 _FacingDirectionToVector(Character.FacingDirectionType facingDirection)
     {
-        return facingDirection == Character.FacingDirectionType.Right ? Vector2.right : Vector2.left;
+        return facingDirection == Character.FacingDirectionType.Right
+            ? Vector2.right
+            : Vector2.left;
     }
 
     [Serializable]
@@ -28,7 +32,7 @@ public class CharacterEffectsPlayer : MonoBehaviour
             Vector3 position,
             Quaternion rotation,
             Transform parent
-            )
+        )
         {
             return new EffectsCompositePlayer(
                 _effectPrefab,
@@ -48,6 +52,9 @@ public class CharacterEffectsPlayer : MonoBehaviour
     }
 
     [SerializeField]
+    private Transform _sourceTransform;
+
+    [SerializeField]
     private SoundEffectOutput _soundEffectOutput;
 
     [SerializeField]
@@ -62,10 +69,14 @@ public class CharacterEffectsPlayer : MonoBehaviour
     [SerializeField]
     private List<KeyedEffectPrefab> _effectPrefabs = new List<KeyedEffectPrefab>();
 
-    private Dictionary<string, EffectsCompositePlayer> _effectPlayers = new Dictionary<string, EffectsCompositePlayer>();
+    private Dictionary<string, EffectsCompositePlayer> _effectPlayers =
+        new Dictionary<string, EffectsCompositePlayer>();
 
     private void Awake()
     {
+        if (_sourceTransform == null)
+            _sourceTransform = transform;
+
         foreach (var keyedPrefab in _effectPrefabs)
         {
             if (keyedPrefab.Key == null || keyedPrefab.Key.Trim() == "")
@@ -75,7 +86,9 @@ public class CharacterEffectsPlayer : MonoBehaviour
             }
             if (_effectPlayers.ContainsKey(keyedPrefab.Key))
             {
-                Debug.LogError($"Duplicate effect key found: {keyedPrefab.Key}. Each effect must have a unique key.");
+                Debug.LogError(
+                    $"Duplicate effect key found: {keyedPrefab.Key}. Each effect must have a unique key."
+                );
                 continue;
             }
             if (!keyedPrefab.HasValidPrefab)
@@ -89,9 +102,9 @@ public class CharacterEffectsPlayer : MonoBehaviour
                 _cameraAccess,
                 _transformOffsetController,
                 _renderer,
-                transform.position,
-                transform.rotation,
-                transform
+                _sourceTransform.position,
+                _sourceTransform.rotation,
+                _sourceTransform
             );
             _effectPlayers[keyedPrefab.Key] = player;
         }
@@ -107,8 +120,23 @@ public class CharacterEffectsPlayer : MonoBehaviour
     {
         if (_effectPlayers.TryGetValue(key, out var player))
         {
-            player.SetVFXVector2Property(FACING_DIRECTION_PROPERTY_ID, _FacingDirectionToVector(facingDirection));
+            player.SetVFXVector2Property(
+                FACING_DIRECTION_PROPERTY_ID,
+                _FacingDirectionToVector(facingDirection)
+            );
             player.PlayEffects();
+        }
+        else
+        {
+            Debug.LogError($"Effect with key '{key}' not found.");
+        }
+    }
+
+    public void Stop(string key)
+    {
+        if (_effectPlayers.TryGetValue(key, out var player))
+        {
+            player.StopEffects();
         }
         else
         {

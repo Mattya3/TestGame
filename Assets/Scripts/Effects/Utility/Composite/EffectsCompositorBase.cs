@@ -10,12 +10,17 @@ public abstract class EffectsCompositorBase : MonoBehaviour, IEffectsCompositor
     private bool _playInUnscaledTime = false;
 
     [SerializeField]
+    [ShowIf(nameof(IsRoot))]
+    private bool _ignoreParentScale = true;
+
+    [SerializeField]
     [FormerlySerializedAs("_playSpeedRate")]
     [ShowIf(nameof(IsRoot))]
     [Min(1e-3f)]
     private float _playbackSpeedRate = 1.0f;
 
     private IEffectsCompositor _parentCompositor;
+    private Vector3 _originalLocalScale;
 
     private VisualEffect _visualEffect;
     private ISoundEffect[] _soundEffects;
@@ -52,6 +57,7 @@ public abstract class EffectsCompositorBase : MonoBehaviour, IEffectsCompositor
     protected virtual void Awake()
     {
         _parentCompositor = transform.parent?.GetComponentInParent<IEffectsCompositor>();
+        _originalLocalScale = transform.localScale;
 
         _visualEffect = GetComponent<VisualEffect>();
         _soundEffects = GetComponents<ISoundEffect>();
@@ -70,6 +76,8 @@ public abstract class EffectsCompositorBase : MonoBehaviour, IEffectsCompositor
         Transform instantiationParent
     )
     {
+        _UpdateScale();
+
         if (_visualEffect != null)
             _visualEffect.pause = true;
 
@@ -109,6 +117,8 @@ public abstract class EffectsCompositorBase : MonoBehaviour, IEffectsCompositor
 
     protected void PlayComponents()
     {
+        _UpdateScale();
+
         if (_visualEffect != null)
         {
             _visualEffect.Play();
@@ -147,6 +157,8 @@ public abstract class EffectsCompositorBase : MonoBehaviour, IEffectsCompositor
 
     protected virtual void Update()
     {
+        _UpdateScale();
+
         if (_visualEffect == null)
             return;
 
@@ -172,7 +184,7 @@ public abstract class EffectsCompositorBase : MonoBehaviour, IEffectsCompositor
     public abstract void PlayEffects();
     public abstract void StopEffects();
 
-    public virtual void SetVFXFloatProperty(int propertyId, float value) 
+    public virtual void SetVFXFloatProperty(int propertyId, float value)
     {
         if (_visualEffect == null)
             return;
@@ -182,7 +194,7 @@ public abstract class EffectsCompositorBase : MonoBehaviour, IEffectsCompositor
         _visualEffect.SetFloat(propertyId, value);
     }
 
-    public virtual void SetVFXVector2Property(int propertyId, Vector2 value) 
+    public virtual void SetVFXVector2Property(int propertyId, Vector2 value)
     {
         if (_visualEffect == null)
             return;
@@ -190,5 +202,29 @@ public abstract class EffectsCompositorBase : MonoBehaviour, IEffectsCompositor
             return;
 
         _visualEffect.SetVector2(propertyId, value);
+    }
+
+    private void _UpdateScale()
+    {
+        if (!_ignoreParentScale)
+            return;
+        if (transform.parent == null)
+            return;
+
+        var parentScale = transform.parent.lossyScale;
+        if (
+            Mathf.Approximately(parentScale.x, 0f)
+            || Mathf.Approximately(parentScale.y, 0f)
+            || Mathf.Approximately(parentScale.z, 0f)
+        )
+        {
+            return;
+        }
+
+        transform.localScale = new Vector3(
+            _originalLocalScale.x / parentScale.x,
+            _originalLocalScale.y / parentScale.y,
+            _originalLocalScale.z / parentScale.z
+        );
     }
 }

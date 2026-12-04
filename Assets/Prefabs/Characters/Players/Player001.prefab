@@ -28,8 +28,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.25, y: 0.25, z: 0.25}
-  m_ConstrainProportionsScale: 1
+  m_LocalScale: {x: 0.25, y: 0.25, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8368867623444757617}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -306,6 +306,7 @@ GameObject:
   - component: {fileID: 360478932538162378}
   - component: {fileID: 3158664309901774910}
   - component: {fileID: 6668691793731276845}
+  - component: {fileID: 6646266009093562514}
   m_Layer: 7
   m_Name: Player001
   m_TagString: Player
@@ -555,6 +556,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d67ca81f9e0c05e40a286db330f7f8a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterEffectsPlayer
+  _sourceTransform: {fileID: 3439068681331588861}
   _soundEffectOutput: {fileID: 6811618089356569331}
   _cameraAccess: {fileID: 6668691793731276845}
   _transformOffsetController: {fileID: 688057045003942054}
@@ -572,6 +574,12 @@ MonoBehaviour:
     _effectPrefab: {fileID: 8555158167546874534, guid: 3c5029af823232e45ab47bda39cf75b3, type: 3}
   - _key: Land
     _effectPrefab: {fileID: 8555158167546874534, guid: 6853bbbfea11d144cb792b78445ede89, type: 3}
+  - _key: FlySmoke
+    _effectPrefab: {fileID: 8555158167546874534, guid: 558e175567861674da41035a9dfa92f1, type: 3}
+  - _key: FrictionSmoke
+    _effectPrefab: {fileID: 8555158167546874534, guid: 0c8c18d37f6809e46bd8858182ea9105, type: 3}
+  - _key: FrictionSound
+    _effectPrefab: {fileID: 2236425536881500068, guid: 7214af8fba34c424b87c3a3c86d1b0ab, type: 3}
 --- !u!114 &3158664309901774910
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -596,6 +604,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b591ffef9ac7ac41a9ab43b2decd044, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraMutableAccess
+--- !u!114 &6646266009093562514
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5426529304151448434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0edbeb03e2096d4984825a4adfbdc96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StageSceneContextReadonlyAccess
 --- !u!1 &5944903759761878707
 GameObject:
   m_ObjectHideFlags: 0
