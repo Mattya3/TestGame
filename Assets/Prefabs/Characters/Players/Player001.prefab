@@ -135,6 +135,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9027337526873383300}
   - component: {fileID: 6528225659537736176}
+  - component: {fileID: 7617826718443890658}
   m_Layer: 3
   m_Name: HeadCollider
   m_TagString: Untagged
@@ -193,6 +194,19 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0.05}
   m_Radius: 0.25
+--- !u!114 &7617826718443890658
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1339351328936482778}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dafa6f9d5e4da44a944fd02a1dd3f13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomColliderProperties
+  _friction: 0.5
 --- !u!1 &1805016092611110415
 GameObject:
   m_ObjectHideFlags: 0
