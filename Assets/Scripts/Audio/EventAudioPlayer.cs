@@ -3,7 +3,7 @@ using UnityEngine;
 using static Constants;
 
 [RequireComponent(typeof(AudioSource))]
-public class EventMusicPlayer : MonoEventReactingBehaviour
+public class EventAudioPlayer : MonoEventReactingBehaviour
 {
     [SerializeField]
     private GameEvent _gameEvent;
@@ -12,30 +12,27 @@ public class EventMusicPlayer : MonoEventReactingBehaviour
     private float _delayBeforePlaying = 1f;
 
     private AudioSource _audioSource;
+    private Coroutine _playCoroutine;
 
     private void Awake()
     {
         _audioSource = GetComponent<AudioSource>();
     }
 
-    protected override bool _ShouldSubscribe(GameEvent gameEvent)
+    protected override void OnGameEvent(GameEvent gameEvent)
     {
-        return gameEvent == _gameEvent;
-    }
-
-    protected override void OnFailure()
-    {
-        StartCoroutine(_CoPlay());
-    }
-
-    protected override void OnSuccess()
-    {
-        StartCoroutine(_CoPlay());
+        if (gameEvent == _gameEvent)
+        {
+            if (_playCoroutine != null)
+                StopCoroutine(_playCoroutine);
+            _playCoroutine = StartCoroutine(_CoPlay());
+        }
     }
 
     private IEnumerator _CoPlay()
     {
         yield return new WaitForSecondsRealtime(_delayBeforePlaying);
         _audioSource.Play();
+        _playCoroutine = null;
     }
 }
