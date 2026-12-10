@@ -7,7 +7,7 @@ using static Constants;
 [RequireComponent(typeof(CharacterEffectsPlayer))]
 public abstract class Character : MonoEventReactingBehaviour
 {
-    private static readonly float STATIC_FRICTION_COEFFICIENT = 2.0f;
+    private static readonly float STATIC_FRICTION_COEFFICIENT = 4.0f;
 
     public enum FacingDirectionType
     {
