@@ -11,9 +11,9 @@ GameObject:
   - component: {fileID: 1972661307282233725}
   - component: {fileID: 4271597833699656067}
   - component: {fileID: 5031795628755922467}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: DemoIceBlock
-  m_TagString: Untagged
+  m_TagString: Ground
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
