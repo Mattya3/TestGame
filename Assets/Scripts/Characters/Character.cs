@@ -8,6 +8,8 @@ using static Constants;
 public abstract class Character : MonoEventReactingBehaviour
 {
     private static readonly float STATIC_FRICTION_COEFFICIENT = 4.0f;
+    private static readonly float JUMP_CONTROL_ON_STEEP_SLOPE = 0.25f;
+    private static readonly float JUMP_REDUCTION_ON_STEEP_SLOPE = 0.5f;
 
     public enum FacingDirectionType
     {
@@ -194,8 +196,15 @@ public abstract class Character : MonoEventReactingBehaviour
         if (!CurrentGroundState.IsGrounded)
             return;
 
-        float deltaVy = Mathf.Max(JumpInitialVelocity - _rigidBody.linearVelocity.y, 0f);
-        _rigidBody.AddForce(Vector2.up * deltaVy * _rigidBody.mass, ForceMode2D.Impulse);
+        Vector2 deltaV = new Vector2(0f, Mathf.Max(JumpInitialVelocity - _rigidBody.linearVelocity.y, 0f));
+        if (CurrentGroundState.IsSteep)
+        {
+            // 急傾斜時のジャンプ制御
+            deltaV *= JUMP_CONTROL_ON_STEEP_SLOPE;
+            deltaV += CurrentGroundState.GroundNormal * JumpInitialVelocity * (1f - JUMP_CONTROL_ON_STEEP_SLOPE) * JUMP_REDUCTION_ON_STEEP_SLOPE;
+        }
+
+        _rigidBody.AddForce(deltaV * _rigidBody.mass, ForceMode2D.Impulse);
     }
 
     protected void ApplyVerticalVelocityDamping(float dampingFactor)
