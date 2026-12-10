@@ -16,6 +16,8 @@ public class GroundDetector : MonoBehaviour
 
     public struct GroundState
     {
+        private static readonly float MIN_FRICTION_NORMAL_Y = 0.70710678f;
+
         private readonly bool _isGrounded;
         private readonly Vector2 _groundVelocity;
         private readonly Vector2 _groundNormal;
@@ -37,7 +39,8 @@ public class GroundDetector : MonoBehaviour
         public bool IsGrounded => _isGrounded;
         public Vector2 GroundVelocity => _groundVelocity;
         public Vector2 GroundNormal => _groundNormal;
-        public float GroundFriction => _groundFriction;
+        public float GroundFriction => IsSteep ? 0f : _groundFriction;
+        public bool IsSteep => _groundNormal.y < MIN_FRICTION_NORMAL_Y;
     }
 
     private void Awake()

@@ -7,6 +7,8 @@ using static Constants;
 [RequireComponent(typeof(CharacterEffectsPlayer))]
 public abstract class Character : MonoEventReactingBehaviour
 {
+    private static readonly float STATIC_FRICTION_COEFFICIENT = 2.0f;
+
     public enum FacingDirectionType
     {
         Left = -1,
@@ -125,15 +127,53 @@ public abstract class Character : MonoEventReactingBehaviour
 
         Vector2 groundVelocity = CurrentGroundState.GroundVelocity;
         var groundTangentVelocity = _ToGroundTangentSpace(groundVelocity);
+
         float groundFriction = CurrentGroundState.GroundFriction;
 
-        Vector2 targetTangentVelocity = horizontalDirection * MoveSpeed + groundTangentVelocity;
-        Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
+        // 速度追従率
+        float alpha = Mathf.Clamp01(groundFriction);
+
+        // 静止摩擦係数（ひとまず同じパラメータを流用）
+        float mu = Mathf.Clamp01(groundFriction * STATIC_FRICTION_COEFFICIENT);
+
+        // 重力加速度を地面の接線・法線空間に変換
+        Vector2 gravity = Physics2D.gravity * _rigidBody.gravityScale;
+        Vector2 tangentGravity = _ToGroundTangentSpace(gravity);
+
+        // 接線方向の重力加速度
+        float gt = tangentGravity.x;
+
+        // 地面に押し付ける方向の重力加速度
+        // 接線空間のY軸が地面の外向き法線であることを想定
+        float gn = Mathf.Max(0f, -tangentGravity.y);
+
+        // 摩擦で相殺可能な加速度
+        float maxFrictionAcceleration = mu * gn;
+
+        // 重力を打ち消すための加速度
+        float compensationAcceleration = -Mathf.Clamp(
+            gt,
+            -maxFrictionAcceleration,
+            maxFrictionAcceleration
+        );
+
+        // 元の速度制御
+        Vector2 targetTangentVelocity =　horizontalDirection * MoveSpeed + groundTangentVelocity;
+
+        Vector2 currentTangentVelocity =　_ToGroundTangentSpace(_rigidBody.linearVelocity);
+
         Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
-        Vector2 adjustedDeltaV = new Vector2(deltaV.x * groundFriction, 0);
+
+        // 摩擦による重力相殺分を追加
+        float adjustedDeltaVX =　deltaV.x * alpha　+ compensationAcceleration * Time.fixedDeltaTime;
+
+        Vector2 adjustedDeltaV = new Vector2(adjustedDeltaVX, 0f);
         var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);
 
-        _rigidBody.AddForce(alignedAdjustedDeltaV * _rigidBody.mass, ForceMode2D.Impulse);
+        _rigidBody.AddForce(
+            alignedAdjustedDeltaV * _rigidBody.mass,
+            ForceMode2D.Impulse
+        );
     }
 
     protected void ApplyMovementAirborne(Vector2 direction)
