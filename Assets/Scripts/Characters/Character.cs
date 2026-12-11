@@ -153,11 +153,14 @@ public abstract class Character : MonoEventReactingBehaviour
         float maxFrictionAcceleration = mu * gn;
 
         // 重力を打ち消すための加速度
-        float compensationAcceleration = -Mathf.Clamp(
+        float gravityCompensationAcceleration = -Mathf.Clamp(
             gt,
             -maxFrictionAcceleration,
             maxFrictionAcceleration
         );
+
+        // 加速直後の摩擦による加速度を打ち消す項
+        float frictionCompensationAcceleration = horizontalDirection.x * mu * gn;
 
         // 元の速度制御
         Vector2 targetTangentVelocity =　horizontalDirection * MoveSpeed + groundTangentVelocity;
@@ -167,7 +170,7 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
 
         // 摩擦による重力相殺分を追加
-        float adjustedDeltaVX =　deltaV.x * alpha　+ compensationAcceleration * Time.fixedDeltaTime;
+        float adjustedDeltaVX =　deltaV.x * alpha　+ (gravityCompensationAcceleration + frictionCompensationAcceleration) * Time.fixedDeltaTime;
 
         Vector2 adjustedDeltaV = new Vector2(adjustedDeltaVX, 0f);
         var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);
