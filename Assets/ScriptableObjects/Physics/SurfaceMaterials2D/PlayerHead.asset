@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: PlayerHead
   m_EditorClassIdentifier: Assembly-CSharp::CustomPhysicsMaterialProperties
   _physicsMaterial: {fileID: 6200000, guid: 021eb8f3e9bbde1499efdb750140b282, type: 2}
-  _speedTrackingRate: 0.5
+  _velocityResponse: 0.5
   _staticFriction: 1
