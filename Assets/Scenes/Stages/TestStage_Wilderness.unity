@@ -11143,10 +11143,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: ElectricBar
       objectReference: {fileID: 0}
-    - target: {fileID: 5778943136724456322, guid: 352c1b7ced0ec234f8edc8e7ac8dd24a, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
