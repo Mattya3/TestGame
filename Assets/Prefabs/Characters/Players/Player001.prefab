@@ -404,6 +404,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7780591481921871709}
   - component: {fileID: 2128849156333196445}
+  - component: {fileID: 7476418894683287609}
   m_Layer: 7
   m_Name: BodyCollider
   m_TagString: Untagged
@@ -457,7 +458,7 @@ BoxCollider2D:
     serializedVersion: 2
     m_Bits: 4294967295
   m_IsTrigger: 0
-  m_UsedByEffector: 0
+  m_UsedByEffector: 1
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: -0.095}
@@ -472,6 +473,25 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.2, y: 0.4}
   m_EdgeRadius: 0
+--- !u!251 &7476418894683287609
+PlatformEffector2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4655907675097528095}
+  m_Enabled: 1
+  m_UseColliderMask: 0
+  m_ColliderMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RotationalOffset: 0
+  m_UseOneWay: 0
+  m_UseOneWayGrouping: 0
+  m_SurfaceArc: 180
+  m_UseSideFriction: 0
+  m_UseSideBounce: 0
+  m_SideArc: 90
 --- !u!1 &5426529304151448434
 GameObject:
   m_ObjectHideFlags: 0
@@ -807,6 +827,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3737525625466221536}
   - component: {fileID: 910022143123528769}
+  - component: {fileID: 5554875045963384825}
   m_Layer: 7
   m_Name: FillerCollider
   m_TagString: Untagged
@@ -860,7 +881,7 @@ PolygonCollider2D:
     serializedVersion: 2
     m_Bits: 4294967295
   m_IsTrigger: 0
-  m_UsedByEffector: 0
+  m_UsedByEffector: 1
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
@@ -882,6 +903,25 @@ PolygonCollider2D:
       - {x: 0.089999996, y: -0.25}
       - {x: 0.19, y: -0.10999999}
   m_UseDelaunayMesh: 1
+--- !u!251 &5554875045963384825
+PlatformEffector2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5660045875526033602}
+  m_Enabled: 1
+  m_UseColliderMask: 0
+  m_ColliderMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RotationalOffset: 0
+  m_UseOneWay: 0
+  m_UseOneWayGrouping: 0
+  m_SurfaceArc: 180
+  m_UseSideFriction: 0
+  m_UseSideBounce: 0
+  m_SideArc: 160
 --- !u!1 &5944903759761878707
 GameObject:
   m_ObjectHideFlags: 0
