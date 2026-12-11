@@ -7,6 +7,9 @@ using static Constants;
 [RequireComponent(typeof(CharacterEffectsPlayer))]
 public abstract class Character : MonoEventReactingBehaviour
 {
+    private static readonly float JUMP_CONTROL_ON_STEEP_SLOPE = 0.25f;
+    private static readonly float JUMP_REDUCTION_ON_STEEP_SLOPE = 0.5f;
+
     public enum FacingDirectionType
     {
         Left = -1,
@@ -123,14 +126,51 @@ public abstract class Character : MonoEventReactingBehaviour
     {
         var horizontalDirection = new Vector2(direction.x, 0f);
 
-        Vector2 groundVelocity = CurrentGroundState.GroundVelocity;
+        Vector2 groundVelocity = CurrentGroundState.Velocity;
         var groundTangentVelocity = _ToGroundTangentSpace(groundVelocity);
-        float groundFriction = CurrentGroundState.GroundFriction;
 
+        float groundFriction = CurrentGroundState.Friction;
+        float staticFriction = CurrentGroundState.StaticFriction;
+        float velocityResponse = CurrentGroundState.VelocityResponse;
+
+        // 重力加速度を地面の接線・法線空間に変換
+        Vector2 gravity = Physics2D.gravity * _rigidBody.gravityScale;
+        Vector2 tangentGravity = _ToGroundTangentSpace(gravity);
+
+        // 接線方向の重力加速度
+        float gt = tangentGravity.x;
+
+        // 地面に押し付ける方向の重力加速度
+        // 接線空間のY軸が地面の外向き法線であることを想定
+        float gn = Mathf.Max(0f, -tangentGravity.y);
+
+        // 摩擦で相殺可能な加速度
+        float maxFrictionAcceleration = staticFriction * gn;
+
+        // 重力を打ち消すための加速度
+        float gravityCompensationAcceleration = -Mathf.Clamp(
+            gt,
+            -maxFrictionAcceleration,
+            maxFrictionAcceleration
+        );
+
+        // 加速直後の摩擦による加速度を打ち消す項
+        float frictionCompensationAcceleration = horizontalDirection.x * groundFriction * gn;
+
+        // 元の速度制御
         Vector2 targetTangentVelocity = horizontalDirection * MoveSpeed + groundTangentVelocity;
+
         Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
+
         Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
-        Vector2 adjustedDeltaV = new Vector2(deltaV.x * groundFriction, 0);
+
+        // 摩擦による重力相殺分を追加
+        float adjustedDeltaVX =
+            deltaV.x * velocityResponse
+            + (gravityCompensationAcceleration + frictionCompensationAcceleration)
+                * Time.fixedDeltaTime;
+
+        Vector2 adjustedDeltaV = new Vector2(adjustedDeltaVX, 0f);
         var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);
 
         _rigidBody.AddForce(alignedAdjustedDeltaV * _rigidBody.mass, ForceMode2D.Impulse);
@@ -154,8 +194,22 @@ public abstract class Character : MonoEventReactingBehaviour
         if (!CurrentGroundState.IsGrounded)
             return;
 
-        float deltaVy = Mathf.Max(JumpInitialVelocity - _rigidBody.linearVelocity.y, 0f);
-        _rigidBody.AddForce(Vector2.up * deltaVy * _rigidBody.mass, ForceMode2D.Impulse);
+        Vector2 deltaV = new Vector2(
+            0f,
+            Mathf.Max(JumpInitialVelocity - _rigidBody.linearVelocity.y, 0f)
+        );
+        if (CurrentGroundState.IsSteep)
+        {
+            // 急傾斜時のジャンプ制御
+            deltaV *= JUMP_CONTROL_ON_STEEP_SLOPE;
+            deltaV +=
+                CurrentGroundState.Normal
+                * JumpInitialVelocity
+                * (1f - JUMP_CONTROL_ON_STEEP_SLOPE)
+                * JUMP_REDUCTION_ON_STEEP_SLOPE;
+        }
+
+        _rigidBody.AddForce(deltaV * _rigidBody.mass, ForceMode2D.Impulse);
     }
 
     protected void ApplyVerticalVelocityDamping(float dampingFactor)
@@ -222,7 +276,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     private Vector2 _ToGroundTangentSpace(Vector2 direction)
     {
-        Vector2 groundNormal = CurrentGroundState.GroundNormal;
+        Vector2 groundNormal = CurrentGroundState.Normal;
         Vector2 rightVector = new Vector2(groundNormal.y, -groundNormal.x);
         rightVector = groundNormal.y < 0f ? -rightVector : rightVector;
 
@@ -234,7 +288,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     private Vector2 _AlignToGround(Vector2 direction)
     {
-        Vector2 groundNormal = CurrentGroundState.GroundNormal;
+        Vector2 groundNormal = CurrentGroundState.Normal;
         Vector2 rightVector = new Vector2(groundNormal.y, -groundNormal.x);
         rightVector = groundNormal.y < 0f ? -rightVector : rightVector;
 

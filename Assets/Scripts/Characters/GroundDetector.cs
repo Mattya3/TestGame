@@ -12,32 +12,51 @@ public class GroundDetector : MonoBehaviour
     [SerializeField]
     private Rigidbody2D _rigidBody;
 
+    [SerializeField]
+    private SurfaceMaterialDatabase _surfaceMaterialDatabase;
+
     private int _groundLayerMask = 0;
 
     public struct GroundState
     {
+        private static readonly float MIN_FRICTION_NORMAL_Y = 0.70710678f;
+
         private readonly bool _isGrounded;
-        private readonly Vector2 _groundVelocity;
-        private readonly Vector2 _groundNormal;
-        private readonly float _groundFriction;
+        private readonly Vector2 _velocity;
+        private readonly Vector2 _normal;
+        private readonly float _friction;
+        private readonly float _staticFriction;
+        private readonly float _velocityResponse;
 
         public GroundState(
             bool isGrounded = false,
-            Vector2 groundVelocity = default,
-            Vector2 groundNormal = default,
-            float groundFriction = 0f
+            Vector2 velocity = default,
+            Vector2 normal = default,
+            SurfaceMaterial2D surfaceMaterial = null
         )
         {
             _isGrounded = isGrounded;
-            _groundVelocity = groundVelocity;
-            _groundNormal = groundNormal;
-            _groundFriction = groundFriction;
+            _velocity = velocity;
+            _normal = normal;
+            if (surfaceMaterial == null)
+            {
+                _friction = 0f;
+                _staticFriction = 0f;
+                _velocityResponse = 0f;
+                return;
+            }
+            _friction = surfaceMaterial.Friction;
+            _staticFriction = surfaceMaterial.StaticFriction;
+            _velocityResponse = surfaceMaterial.VelocityResponse;
         }
 
         public bool IsGrounded => _isGrounded;
-        public Vector2 GroundVelocity => _groundVelocity;
-        public Vector2 GroundNormal => _groundNormal;
-        public float GroundFriction => _groundFriction;
+        public Vector2 Velocity => _velocity;
+        public Vector2 Normal => _normal;
+        public float Friction => IsSteep ? 0f : _friction;
+        public float StaticFriction => IsSteep ? 0f : _staticFriction;
+        public float VelocityResponse => IsSteep ? 0f : _velocityResponse;
+        public bool IsSteep => _normal.y < MIN_FRICTION_NORMAL_Y;
     }
 
     private void Awake()
@@ -64,6 +83,12 @@ public class GroundDetector : MonoBehaviour
                 return;
             }
         }
+        if (_surfaceMaterialDatabase == null)
+        {
+            Debug.LogError("SurfaceMaterialDatabase not assigned on GroundDetector GameObject.");
+            enabled = false;
+            return;
+        }
 
         _groundLayerMask = LayerMask.GetMask(Layers.SOLID);
     }
@@ -86,13 +111,8 @@ public class GroundDetector : MonoBehaviour
                 )
                 : Vector2.zero;
         Vector2 groundNormal = hit.normal;
-        float groundFriction =
-            hit.collider.sharedMaterial != null ? hit.collider.sharedMaterial.friction : 0f;
-        if (hit.collider.TryGetComponent<CustomColliderProperties>(out var customProperties))
-        {
-            groundFriction = customProperties.Friction;
-        }
-        return new GroundState(true, groundVelocity, groundNormal, groundFriction);
+        var surfaceMaterial = _surfaceMaterialDatabase.Get(hit.collider.sharedMaterial);
+        return new GroundState(true, groundVelocity, groundNormal, surfaceMaterial);
     }
 
     private RaycastHit2D _GetValidGroundHit()
