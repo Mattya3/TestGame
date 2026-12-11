@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4271597833699656067}
   - component: {fileID: 5031795628755922467}
   - component: {fileID: 1588700821938367201}
+  - component: {fileID: 6979746746618634657}
   m_Layer: 3
   m_Name: DemoStoneBlock
   m_TagString: Ground
@@ -158,3 +159,15 @@ PlatformEffector2D:
   m_UseSideFriction: 0
   m_UseSideBounce: 0
   m_SideArc: 90
+--- !u!114 &6979746746618634657
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5231936266137602259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2faf2750dceeb4fd2a64e14b50f7d2b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformEffectorRotationCompensator
