@@ -22,7 +22,7 @@ public class SurfaceMaterialDatabase : ScriptableObject
         _lookup = null;
     }
 
-    private void BuildLookup()
+    private void _BuildLookup()
     {
         _lookup = new();
 
@@ -44,7 +44,7 @@ public class SurfaceMaterialDatabase : ScriptableObject
     public SurfaceMaterial2D Get(PhysicsMaterial2D material)
     {
         if (_lookup == null)
-            BuildLookup();
+            _BuildLookup();
 
         if (material != null &&
             _lookup.TryGetValue(material, out var surface))

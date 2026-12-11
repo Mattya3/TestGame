@@ -1226,6 +1226,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GroundDetector
   _groundingCollider: {fileID: 2128849156333196445}
   _rigidBody: {fileID: 4421612749158369328}
+  _surfaceMaterialDatabase: {fileID: 11400000, guid: 5557b69d8037849b8890463bd7d75c9d, type: 2}
 --- !u!1 &7516644873039849181
 GameObject:
   m_ObjectHideFlags: 0
