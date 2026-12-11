@@ -27,4 +27,18 @@ public class SimpleHarmonicMotion : ProgrammedMovementBase
     {
         return InitialPosition + _normalizedDirection * _amplitude * Mathf.Sin(2 * Mathf.PI * (ElapsedTime + _timeOffset) / _period);
     }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (!Application.isEditor)
+            return;
+
+        Vector2 start = (Vector2)transform.position - _direction.normalized * _amplitude;
+        Vector2 end = (Vector2)transform.position + _direction.normalized * _amplitude;
+
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawLine(start, end);
+        Gizmos.DrawWireSphere(start, 0.1f);
+        Gizmos.DrawWireSphere(end, 0.1f);
+    }
 }
