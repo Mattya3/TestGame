@@ -212,6 +212,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0294c4f5f91634850a9e9650db709103, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SimpleHarmonicMotion
-  amplitude: 1
-  frequency: 0.2
-  direction: {x: 1, y: 0}
+  _amplitude: 1
+  _period: 5
+  _timeOffset: 0
+  _direction: {x: 1, y: 0}
