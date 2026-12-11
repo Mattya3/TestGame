@@ -12,6 +12,12 @@ public abstract class ProgrammedMovementBase : MonoBehaviour
     {
         _rigidbody = GetComponent<Rigidbody2D>();
         _initialPosition = new Vector2(transform.position.x, transform.position.y);
+
+        if (_rigidbody != null && _rigidbody.bodyType != RigidbodyType2D.Kinematic)
+        {
+            Debug.LogWarning("Rigidbody2D must be set to Kinematic for ProgrammedMovementBase.");
+            _rigidbody.bodyType = RigidbodyType2D.Kinematic;
+        }
     }
 
     protected virtual void Start()
