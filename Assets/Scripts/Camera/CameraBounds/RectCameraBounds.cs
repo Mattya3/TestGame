@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 [Serializable]
@@ -64,8 +64,6 @@ public class RectCameraBounds : CameraBoundsBase
 
     public override Vector3 Bound(Vector3 pos, Vector3 originalPos, Camera camera)
     {
-        var boundPos = base.Bound(pos, originalPos, camera);
-
         var cameraHalfHeight = camera.orthographicSize;
         var cameraHalfWidth = cameraHalfHeight * camera.aspect;
 
@@ -79,11 +77,13 @@ public class RectCameraBounds : CameraBoundsBase
         if (bottomLimit > topLimit)
             bottomLimit = topLimit = (bottomLimit + topLimit) / 2f;
 
-        return new Vector3(
-            Mathf.Clamp(boundPos.x, leftLimit, rightLimit),
-            Mathf.Clamp(boundPos.y, bottomLimit, topLimit),
-            boundPos.z
+        var clampedPos = new Vector3(
+            Mathf.Clamp(pos.x, leftLimit, rightLimit),
+            Mathf.Clamp(pos.y, bottomLimit, topLimit),
+            pos.z
         );
+
+        return base.Bound(clampedPos, originalPos, camera);
     }
 
     public override void DrawGizmos()
