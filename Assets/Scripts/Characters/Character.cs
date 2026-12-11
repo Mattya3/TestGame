@@ -163,22 +163,22 @@ public abstract class Character : MonoEventReactingBehaviour
         float frictionCompensationAcceleration = horizontalDirection.x * mu * gn;
 
         // 元の速度制御
-        Vector2 targetTangentVelocity =　horizontalDirection * MoveSpeed + groundTangentVelocity;
+        Vector2 targetTangentVelocity = horizontalDirection * MoveSpeed + groundTangentVelocity;
 
-        Vector2 currentTangentVelocity =　_ToGroundTangentSpace(_rigidBody.linearVelocity);
+        Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
 
         Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
 
         // 摩擦による重力相殺分を追加
-        float adjustedDeltaVX =　deltaV.x * alpha　+ (gravityCompensationAcceleration + frictionCompensationAcceleration) * Time.fixedDeltaTime;
+        float adjustedDeltaVX =
+            deltaV.x * alpha
+            + (gravityCompensationAcceleration + frictionCompensationAcceleration)
+                * Time.fixedDeltaTime;
 
         Vector2 adjustedDeltaV = new Vector2(adjustedDeltaVX, 0f);
         var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);
 
-        _rigidBody.AddForce(
-            alignedAdjustedDeltaV * _rigidBody.mass,
-            ForceMode2D.Impulse
-        );
+        _rigidBody.AddForce(alignedAdjustedDeltaV * _rigidBody.mass, ForceMode2D.Impulse);
     }
 
     protected void ApplyMovementAirborne(Vector2 direction)
@@ -199,12 +199,19 @@ public abstract class Character : MonoEventReactingBehaviour
         if (!CurrentGroundState.IsGrounded)
             return;
 
-        Vector2 deltaV = new Vector2(0f, Mathf.Max(JumpInitialVelocity - _rigidBody.linearVelocity.y, 0f));
+        Vector2 deltaV = new Vector2(
+            0f,
+            Mathf.Max(JumpInitialVelocity - _rigidBody.linearVelocity.y, 0f)
+        );
         if (CurrentGroundState.IsSteep)
         {
             // 急傾斜時のジャンプ制御
             deltaV *= JUMP_CONTROL_ON_STEEP_SLOPE;
-            deltaV += CurrentGroundState.GroundNormal * JumpInitialVelocity * (1f - JUMP_CONTROL_ON_STEEP_SLOPE) * JUMP_REDUCTION_ON_STEEP_SLOPE;
+            deltaV +=
+                CurrentGroundState.GroundNormal
+                * JumpInitialVelocity
+                * (1f - JUMP_CONTROL_ON_STEEP_SLOPE)
+                * JUMP_REDUCTION_ON_STEEP_SLOPE;
         }
 
         _rigidBody.AddForce(deltaV * _rigidBody.mass, ForceMode2D.Impulse);

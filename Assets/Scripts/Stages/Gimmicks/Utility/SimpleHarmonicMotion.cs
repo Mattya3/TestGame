@@ -20,12 +20,15 @@ public class SimpleHarmonicMotion : ProgrammedMovementBase
     protected override void Awake()
     {
         base.Awake();
-        _normalizedDirection = _direction.normalized; 
+        _normalizedDirection = _direction.normalized;
     }
 
     protected override Vector2 GetNextPosition()
     {
-        return InitialPosition + _normalizedDirection * _amplitude * Mathf.Sin(2 * Mathf.PI * (ElapsedTime + _timeOffset) / _period);
+        return InitialPosition
+            + _normalizedDirection
+                * _amplitude
+                * Mathf.Sin(2 * Mathf.PI * (ElapsedTime + _timeOffset) / _period);
     }
 
     private void OnDrawGizmosSelected()
