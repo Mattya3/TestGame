@@ -89,12 +89,7 @@ public class GroundDetector : MonoBehaviour
                 )
                 : Vector2.zero;
         Vector2 groundNormal = hit.normal;
-        float groundFriction =
-            hit.collider.sharedMaterial != null ? hit.collider.sharedMaterial.friction : 0f;
-        if (hit.collider.TryGetComponent<CustomColliderProperties>(out var customProperties))
-        {
-            groundFriction = customProperties.Friction;
-        }
+        float groundFriction = hit.collider.sharedMaterial != null ? hit.collider.sharedMaterial.friction : 0f;
         return new GroundState(true, groundVelocity, groundNormal, groundFriction);
     }
 
