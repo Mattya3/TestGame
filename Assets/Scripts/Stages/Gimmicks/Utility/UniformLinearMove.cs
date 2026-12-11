@@ -8,9 +8,9 @@ public class UniformLinearMove : MonoEventReactingBehaviour
     [SerializeField]
     private Vector3 _direction = Vector3.right;
 
-    private void Update()
+    private void FixedUpdate()
     {
-        transform.Translate(_direction * _moveSpeed * Time.deltaTime);
+        transform.Translate(_direction * _moveSpeed * Time.fixedDeltaTime);
     }
 
     protected override void OnFailure()
