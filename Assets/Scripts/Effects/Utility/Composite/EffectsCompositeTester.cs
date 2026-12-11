@@ -2,20 +2,20 @@
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CameraMutableAccess))]
-[RequireComponent(typeof(TransformOffsetController))]
+[RequireComponent(typeof(LocalTransformOffsetController))]
 public class EffectsCompositeTester : MonoBehaviour
 {
     [SerializeField]
     private GameObject _effectPrefab;
 
     [SerializeField]
-    private AudioSource _audioSource;
+    private SoundEffectOutput _soundEffectOutput;
 
     [SerializeField]
     private CameraMutableAccess _cameraAccess;
 
     [SerializeField]
-    private TransformOffsetController _transformOffsetController;
+    private LocalTransformOffsetController _transformOffsetController;
 
     [SerializeField]
     private Renderer _renderer;
@@ -26,7 +26,7 @@ public class EffectsCompositeTester : MonoBehaviour
     {
         _player = new EffectsCompositePlayer(
             _effectPrefab,
-            _audioSource,
+            _soundEffectOutput,
             _cameraAccess,
             _transformOffsetController,
             _renderer,

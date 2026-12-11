@@ -8,9 +8,16 @@ namespace EffectsCompositeComponent
         private AudioClip[] _audioClips;
 
         [SerializeField]
+        private SoundEffectOutput.Bus _outputBus = SoundEffectOutput.Bus.Action;
+
+        [SerializeField, Range(0.0f, 1.0f)]
         private float _volume = 1.0f;
 
-        private AudioSource _audioSource;
+        [SerializeField]
+        private bool _avoidImmediateRepeat = true;
+
+        private SoundEffectOutput _output;
+        private int _lastPlayedIndex = -1;
 
         public bool isEnabled => enabled;
 
@@ -30,14 +37,14 @@ namespace EffectsCompositeComponent
             }
         }
 
-        public void Initialize(AudioSource audioSource)
+        public void Initialize(SoundEffectOutput soundEffectOutput)
         {
-            _audioSource = audioSource;
+            _output = soundEffectOutput;
 
-            if (_audioClips == null || _audioClips.Length == 0 || _audioSource == null)
+            if (_audioClips == null || _audioClips.Length == 0 || _output == null)
             {
                 Debug.LogWarning(
-                    "Cannot play sound: No audio clips assigned or AudioSource is null."
+                    "Cannot play sound: No audio clips assigned or SoundEffectOutput is null."
                 );
                 return;
             }
@@ -45,11 +52,48 @@ namespace EffectsCompositeComponent
 
         public void Play()
         {
-            if (_audioClips == null || _audioClips.Length == 0 || _audioSource == null)
+            if (_audioClips == null || _audioClips.Length == 0 || _output == null)
                 return;
 
-            int randomIndex = Random.Range(0, _audioClips.Length);
-            _audioSource.PlayOneShot(_audioClips[randomIndex], _volume);
+            int nextIndex = _GetNextIndex();
+            if (nextIndex != -1)
+            {
+                _output.PlayOneShot(_audioClips[nextIndex], _volume, _outputBus);
+            }
+        }
+
+        private int _GetNextIndex()
+        {
+            if (_audioClips == null || _audioClips.Length == 0)
+                return -1;
+
+            if (_audioClips.Length == 1)
+            {
+                // If there is only one clip, always play it
+                _lastPlayedIndex = 0;
+                return _lastPlayedIndex;
+            }
+
+            if (_lastPlayedIndex == -1)
+            {
+                // If no clip has been played yet, select a random index
+                _lastPlayedIndex = Random.Range(0, _audioClips.Length);
+                return _lastPlayedIndex;
+            }
+
+            if (_avoidImmediateRepeat)
+            {
+                int randomIncrement = Random.Range(1, _audioClips.Length);
+                int nextIndex = (_lastPlayedIndex + randomIncrement) % _audioClips.Length;
+                _lastPlayedIndex = nextIndex;
+                return nextIndex;
+            }
+            else
+            {
+                int nextIndex = Random.Range(0, _audioClips.Length);
+                _lastPlayedIndex = nextIndex;
+                return nextIndex;
+            }
         }
     }
 }

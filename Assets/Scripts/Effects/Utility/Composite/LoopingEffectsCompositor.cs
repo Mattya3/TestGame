@@ -16,15 +16,15 @@ public class LoopingEffectsCompositor : EffectsCompositorBase
     private Coroutine _deactivateCoroutine;
 
     public override void Initialize(
-        AudioSource audioSource,
+        SoundEffectOutput soundEffectOutput,
         CameraMutableAccess cameraAccess,
-        TransformOffsetController transformOffsetController,
+        LocalTransformOffsetController transformOffsetController,
         Renderer renderer,
         Transform instantiationParent
     )
     {
         InitializeComponents(
-            audioSource,
+            soundEffectOutput,
             cameraAccess,
             transformOffsetController,
             renderer,

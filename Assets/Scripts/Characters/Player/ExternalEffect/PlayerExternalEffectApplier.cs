@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public sealed class PlayerExternalEffectApplier : IExternalEffectApplier
+public sealed class PlayerExternalEffectApplier
 {
     private IExternalEffect _externalEffect;
     private bool _isEffectActive;
@@ -27,17 +27,6 @@ public sealed class PlayerExternalEffectApplier : IExternalEffectApplier
         }
 
         _isEffectActive = shouldBeActive;
-    }
-
-    public Vector2 GetMoveDirection(Vector2 inputDirection)
-    {
-        if (!_isEffectActive)
-            return inputDirection;
-
-        if (_externalEffect is IInputDirectionEffect inputDirectionEffect)
-            return inputDirectionEffect.ConvertInputDirection(inputDirection);
-
-        return inputDirection;
     }
 
     public void SetExternalEffect(IExternalEffect externalEffect)

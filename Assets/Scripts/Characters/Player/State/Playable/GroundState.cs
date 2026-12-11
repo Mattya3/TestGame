@@ -1,27 +1,50 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class GroundState : PlayableState
 {
-    public GroundState(IPlayerStateContext context, PlayerSounds sounds)
-        : base(context, sounds) { }
+    private static readonly string _EFFECT_KEY_JUMP = "Jump";
 
-    public override void OnMove(Vector2 inputDirection)
+    private bool _jumpRequested = false;
+
+    public GroundState(IPlayerStateContext context)
+        : base(context) { }
+
+    public override void FixedUpdate(Vector2 inputDirection)
     {
-        if (!Context.IsGrounded())
-        {
-            Context.ChangeState(new AirState(Context, Sounds));
-            return;
-        }
+        base.FixedUpdate(inputDirection);
 
         Context.MoveByInput(inputDirection);
+        Context.SetFacingDirectionByVector(inputDirection);
+
+        if (!Context.IsGrounded())
+        {
+            Context.ChangeState(new AirState(Context));
+            return;
+        }
+        if (_jumpRequested)
+        {
+            _jumpRequested = false;
+            _TryJump();
+            return;
+        }
     }
 
-    public override void OnJump()
+    public override void OnJumpInput()
+    {
+        _jumpRequested = true;
+    }
+
+    public override string GetAnimationName()
+    {
+        return Mathf.Approximately(Context.CurrentInputDirection.x, 0) ? "Idle" : "Run";
+    }
+
+    private void _TryJump()
     {
         if (!Context.TryJump())
             return;
 
-        Sounds.OnJump();
-        Context.ChangeState(new AirState(Context, Sounds));
+        Context.PlayCharacterEffect(_EFFECT_KEY_JUMP);
+        Context.ChangeState(new AirState(Context));
     }
 }

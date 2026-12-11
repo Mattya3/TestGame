@@ -1,17 +1,22 @@
-using static Constants;
+﻿using static Constants;
 
 public abstract class PlayableState : PlayerStateBase
 {
-    protected PlayableState(IPlayerStateContext context, PlayerSounds sounds)
-        : base(context, sounds) { }
+    protected PlayableState(IPlayerStateContext context)
+        : base(context) { }
 
     public override void Die(DeathReason deathReason)
     {
-        Context.ChangeState(new DeadState(Context, Sounds, deathReason));
+        Context.ChangeState(new DeadState(Context, deathReason));
     }
 
     public override void Goal()
     {
-        Context.ChangeState(new GoalState(Context, Sounds));
+        Context.ChangeState(new GoalState(Context));
+    }
+
+    public override void Freeze()
+    {
+        Context.ChangeState(new FrozenState(Context));
     }
 }

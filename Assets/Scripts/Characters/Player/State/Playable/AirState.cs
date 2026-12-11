@@ -1,18 +1,27 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class AirState : PlayableState
 {
-    public AirState(IPlayerStateContext context, PlayerSounds sounds)
-        : base(context, sounds) { }
+    private static readonly string _EFFECT_KEY_LAND = "Land";
 
-    public override void OnMove(Vector2 inputDirection)
+    public AirState(IPlayerStateContext context)
+        : base(context) { }
+
+    public override void FixedUpdate(Vector2 inputDirection)
     {
+        base.FixedUpdate(inputDirection);
+
         Context.MoveByInput(inputDirection);
 
         if (Context.IsGrounded())
         {
-            Sounds.OnLand();
-            Context.ChangeState(new GroundState(Context, Sounds));
+            Context.PlayCharacterEffect(_EFFECT_KEY_LAND);
+            Context.ChangeState(new GroundState(Context));
         }
+    }
+
+    public override string GetAnimationName()
+    {
+        return Context.CurrentLinearVelocity.y > 0 ? "AirUp" : "AirDown";
     }
 }

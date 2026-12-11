@@ -16,15 +16,15 @@ public class OneShotEffectsCompositor : EffectsCompositorBase
     private Coroutine _deactivateCoroutine;
 
     public override void Initialize(
-        AudioSource audioSource,
+        SoundEffectOutput soundEffectOutput,
         CameraMutableAccess cameraAccess,
-        TransformOffsetController transformOffsetController,
+        LocalTransformOffsetController transformOffsetController,
         Renderer renderer,
         Transform instantiationParent
     )
     {
         InitializeComponents(
-            audioSource,
+            soundEffectOutput,
             cameraAccess,
             transformOffsetController,
             renderer,
@@ -41,9 +41,19 @@ public class OneShotEffectsCompositor : EffectsCompositorBase
 
         _StopDeactivateCoroutine();
 
-        Coroutine playCoroutine = null;
-        playCoroutine = StartCoroutine(_CoPlayEffects(() => _playCoroutines.Remove(playCoroutine)));
-        _playCoroutines.Add(playCoroutine);
+        if (_delayTime <= 0f)
+        {
+            PlayComponents();
+        }
+        else
+        {
+            Coroutine playCoroutine = null;
+            playCoroutine = StartCoroutine(
+                _CoPlayEffects(() => _playCoroutines.Remove(playCoroutine))
+            );
+            _playCoroutines.Add(playCoroutine);
+        }
+
         if (IsRoot)
             _deactivateCoroutine = StartCoroutine(_CoDeactivateAfterDuration());
     }
