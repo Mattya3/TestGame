@@ -14,6 +14,12 @@ public abstract class ProgrammedMovementBase : MonoBehaviour
         _initialPosition = new Vector2(transform.position.x, transform.position.y);
     }
 
+    protected virtual void Start()
+    {
+        _elapsedTime = 0f;
+        _rigidbody.position = GetNextPosition();
+    }
+
     protected virtual void FixedUpdate()
     {
         _elapsedTime += Time.fixedDeltaTime;
