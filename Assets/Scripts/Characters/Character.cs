@@ -160,7 +160,7 @@ public abstract class Character : MonoEventReactingBehaviour
         );
 
         // 加速直後の摩擦による加速度を打ち消す項
-        float frictionCompensationAcceleration = horizontalDirection.x * mu * gn;
+        float frictionCompensationAcceleration = horizontalDirection.x * groundFriction * gn;
 
         // 元の速度制御
         Vector2 targetTangentVelocity =　horizontalDirection * MoveSpeed + groundTangentVelocity;
