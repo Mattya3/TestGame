@@ -1,6 +1,7 @@
 using UnityEngine;
 
-public class SimpleHarmonicMotion : MonoBehaviour
+[DisallowMultipleComponent]
+public class SimpleHarmonicMotion : ProgrammedMovementBase
 {
     [SerializeField]
     private float amplitude = 1f;
@@ -9,21 +10,18 @@ public class SimpleHarmonicMotion : MonoBehaviour
     private float frequency = 1f;
 
     [SerializeField]
-    private Vector3 direction = Vector3.up;
+    private Vector2 direction = Vector2.up;
 
-    private float _elapsedTime;
-    private Vector3 _normalizedDirection;
-    private Vector3 _initialPosition;
+    private Vector2 _normalizedDirection;
 
-    void Awake()
+    protected override void Awake()
     {
-        _initialPosition = transform.position;
+        base.Awake();
         _normalizedDirection = direction.normalized; 
     }
 
-    void FixedUpdate()
+    protected override Vector2 GetNextPosition()
     {
-        _elapsedTime += Time.fixedDeltaTime;
-        transform.position = _initialPosition + _normalizedDirection * amplitude * Mathf.Sin(2 * Mathf.PI * frequency * _elapsedTime);
+        return InitialPosition + _normalizedDirection * amplitude * Mathf.Sin(2 * Mathf.PI * frequency * ElapsedTime);
     }
 }
