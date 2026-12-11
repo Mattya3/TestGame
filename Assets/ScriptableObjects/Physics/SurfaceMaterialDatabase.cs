@@ -1,7 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "SurfaceMaterialDatabase", menuName = "Scriptable Objects/Physics/SurfaceMaterialDatabase")]
+[CreateAssetMenu(
+    fileName = "SurfaceMaterialDatabase",
+    menuName = "Scriptable Objects/Physics/SurfaceMaterialDatabase"
+)]
 public class SurfaceMaterialDatabase : ScriptableObject
 {
     [SerializeField]
@@ -28,15 +31,12 @@ public class SurfaceMaterialDatabase : ScriptableObject
 
         foreach (var material in materials)
         {
-            if (material == null ||
-                material.PhysicsMaterial == null)
+            if (material == null || material.PhysicsMaterial == null)
                 continue;
 
             if (!_lookup.TryAdd(material.PhysicsMaterial, material))
             {
-                Debug.LogWarning(
-                    $"Duplicate surface material: {material.name}",
-                    this);
+                Debug.LogWarning($"Duplicate surface material: {material.name}", this);
             }
         }
     }
@@ -46,8 +46,7 @@ public class SurfaceMaterialDatabase : ScriptableObject
         if (_lookup == null)
             _BuildLookup();
 
-        if (material != null &&
-            _lookup.TryGetValue(material, out var surface))
+        if (material != null && _lookup.TryGetValue(material, out var surface))
         {
             return surface;
         }

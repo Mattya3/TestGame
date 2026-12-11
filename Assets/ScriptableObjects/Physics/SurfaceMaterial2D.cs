@@ -1,6 +1,9 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "SurfaceMaterial2D", menuName = "Scriptable Objects/Physics/SurfaceMaterial2D")]
+[CreateAssetMenu(
+    fileName = "SurfaceMaterial2D",
+    menuName = "Scriptable Objects/Physics/SurfaceMaterial2D"
+)]
 public class SurfaceMaterial2D : ScriptableObject
 {
     [SerializeField]

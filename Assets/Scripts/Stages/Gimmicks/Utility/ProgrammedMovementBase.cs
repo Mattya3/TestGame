@@ -26,7 +26,11 @@ public abstract class ProgrammedMovementBase : MonoBehaviour
         if (_rigidbody != null)
             _rigidbody.position = GetNextPosition();
         else
-            transform.position = new Vector3(GetNextPosition().x, GetNextPosition().y, transform.position.z);
+            transform.position = new Vector3(
+                GetNextPosition().x,
+                GetNextPosition().y,
+                transform.position.z
+            );
     }
 
     protected virtual void FixedUpdate()
