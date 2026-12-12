@@ -270,6 +270,8 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected CharacterEffectsPlayer EffectsPlayer => _effectsPlayer;
 
+    public Vector2 RigidbodyPosition => _rigidBody.position;
+
     protected Vector2 CurrentLinearVelocity => _rigidBody.linearVelocity;
 
     protected GroundDetector.GroundState CurrentGroundState => _groundState;

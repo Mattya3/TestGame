@@ -7,7 +7,8 @@ using static Constants;
 [RequireComponent(typeof(GameManagerMutableAccess))]
 public class PlayersCollection : MonoBehaviour, IPlayersCollection
 {
-    private List<Player> _players = new List<Player>();
+    private List<Player> _players = new();
+    private List<Player> _sortedPlayers = new();
     private GameManagerMutableAccess _gameManagerAccess;
 
     private List<Vector3> _positionsList = new List<Vector3>();
@@ -136,7 +137,17 @@ public class PlayersCollection : MonoBehaviour, IPlayersCollection
     private void FixedUpdate()
     {
         // プレイヤのExplictFixedUpdateを呼び出すことで、プレイヤのFixedUpdateを制御
-        foreach (var player in _players)
+        // 下にいるプレイヤほど先にFixedUpdateが呼ばれるようにする
+        _sortedPlayers.Clear();
+        _sortedPlayers.AddRange(_players);
+        _sortedPlayers.Sort((a, b) =>
+        {
+            float aDepth = Vector2.Dot(a.RigidbodyPosition, Physics2D.gravity);
+            float bDepth = Vector2.Dot(b.RigidbodyPosition, Physics2D.gravity);
+            return bDepth.CompareTo(aDepth);
+        });
+
+        foreach (var player in _sortedPlayers)
         {
             if (player.isActiveAndEnabled)
                 player.ExplicitFixedUpdate();
