@@ -134,7 +134,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9027337526873383300}
-  - component: {fileID: 6528225659537736176}
+  - component: {fileID: 3261945638867769194}
   - component: {fileID: 612075258127464719}
   m_Layer: 3
   m_Name: HeadCollider
@@ -158,8 +158,8 @@ Transform:
   m_Children: []
   m_Father: {fileID: 6139454428470672421}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!58 &6528225659537736176
-CircleCollider2D:
+--- !u!60 &3261945638867769194
+PolygonCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -192,8 +192,25 @@ CircleCollider2D:
   m_UsedByEffector: 1
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.05}
-  m_Radius: 0.25
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Points:
+    m_Paths:
+    - - {x: -0.125, y: 0.3}
+      - {x: -0.25, y: 0.175}
+      - {x: -0.25, y: 0.05}
+      - {x: 0.25, y: 0.05}
+      - {x: 0.25, y: 0.175}
+      - {x: 0.125, y: 0.3}
+  m_UseDelaunayMesh: 1
 --- !u!251 &612075258127464719
 PlatformEffector2D:
   m_ObjectHideFlags: 0
@@ -896,12 +913,10 @@ PolygonCollider2D:
   m_AutoTiling: 0
   m_Points:
     m_Paths:
-    - - {x: 0.23, y: 0.099999994}
-      - {x: -0.22999999, y: 0.099999994}
-      - {x: -0.18999998, y: -0.10999999}
-      - {x: -0.089999996, y: -0.25}
-      - {x: 0.089999996, y: -0.25}
-      - {x: 0.19, y: -0.10999999}
+    - - {x: 0.25, y: 0.05}
+      - {x: -0.25, y: 0.05}
+      - {x: -0.0875, y: -0.25}
+      - {x: 0.0875, y: -0.25}
   m_UseDelaunayMesh: 1
 --- !u!251 &5554875045963384825
 PlatformEffector2D:
