@@ -140,7 +140,7 @@ public partial class Player : Character
 
     private bool _TryJump()
     {
-        if (!CurrentGroundState.IsGrounded)
+        if (!CurrentGroundState.IsSupported)
             return false;
 
         ApplyJump();
@@ -168,7 +168,7 @@ public partial class Player : Character
 
     private IPlayerState _CreateGamePlayStartState()
     {
-        return CurrentGroundState.IsGrounded
+        return CurrentGroundState.IsSupported
             ? new GroundState(_stateContext)
             : new AirState(_stateContext);
     }

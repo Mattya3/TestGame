@@ -116,7 +116,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void ApplyMovement(Vector2 direction)
     {
-        if (CurrentGroundState.IsGrounded)
+        if (CurrentGroundState.IsSupported)
             ApplyMovementGrounded(direction);
         else
             ApplyMovementAirborne(direction);
@@ -147,24 +147,22 @@ public abstract class Character : MonoEventReactingBehaviour
         // 摩擦で相殺可能な加速度
         float maxFrictionAcceleration = staticFriction * gn;
 
-        // 重力を打ち消すための加速度
+        // 傾斜による滑り落ちを打ち消すための加速度
         float gravityCompensationAcceleration = -Mathf.Clamp(
             gt,
             -maxFrictionAcceleration,
             maxFrictionAcceleration
         );
 
-        // 加速直後の摩擦による加速度を打ち消す項
+        // 加速直後の摩擦による減速を打ち消す項
         float frictionCompensationAcceleration = horizontalDirection.x * groundFriction * gn;
 
-        // 元の速度制御
+        // 速度制御
         Vector2 targetTangentVelocity = horizontalDirection * MoveSpeed + groundTangentVelocity;
-
         Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
-
         Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
 
-        // 摩擦による重力相殺分を追加
+        // 摩擦と傾斜による相殺分を追加
         float adjustedDeltaVX =
             deltaV.x * velocityResponse
             + (gravityCompensationAcceleration + frictionCompensationAcceleration)
@@ -191,7 +189,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void ApplyJump()
     {
-        if (!CurrentGroundState.IsGrounded)
+        if (!CurrentGroundState.IsSupported)
             return;
 
         Vector2 deltaV = new Vector2(

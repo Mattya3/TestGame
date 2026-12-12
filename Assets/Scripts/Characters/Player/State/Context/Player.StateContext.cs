@@ -31,7 +31,7 @@ public partial class Player
 
         bool IPlayerStateContext.IsGrounded()
         {
-            return _player.CurrentGroundState.IsGrounded;
+            return _player.CurrentGroundState.IsSupported;
         }
 
         bool IPlayerStateContext.TryJump()
