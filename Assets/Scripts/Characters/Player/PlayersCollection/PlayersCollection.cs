@@ -133,6 +133,16 @@ public class PlayersCollection : MonoBehaviour, IPlayersCollection
         AccessComponent<IPlayersCollection>.UnregisterReference(this);
     }
 
+    private void FixedUpdate()
+    {
+        // プレイヤのExplictFixedUpdateを呼び出すことで、プレイヤのFixedUpdateを制御
+        foreach (var player in _players)
+        {
+            if (player.isActiveAndEnabled)
+                player.ExplicitFixedUpdate();
+        }
+    }
+
     private void _RegisterPlayer(Player player)
     {
         if (_players.Contains(player))

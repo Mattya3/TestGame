@@ -59,8 +59,12 @@ public partial class Player : Character
 
     protected override void FixedUpdate()
     {
+        // ExplictFixedUpdateで更新を行うため，ここでは何もしない
+    }
+
+    public void ExplicitFixedUpdate()
+    {
         base.FixedUpdate();
-        // memo: このメソッドはここではない気がするが(character側にこれを置きたい), 次issueで対応
         _externalEffectApplier.UpdateEffectState();
         _currentState?.FixedUpdate(_inputDirection);
     }
