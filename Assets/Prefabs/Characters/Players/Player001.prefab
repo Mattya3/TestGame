@@ -31,7 +31,6 @@ Transform:
   m_Children:
   - {fileID: 7780591481921871709}
   - {fileID: 9027337526873383300}
-  - {fileID: 3737525625466221536}
   m_Father: {fileID: 8368867623444757617}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &697538565314256778
@@ -207,6 +206,8 @@ PolygonCollider2D:
     - - {x: -0.125, y: 0.3}
       - {x: -0.25, y: 0.175}
       - {x: -0.25, y: 0.05}
+      - {x: -0.050000004, y: -0.25}
+      - {x: 0.050000004, y: -0.25}
       - {x: 0.25, y: 0.05}
       - {x: 0.25, y: 0.175}
       - {x: 0.125, y: 0.3}
@@ -229,7 +230,7 @@ PlatformEffector2D:
   m_SurfaceArc: 180
   m_UseSideFriction: 0
   m_UseSideBounce: 0
-  m_SideArc: 60
+  m_SideArc: 150
 --- !u!1 &1805016092611110415
 GameObject:
   m_ObjectHideFlags: 0
@@ -834,109 +835,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0edbeb03e2096d4984825a4adfbdc96, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StageSceneContextReadonlyAccess
---- !u!1 &5660045875526033602
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 3737525625466221536}
-  - component: {fileID: 910022143123528769}
-  - component: {fileID: 5554875045963384825}
-  m_Layer: 7
-  m_Name: FillerCollider
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &3737525625466221536
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5660045875526033602}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 6139454428470672421}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!60 &910022143123528769
-PolygonCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5660045875526033602}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 6200000, guid: 8c90ed86c01fd40e584b34afafa544ea, type: 2}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 0
-  m_UsedByEffector: 1
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Points:
-    m_Paths:
-    - - {x: 0.25, y: 0.05}
-      - {x: -0.25, y: 0.05}
-      - {x: -0.0875, y: -0.25}
-      - {x: 0.0875, y: -0.25}
-  m_UseDelaunayMesh: 1
---- !u!251 &5554875045963384825
-PlatformEffector2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5660045875526033602}
-  m_Enabled: 1
-  m_UseColliderMask: 0
-  m_ColliderMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_RotationalOffset: 0
-  m_UseOneWay: 0
-  m_UseOneWayGrouping: 0
-  m_SurfaceArc: 180
-  m_UseSideFriction: 0
-  m_UseSideBounce: 0
-  m_SideArc: 160
 --- !u!1 &5944903759761878707
 GameObject:
   m_ObjectHideFlags: 0
