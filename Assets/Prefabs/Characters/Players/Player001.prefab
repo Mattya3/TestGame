@@ -229,7 +229,7 @@ PlatformEffector2D:
   m_SurfaceArc: 180
   m_UseSideFriction: 0
   m_UseSideBounce: 0
-  m_SideArc: 90
+  m_SideArc: 60
 --- !u!1 &1805016092611110415
 GameObject:
   m_ObjectHideFlags: 0
