@@ -103,9 +103,11 @@ public class GroundDetector : MonoBehaviour
         if (_contactPoints.Count == 0)
             return new GroundState(false);
 
+        Vector2 down = (Physics2D.gravity * _rigidBody.gravityScale).normalized;
+
         bool hasValidContact = false;
         ContactPoint2D lowestContact = _contactPoints[0];
-        float lowestContactYAlongGravity = Vector2.Dot(lowestContact.point, Physics2D.gravity);
+        float lowestContactYAlongGravity = Vector2.Dot(lowestContact.point, down);
 
         foreach (var contact in _contactPoints)
         {
@@ -114,7 +116,7 @@ public class GroundDetector : MonoBehaviour
                 continue;
 
             // 接触点の法線が重力方向と同じ方向を向いている場合は接地していないものとみなす
-            if (Vector2.Dot(contact.normal, Physics2D.gravity) >= 0f)
+            if (Vector2.Dot(contact.normal, down) >= 0f)
                 continue;
 
             // 接点間が離れる方向に速度がある場合は接地していないものとみなす
@@ -132,7 +134,7 @@ public class GroundDetector : MonoBehaviour
                 continue;
 
             // 接触点のY座標が最も低い接触点を選択する
-            var contactYAlongGravity = Vector2.Dot(contact.point, Physics2D.gravity);
+            var contactYAlongGravity = Vector2.Dot(contact.point, down);
             if (contactYAlongGravity < lowestContactYAlongGravity)
             {
                 lowestContact = contact;
