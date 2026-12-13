@@ -135,7 +135,6 @@ GameObject:
   - component: {fileID: 9027337526873383300}
   - component: {fileID: 3261945638867769194}
   - component: {fileID: 612075258127464719}
-  - component: {fileID: 4983195766636070639}
   m_Layer: 3
   m_Name: HeadCollider
   m_TagString: Untagged
@@ -232,21 +231,6 @@ PlatformEffector2D:
   m_UseSideFriction: 0
   m_UseSideBounce: 0
   m_SideArc: 150
---- !u!114 &4983195766636070639
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1339351328936482778}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d53a33170098458468c66e2fc899508a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ColliderMaterialSwitcher
-  _materials:
-  - {fileID: 6200000, guid: 021eb8f3e9bbde1499efdb750140b282, type: 2}
-  - {fileID: 6200000, guid: f387f2b6a97e88146a790e9747ace6fc, type: 2}
 --- !u!1 &1805016092611110415
 GameObject:
   m_ObjectHideFlags: 0

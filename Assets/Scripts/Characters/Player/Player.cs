@@ -7,9 +7,6 @@ using static Constants;
 [RequireComponent(typeof(StageSceneContextReadonlyAccess))]
 public partial class Player : Character
 {
-    private static readonly int _COLLIDER_MATERIAL_INDEX_GROUNDED = 0;
-    private static readonly int _COLLIDER_MATERIAL_INDEX_AIRBORNE = 1;
-
     public event Action<Player> OnGoal;
     public event Action<DeathReason> OnDied;
 
@@ -19,7 +16,6 @@ public partial class Player : Character
     private Vector2 _inputDirection;
     private bool _isJumpInputPressed;
     private PilingDetector _pilingDetector;
-    private ColliderMaterialSwitcher _colliderMaterialSwitcher;
     private Func<Vector2, Vector2> _inputDirectionConversion;
     private IPlayerStateContext _stateContext;
 
@@ -35,16 +31,6 @@ public partial class Player : Character
 
         _stageContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
         _pilingDetector = GetComponentInChildren<PilingDetector>();
-        _colliderMaterialSwitcher = GetComponentInChildren<ColliderMaterialSwitcher>();
-        if ( _colliderMaterialSwitcher == null )
-        {
-            Debug.LogError(
-                "ColliderMaterialSwitcher component not found on Player GameObject or its children.",
-                this
-            );
-            enabled = false;
-            return;
-        }
 
         _stateContext = new StateContext(this);
         _externalEffectApplier = new PlayerExternalEffectApplier();
@@ -83,7 +69,6 @@ public partial class Player : Character
         base.FixedUpdate();
         _externalEffectApplier.UpdateEffectState();
         _currentState?.FixedUpdate(_inputDirection);
-        _UpdateColliderMaterial();
     }
 
     protected override void OnGamePlayStart()
@@ -188,16 +173,5 @@ public partial class Player : Character
         return CurrentGroundState.IsSupported
             ? new GroundState(_stateContext)
             : new AirState(_stateContext);
-    }
-
-    private void _UpdateColliderMaterial()
-    {
-        if (_colliderMaterialSwitcher == null)
-            return;
-
-        _colliderMaterialSwitcher.SetMaterial(CurrentGroundState.IsSupported
-            ? _COLLIDER_MATERIAL_INDEX_GROUNDED
-            : _COLLIDER_MATERIAL_INDEX_AIRBORNE
-        );
     }
 }
