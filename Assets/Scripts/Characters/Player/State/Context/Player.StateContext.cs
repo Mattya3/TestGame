@@ -39,6 +39,11 @@ public partial class Player
             return _player._TryJump();
         }
 
+        bool IPlayerStateContext.TrySnapToGround()
+        {
+            return _player.TrySnapToGround();
+        }
+
         void IPlayerStateContext.FreezePhysics()
         {
             _player.FreezePhysics();

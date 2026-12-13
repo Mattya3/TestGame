@@ -13,20 +13,9 @@ public class GroundState : PlayableState
     {
         base.FixedUpdate(inputDirection);
 
-        Context.MoveByInput(inputDirection);
         Context.SetFacingDirectionByVector(inputDirection);
-
-        if (!Context.IsGrounded())
-        {
-            Context.ChangeState(new AirState(Context));
-            return;
-        }
-        if (_jumpRequested)
-        {
-            _jumpRequested = false;
-            _TryJump();
-            return;
-        }
+        _UpdateState();
+        Context.MoveByInput(inputDirection);
     }
 
     public override void OnJumpInput()
@@ -37,6 +26,24 @@ public class GroundState : PlayableState
     public override string GetAnimationName()
     {
         return Mathf.Approximately(Context.CurrentInputDirection.x, 0) ? "Idle" : "Run";
+    }
+
+    private void _UpdateState()
+    {
+        if (!Context.IsGrounded())
+        {
+            if (Context.TrySnapToGround())
+                return;
+
+            Context.ChangeState(new AirState(Context));
+            return;
+        }
+        if (_jumpRequested)
+        {
+            _jumpRequested = false;
+            _TryJump();
+            return;
+        }
     }
 
     private void _TryJump()

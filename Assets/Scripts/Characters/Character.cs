@@ -217,6 +217,15 @@ public abstract class Character : MonoEventReactingBehaviour
         _rigidBody.linearVelocity = new Vector2(currentVelocity.x, newVy);
     }
 
+    protected bool TrySnapToGround()
+    {
+        var snapResult = _groundDetector.TrySnapToGround();
+        if (!snapResult.IsSnapped)
+            return false;
+        _groundState = snapResult.GroundState;
+        return true;
+    }
+
     protected override void OnFailure() { }
 
     protected override void OnSuccess() { }

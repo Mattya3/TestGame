@@ -9,6 +9,7 @@ public interface IPlayerStateContext
     void ApplyJumpVelocityDamping();
     bool IsGrounded();
     bool TryJump();
+    bool TrySnapToGround();
     void FreezePhysics();
     void NotifyDied(DeathReason deathReason);
     void NotifyGoalReached();
