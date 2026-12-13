@@ -23,6 +23,7 @@ public abstract class Character : MonoEventReactingBehaviour
     private GroundDetector _groundDetector;
 
     private Rigidbody2D _rigidBody;
+    private Rigidbody2DExtension _rigidBodyExtension;
     private Collider2D[] _colliders;
     private AnimationTransitions _animationTransitions;
     private CharacterEffectsPlayer _effectsPlayer;
@@ -35,6 +36,7 @@ public abstract class Character : MonoEventReactingBehaviour
     protected virtual void Awake()
     {
         _rigidBody = GetComponent<Rigidbody2D>();
+        _rigidBodyExtension = GetComponent<Rigidbody2DExtension>();
         _effectsPlayer = GetComponent<CharacterEffectsPlayer>();
         _animationTransitions = GetComponent<AnimationTransitions>();
 
@@ -160,14 +162,14 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
 
         // 摩擦と傾斜による相殺分を追加
-        float adjustedDeltaVX =
-            deltaV.x * velocityResponse
-            + gravityCompensationAcceleration * Time.fixedDeltaTime * loadScale;
+        float adjustedDeltaVX = deltaV.x * velocityResponse;
 
         Vector2 adjustedDeltaV = new Vector2(adjustedDeltaVX, 0f);
+        Vector2 compensationDeltaV = new Vector2(gravityCompensationAcceleration * Time.fixedDeltaTime * loadScale, 0f);
         var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);
+        var alignedCompensationDeltaV = _AlignToGround(compensationDeltaV);
 
-        _rigidBody.AddForce(alignedAdjustedDeltaV * _rigidBody.mass, ForceMode2D.Impulse);
+        _AccelerateRigidbody(alignedAdjustedDeltaV, alignedCompensationDeltaV);
     }
 
     protected void ApplyMovementAirborne(Vector2 direction)
@@ -177,10 +179,7 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 deltaV = targetVelocity - currentVelocity;
         Vector2 adjustedDeltaV = deltaV * AirControlFactor;
 
-        _rigidBody.AddForce(
-            new Vector2(adjustedDeltaV.x, 0) * _rigidBody.mass,
-            ForceMode2D.Impulse
-        );
+        _AccelerateRigidbody(new Vector2(adjustedDeltaV.x, 0));
     }
 
     protected void ApplyJump()
@@ -203,6 +202,7 @@ public abstract class Character : MonoEventReactingBehaviour
                 * JUMP_REDUCTION_ON_STEEP_SLOPE;
         }
 
+        
         _rigidBody.AddForce(deltaV * _rigidBody.mass, ForceMode2D.Impulse);
     }
 
@@ -278,6 +278,14 @@ public abstract class Character : MonoEventReactingBehaviour
     protected Vector2 CurrentLinearVelocity => _rigidBody.linearVelocity;
 
     protected GroundDetector.GroundState CurrentGroundState => _groundState;
+
+    private void _AccelerateRigidbody(Vector2 deltaVelocity, Vector2 compensation = default)
+    {
+        if (_rigidBodyExtension != null)
+            _rigidBodyExtension.Accelerate(deltaVelocity, compensation);
+        else
+            _rigidBody.AddForce((deltaVelocity + compensation) * _rigidBody.mass, ForceMode2D.Impulse);
+    }
 
     private Vector2 _ToGroundTangentSpace(Vector2 direction)
     {

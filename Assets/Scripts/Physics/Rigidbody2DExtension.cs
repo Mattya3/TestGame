@@ -18,9 +18,9 @@ public class Rigidbody2DExtension : MonoBehaviour
         _compensation = Vector2.zero;
     }
 
-    public void Accelerate(Vector2 acceleration, Vector2 compensation = default)
+    public void Accelerate(Vector2 deltaVelocity, Vector2 compensation = default)
     {
-        _rigidbody.AddForce((acceleration + compensation) * _rigidbody.mass, ForceMode2D.Impulse);
+        _rigidbody.AddForce((deltaVelocity + compensation) * _rigidbody.mass, ForceMode2D.Impulse);
         _compensation += compensation; // そのフレーム内での補正項を累積
     }
 
