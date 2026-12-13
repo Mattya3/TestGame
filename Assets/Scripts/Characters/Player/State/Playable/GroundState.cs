@@ -14,8 +14,10 @@ public class GroundState : PlayableState
         base.FixedUpdate(inputDirection);
 
         Context.SetFacingDirectionByVector(inputDirection);
-        Context.MoveByInput(inputDirection);
+
         _UpdateState();
+        Context.MoveByInput(inputDirection);
+        _TryJump();
     }
 
     public override void OnJumpInput()
@@ -38,16 +40,17 @@ public class GroundState : PlayableState
             Context.ChangeState(new AirState(Context));
             return;
         }
-        if (_jumpRequested)
-        {
-            _jumpRequested = false;
-            _TryJump();
-            return;
-        }
     }
 
     private void _TryJump()
     {
+        if (!Context.IsGrounded())
+            return;
+        if (!_jumpRequested)
+            return;
+
+        _jumpRequested = false;
+
         if (!Context.TryJump())
             return;
 
