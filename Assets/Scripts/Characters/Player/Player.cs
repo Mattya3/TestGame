@@ -35,13 +35,6 @@ public partial class Player : Character
 
         _stageContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
         _pilingDetector = GetComponentInChildren<PilingDetector>();
-        if ( _pilingDetector == null )
-        {
-            Debug.LogError(
-                "PilingDetector component not found on Player GameObject or its children.",
-                this
-            );
-        }
         _colliderMaterialSwitcher = GetComponentInChildren<ColliderMaterialSwitcher>();
         if ( _colliderMaterialSwitcher == null )
         {
@@ -159,7 +152,7 @@ public partial class Player : Character
             _inputDirectionConversion != null
                 ? _inputDirectionConversion(inputDirection)
                 : inputDirection;
-        ApplyMovement(direction, _pilingDetector.ComputeLoadScale());
+        ApplyMovement(direction, _pilingDetector?.ComputeLoadScale() ?? 1f);
     }
 
     private bool _TryJump()
