@@ -30,7 +30,8 @@ public class AirState : PlayableState
 
         if (Context.IsGrounded())
         {
-            Context.PlayCharacterEffect(_EFFECT_KEY_LAND);
+            if (!Context.IsOnSteepSlope())
+                Context.PlayCharacterEffect(_EFFECT_KEY_LAND);
             Context.ChangeState(new GroundState(Context));
         }
     }

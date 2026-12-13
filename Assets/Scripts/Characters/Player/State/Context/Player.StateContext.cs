@@ -34,6 +34,11 @@ public partial class Player
             return _player.CurrentGroundState.IsSupported;
         }
 
+        bool IPlayerStateContext.IsOnSteepSlope()
+        {
+            return _player.CurrentGroundState.IsSteep;
+        }
+
         bool IPlayerStateContext.TryJump()
         {
             return _player._TryJump();
