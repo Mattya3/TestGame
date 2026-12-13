@@ -3,6 +3,7 @@
 public class AirState : PlayableState
 {
     private static readonly string _EFFECT_KEY_LAND = "Land";
+    private static readonly float _RISING_THRESHOULD = 0.1f;
 
     private bool _enteredByJump = false;
     private bool _isJumping = false;
@@ -38,6 +39,6 @@ public class AirState : PlayableState
 
     public override string GetAnimationName()
     {
-        return Context.CurrentLinearVelocity.y > 0 ? "AirUp" : "AirDown";
+        return Context.CurrentLinearVelocity.y > _RISING_THRESHOULD ? "AirUp" : "AirDown";
     }
 }
