@@ -128,8 +128,11 @@ public abstract class Character : MonoEventReactingBehaviour
     {
         var horizontalDirection = new Vector2(direction.x, 0f);
 
+        Vector2 groundAccelerationCompensation = CurrentGroundState.AccelerationCompensation;
+        var groundTangentAccelerationCompensation = _ToGroundTangentSpace(groundAccelerationCompensation);
         Vector2 groundVelocity = CurrentGroundState.Velocity;
         var groundTangentVelocity = _ToGroundTangentSpace(groundVelocity);
+        var expectedGroundTangentVelocity = groundTangentVelocity - groundTangentAccelerationCompensation;
 
         float groundFriction = CurrentGroundState.Friction;
         float staticFriction = CurrentGroundState.StaticFriction;
@@ -157,7 +160,7 @@ public abstract class Character : MonoEventReactingBehaviour
         );
 
         // 速度制御
-        Vector2 targetTangentVelocity = horizontalDirection * MoveSpeed + groundTangentVelocity;
+        Vector2 targetTangentVelocity = horizontalDirection * MoveSpeed + expectedGroundTangentVelocity;
         Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
         Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
 

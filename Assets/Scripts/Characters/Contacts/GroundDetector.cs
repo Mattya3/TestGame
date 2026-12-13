@@ -36,17 +36,20 @@ public class GroundDetector : MonoBehaviour
         private readonly float _friction;
         private readonly float _staticFriction;
         private readonly float _velocityResponse;
+        private readonly Vector2 _accelerationCompensation;
 
         public GroundState(
             bool isSupported = false,
             Vector2 velocity = default,
             Vector2 normal = default,
+            Vector2 accelerationCompensation = default,
             SurfaceMaterial2D surfaceMaterial = null
         )
         {
             _isSupported = isSupported;
             _velocity = velocity;
             _normal = normal;
+            _accelerationCompensation = accelerationCompensation;
             if (surfaceMaterial == null)
             {
                 _friction = 0f;
@@ -62,6 +65,7 @@ public class GroundDetector : MonoBehaviour
         public bool IsSupported => _isSupported;
         public Vector2 Velocity => _velocity;
         public Vector2 Normal => _normal;
+        public Vector2 AccelerationCompensation => _accelerationCompensation;
         public float Friction => IsSteep ? 0f : _friction;
         public float StaticFriction => IsSteep ? 0f : _staticFriction;
         public float VelocityResponse => IsSteep ? 0f : _velocityResponse;
@@ -178,8 +182,11 @@ public class GroundDetector : MonoBehaviour
             ? groundRigidbody.GetPointVelocity(lowestContact.point)
             : Vector2.zero;
         Vector2 groundNormal = lowestContact.normal;
+        Vector2 accelerationCompensation = Vector2.zero;
+        if (groundRigidbody?.TryGetComponent<Rigidbody2DExtension>(out var rigidbodyExtension) ?? false)
+            accelerationCompensation = rigidbodyExtension.Compensation;
         var surfaceMaterial = _surfaceMaterialDatabase.Get(lowestContact.collider.sharedMaterial);
-        return new GroundState(true, groundVelocity, groundNormal, surfaceMaterial);
+        return new GroundState(true, groundVelocity, groundNormal, accelerationCompensation, surfaceMaterial);
     }
 
     public GroundSnapResult TrySnapToGround()
@@ -234,8 +241,9 @@ public class GroundDetector : MonoBehaviour
         _rigidBody.position += down * closestHit.distance;
 
         // 速度補正
-        Vector2 groundVelocity = closestHit.rigidbody != null
-            ? closestHit.rigidbody.GetPointVelocity(closestHit.point)
+        var groundRigidbody = closestHit.rigidbody;
+        Vector2 groundVelocity = groundRigidbody != null
+            ? groundRigidbody.GetPointVelocity(closestHit.point)
             : Vector2.zero;
         Vector2 relativeVelocity = _rigidBody.linearVelocity - groundVelocity;
         float normalVelocity = Vector2.Dot(relativeVelocity, closestHit.normal);
@@ -248,8 +256,12 @@ public class GroundDetector : MonoBehaviour
             _rigidBody.linearVelocity = relativeVelocity + groundVelocity;
         }
 
+        Vector2 accelerationCompensation = Vector2.zero;
+        if (groundRigidbody?.TryGetComponent<Rigidbody2DExtension>(out var rigidbodyExtension) ?? false)
+            accelerationCompensation = rigidbodyExtension.Compensation;
+
         var surfaceMaterial = _surfaceMaterialDatabase.Get(closestHit.collider.sharedMaterial);
-        var newGroundState = new GroundState(true, groundVelocity, closestHit.normal, surfaceMaterial);
+        var newGroundState = new GroundState(true, groundVelocity, closestHit.normal, accelerationCompensation, surfaceMaterial);
         return new GroundSnapResult(true, newGroundState);
     }
 
