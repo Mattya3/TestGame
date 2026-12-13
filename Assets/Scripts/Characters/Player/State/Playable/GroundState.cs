@@ -14,8 +14,8 @@ public class GroundState : PlayableState
         base.FixedUpdate(inputDirection);
 
         Context.SetFacingDirectionByVector(inputDirection);
-        _UpdateState();
         Context.MoveByInput(inputDirection);
+        _UpdateState();
     }
 
     public override void OnJumpInput()
