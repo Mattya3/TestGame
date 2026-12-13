@@ -18,6 +18,7 @@ public partial class Player : Character
     private PlayerExternalEffectApplier _externalEffectApplier;
     private Vector2 _inputDirection;
     private bool _isJumpInputPressed;
+    private PilingDetector _pilingDetector;
     private ColliderMaterialSwitcher _colliderMaterialSwitcher;
     private Func<Vector2, Vector2> _inputDirectionConversion;
     private IPlayerStateContext _stateContext;
@@ -33,6 +34,14 @@ public partial class Player : Character
         base.Awake();
 
         _stageContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
+        _pilingDetector = GetComponentInChildren<PilingDetector>();
+        if ( _pilingDetector == null )
+        {
+            Debug.LogError(
+                "PilingDetector component not found on Player GameObject or its children.",
+                this
+            );
+        }
         _colliderMaterialSwitcher = GetComponentInChildren<ColliderMaterialSwitcher>();
         if ( _colliderMaterialSwitcher == null )
         {
@@ -150,7 +159,7 @@ public partial class Player : Character
             _inputDirectionConversion != null
                 ? _inputDirectionConversion(inputDirection)
                 : inputDirection;
-        ApplyMovement(direction);
+        ApplyMovement(direction, _pilingDetector.ComputeLoadScale());
     }
 
     private bool _TryJump()

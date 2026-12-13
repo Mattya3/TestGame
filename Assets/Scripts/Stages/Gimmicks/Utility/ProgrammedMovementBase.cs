@@ -1,7 +1,7 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 [DisallowMultipleComponent]
-[DefaultExecutionOrder(-100)]
+[DefaultExecutionOrder(-300)]
 public abstract class ProgrammedMovementBase : MonoBehaviour
 {
     private Rigidbody2D _rigidbody;

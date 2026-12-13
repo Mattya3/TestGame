@@ -114,15 +114,15 @@ public abstract class Character : MonoEventReactingBehaviour
         }
     }
 
-    protected void ApplyMovement(Vector2 direction)
+    protected void ApplyMovement(Vector2 direction, float loadScale = 1f)
     {
         if (CurrentGroundState.IsSupported)
-            ApplyMovementGrounded(direction);
+            ApplyMovementGrounded(direction, loadScale);
         else
             ApplyMovementAirborne(direction);
     }
 
-    protected void ApplyMovementGrounded(Vector2 direction)
+    protected void ApplyMovementGrounded(Vector2 direction, float loadScale)
     {
         var horizontalDirection = new Vector2(direction.x, 0f);
 
@@ -166,7 +166,7 @@ public abstract class Character : MonoEventReactingBehaviour
         float adjustedDeltaVX =
             deltaV.x * velocityResponse
             + (gravityCompensationAcceleration + frictionCompensationAcceleration)
-                * Time.fixedDeltaTime;
+                * Time.fixedDeltaTime * loadScale;
 
         Vector2 adjustedDeltaV = new Vector2(adjustedDeltaVX, 0f);
         var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);

@@ -162,7 +162,7 @@ public class GroundDetector : MonoBehaviour
 
             // 接触点のY座標が最も低い接触点を選択する
             var contactYAlongGravity = Vector2.Dot(contact.point, down);
-            if (contactYAlongGravity < lowestContactYAlongGravity)
+            if (contactYAlongGravity > lowestContactYAlongGravity)
             {
                 lowestContact = contact;
                 lowestContactYAlongGravity = contactYAlongGravity;
