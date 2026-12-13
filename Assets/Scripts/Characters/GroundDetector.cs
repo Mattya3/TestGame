@@ -22,7 +22,7 @@ public class GroundDetector : MonoBehaviour
     private SurfaceMaterialDatabase _surfaceMaterialDatabase;
 
     private int _groundLayerMask = 0;
-    private float _tanMaxSnapAngle = 0f;
+    private float _minSnapNormalDot = 0f;
     private List<ContactPoint2D> _contactPoints = new List<ContactPoint2D>();
     private List<RaycastHit2D> _raycastHits = new List<RaycastHit2D>();
 
@@ -118,7 +118,7 @@ public class GroundDetector : MonoBehaviour
         }
 
         _groundLayerMask = LayerMask.GetMask(Layers.SOLID);
-        _tanMaxSnapAngle = Mathf.Tan(Mathf.Deg2Rad * _maxSnapAngle);
+        _minSnapNormalDot = Mathf.Cos(Mathf.Deg2Rad * _maxSnapAngle);
     }
 
     public GroundState GetGroundState()
@@ -188,7 +188,7 @@ public class GroundDetector : MonoBehaviour
             return new GroundSnapResult(false);
 
         Vector2 down = _DownDirection();
-        float snapDistance = Mathf.Min(_maxSnapDistance, _rigidBody.linearVelocity.magnitude * Time.fixedDeltaTime * _tanMaxSnapAngle);
+        Vector2 up = -down;
 
         var contactFilter = new ContactFilter2D();
         contactFilter.SetLayerMask(_groundLayerMask);
@@ -198,7 +198,7 @@ public class GroundDetector : MonoBehaviour
             down,
             contactFilter,
             _raycastHits,
-            snapDistance,
+            _maxSnapDistance,
             ignoreSiblingColliders: true
         );
 
@@ -212,6 +212,9 @@ public class GroundDetector : MonoBehaviour
                 continue;
             // 接触点の法線が重力方向と同じ方向を向いている場合は接地していないものとみなす
             if (Vector2.Dot(hit.normal, down) >= 0f)
+                continue;
+            // 接触点の法線が最大スナップ角度を超えている場合は接地していないものとみなす
+            if (Vector2.Dot(hit.normal, up) < _minSnapNormalDot)
                 continue;
             // レイヤマスクを使用して、接触点のコライダーが接地可能なレイヤーに属しているかを確認する
             if ((_groundLayerMask & (1 << hit.collider.gameObject.layer)) == 0)
@@ -238,7 +241,10 @@ public class GroundDetector : MonoBehaviour
         float normalVelocity = Vector2.Dot(relativeVelocity, closestHit.normal);
         if (normalVelocity > 0f)
         {
+            var speed = relativeVelocity.magnitude;
             relativeVelocity -= closestHit.normal * normalVelocity;
+            if (relativeVelocity.sqrMagnitude > 1e-6f)
+                relativeVelocity = relativeVelocity.normalized * speed;
             _rigidBody.linearVelocity = relativeVelocity + groundVelocity;
         }
 
