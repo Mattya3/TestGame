@@ -1,0 +1,28 @@
+﻿using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody2D))]
+[DefaultExecutionOrder(1000)]
+public class Rigidbody2DExtension : MonoBehaviour
+{
+    private Rigidbody2D _rigidbody;
+    private Vector2 _compensation = Vector2.zero;
+
+    private void Awake()
+    {
+        _rigidbody = GetComponent<Rigidbody2D>();
+    }
+
+    private void FixedUpdate()
+    {
+        // フレーム終わりにリセット
+        _compensation = Vector2.zero;
+    }
+
+    public void Accelerate(Vector2 acceleration, Vector2 compensation = default)
+    {
+        _rigidbody.AddForce((acceleration + compensation) * _rigidbody.mass, ForceMode2D.Impulse);
+        _compensation += compensation; // そのフレーム内での補正項を累積
+    }
+
+    public Vector2 Compensation => _compensation;
+}
