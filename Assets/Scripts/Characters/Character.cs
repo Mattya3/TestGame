@@ -154,9 +154,6 @@ public abstract class Character : MonoEventReactingBehaviour
             maxFrictionAcceleration
         );
 
-        // 加速直後の摩擦による減速を打ち消す項
-        float frictionCompensationAcceleration = horizontalDirection.x * groundFriction * gn;
-
         // 速度制御
         Vector2 targetTangentVelocity = horizontalDirection * MoveSpeed + groundTangentVelocity;
         Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
@@ -165,8 +162,7 @@ public abstract class Character : MonoEventReactingBehaviour
         // 摩擦と傾斜による相殺分を追加
         float adjustedDeltaVX =
             deltaV.x * velocityResponse
-            + (gravityCompensationAcceleration + frictionCompensationAcceleration)
-                * Time.fixedDeltaTime * loadScale;
+            + gravityCompensationAcceleration * Time.fixedDeltaTime * loadScale;
 
         Vector2 adjustedDeltaV = new Vector2(adjustedDeltaVX, 0f);
         var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);
