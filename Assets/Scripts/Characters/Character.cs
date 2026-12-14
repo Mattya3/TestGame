@@ -121,12 +121,12 @@ public abstract class Character : MonoEventReactingBehaviour
     protected void ApplyMovement(Vector2 direction)
     {
         if (CurrentGroundState.IsSupported)
-            ApplyMovementGrounded(direction, _pilingDetector?.ComputeLoadScale() ?? 1f);
+            ApplyMovementGrounded(direction);
         else
             ApplyMovementAirborne(direction);
     }
 
-    protected void ApplyMovementGrounded(Vector2 direction, float loadScale)
+    protected void ApplyMovementGrounded(Vector2 direction)
     {
         var horizontalDirection = new Vector2(direction.x, 0f);
 
@@ -167,12 +167,19 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
         Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
 
+        // 乗った対象へのスナップ項
+        var pileeSnapOffset = _pilingDetector?.ComputePileeSnapOffset() ?? Vector2.zero;
+        var tangentPileeSnapOffset = _ToGroundTangentSpace(pileeSnapOffset);
+        if (!Mathf.Approximately(direction.x, 0f))
+            tangentPileeSnapOffset = Vector2.zero;
+
         // 目標加速の項
-        float adjustedDeltaVX = deltaV.x * velocityResponse;
+        float adjustedDeltaVX = deltaV.x * velocityResponse + tangentPileeSnapOffset.x / Time.fixedDeltaTime;
         Vector2 adjustedDeltaV = new Vector2(adjustedDeltaVX, 0f);
         var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);
 
         // 傾斜による相殺分
+        float loadScale = _pilingDetector?.ComputeLoadScale() ?? 1f;
         float additionalLoad = loadScale - 1f;
         float compensationDeltaVX = gravityCompensationAcceleration * Time.fixedDeltaTime;
         float contactAccel = adjustedDeltaVX * tangentDown.x * tangentDown.x / Time.fixedDeltaTime;

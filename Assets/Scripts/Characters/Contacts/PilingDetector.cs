@@ -8,10 +8,10 @@ using static UnityEngine.GraphicsBuffer;
 public class PilingDetector : MonoBehaviour
 {
     private static readonly float PILING_MOVE_MARGIN = 1e-1f;
-    private static readonly float SNAP_POSITION_RECOMPUTE_THRESHOULD = 5e-2f;
+    private static readonly float SNAP_POSITION_RECOMPUTE_THRESHOULD = 0.05f;
     private static readonly int MAX_RECURSION_COUNT = 5;
 
-    private struct PilingTarget
+    private class PilingTarget
     {
         private PilingDetector _target;
         private Vector2 _relativeSnapPosition;
@@ -20,6 +20,7 @@ public class PilingDetector : MonoBehaviour
         {
             _target = target;
             _relativeSnapPosition = target._rigidBody.position - self._rigidBody.position;
+            Debug.Log($"new piling target: {_relativeSnapPosition}");
         }
 
         public void UpdateSnapPosition(PilingDetector self)
@@ -30,11 +31,16 @@ public class PilingDetector : MonoBehaviour
                 return;
 
             _relativeSnapPosition = currentRelativePosition;
+            Debug.Log($"change snap position: {_relativeSnapPosition}");
         }
 
         public void UnregisterPilee(PilingDetector pilee) => _target._UnregisterPilee(pilee);
         public float SumMasses(int recursion) => _target.SumMasses(recursion);
-        public Vector2 RelativeSnapPosition => _relativeSnapPosition;
+        public Vector2 ComputeSnapOffset(PilingDetector self)
+        {
+            var selfPositionGoal = _target._rigidBody.position - _relativeSnapPosition;
+            return selfPositionGoal - self._rigidBody.position;
+        }
     }
 
     [SerializeField]
@@ -174,7 +180,7 @@ public class PilingDetector : MonoBehaviour
     private void _UpdateSnapPositions()
     {
         foreach (var target in _lowerPilees)
-            target.Value.UpdateSnapPosition(this);
+            _lowerPilees[target.Key].UpdateSnapPosition(this);
     }
 
     public float SumMasses(int recursionCount = 0)
@@ -201,7 +207,7 @@ public class PilingDetector : MonoBehaviour
         Vector2 shortestSnapOffset = Vector2.positiveInfinity;
         foreach(var target in _lowerPilees)
         {
-            var snapOffset = target.Value.RelativeSnapPosition;
+            var snapOffset = target.Value.ComputeSnapOffset(this);
             if (snapOffset.magnitude > shortestSnapOffset.magnitude)
                 continue;
 
