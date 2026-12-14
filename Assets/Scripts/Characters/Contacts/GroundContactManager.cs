@@ -2,7 +2,7 @@
 using UnityEngine;
 using static Constants;
 
-public class GroundDetector : MonoBehaviour
+public class GroundContactManager : MonoBehaviour
 {
     private const float GROUND_MOVE_MARGIN = 1e-1f;
 

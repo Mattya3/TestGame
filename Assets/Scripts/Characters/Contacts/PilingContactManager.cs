@@ -1,11 +1,10 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 using static Constants;
-using static UnityEngine.GraphicsBuffer;
 
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(-100)]
-public class PilingDetector : MonoBehaviour
+public class PilingContactManager : MonoBehaviour
 {
     private static readonly float PILING_MOVE_MARGIN = 1e-1f;
     private static readonly float SNAP_POSITION_RECOMPUTE_THRESHOULD = 0.05f;
@@ -13,16 +12,16 @@ public class PilingDetector : MonoBehaviour
 
     private class PilingTarget
     {
-        private PilingDetector _target;
+        private PilingContactManager _target;
         private Vector2 _relativeSnapPosition;
 
-        public PilingTarget(PilingDetector target, PilingDetector self)
+        public PilingTarget(PilingContactManager target, PilingContactManager self)
         {
             _target = target;
             _relativeSnapPosition = target._rigidBody.position - self._rigidBody.position;
         }
 
-        public void UpdateSnapPosition(PilingDetector self)
+        public void UpdateSnapPosition(PilingContactManager self)
         {
             var currentRelativePosition = _target._rigidBody.position - self._rigidBody.position;
             var difference = currentRelativePosition - _relativeSnapPosition;
@@ -32,9 +31,9 @@ public class PilingDetector : MonoBehaviour
             _relativeSnapPosition = currentRelativePosition;
         }
 
-        public void UnregisterPilee(PilingDetector pilee) => _target._UnregisterPilee(pilee);
+        public void UnregisterPilee(PilingContactManager pilee) => _target._UnregisterPilee(pilee);
         public float SumMasses(int recursion) => _target.SumMasses(recursion);
-        public Vector2 ComputeSnapOffset(PilingDetector self)
+        public Vector2 ComputeSnapOffset(PilingContactManager self)
         {
             var selfPositionGoal = _target._rigidBody.position - _relativeSnapPosition;
             return selfPositionGoal - self._rigidBody.position;
@@ -51,8 +50,8 @@ public class PilingDetector : MonoBehaviour
     private List<ContactPoint2D> _contactPoints = new();
     private Dictionary<Rigidbody2D, ContactPoint2D> _uniqueContactPoints = new();
     private Dictionary<Rigidbody2D, ContactPoint2D> _oldUniqueContactPoints = new();
-    private Dictionary<PilingDetector, PilingTarget> _upperPilers = new();
-    private Dictionary<PilingDetector, PilingTarget> _lowerPilees = new();
+    private Dictionary<PilingContactManager, PilingTarget> _upperPilers = new();
+    private Dictionary<PilingContactManager, PilingTarget> _lowerPilees = new();
 
     private void Awake()
     {
@@ -169,7 +168,7 @@ public class PilingDetector : MonoBehaviour
         {
             var targetRigidbody = contact.Value.rigidbody;
             var targetObject = targetRigidbody.gameObject;
-            var piler = targetObject.GetComponentInChildren<PilingDetector>();
+            var piler = targetObject.GetComponentInChildren<PilingContactManager>();
             piler._RegisterPilee(this);
             _upperPilers.Add(piler, new PilingTarget(piler, this));
         }
@@ -228,14 +227,14 @@ public class PilingDetector : MonoBehaviour
         return (Physics2D.gravity * _rigidBody.gravityScale).normalized;
     }
 
-    private void _RegisterPilee(PilingDetector pilee)
+    private void _RegisterPilee(PilingContactManager pilee)
     {
         if (_lowerPilees.ContainsKey(pilee))
             return;
         _lowerPilees.Add(pilee, new PilingTarget(pilee, this));
     }
 
-    private void _UnregisterPilee(PilingDetector pilee)
+    private void _UnregisterPilee(PilingContactManager pilee)
     {
         _lowerPilees.Remove(pilee);
     }

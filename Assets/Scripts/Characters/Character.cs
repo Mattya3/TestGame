@@ -20,17 +20,19 @@ public abstract class Character : MonoEventReactingBehaviour
     private PlayerActionConfiguration _actionConfiguration;
 
     [SerializeField]
-    private GroundDetector _groundDetector;
+    private GroundContactManager _groundContactManager;
+
+    [SerializeField]
+    private PilingContactManager _pilingContactManager;
 
     private Rigidbody2D _rigidBody;
     private Rigidbody2DExtension _rigidBodyExtension;
     private Collider2D[] _colliders;
-    private PilingDetector _pilingDetector;
     private AnimationTransitions _animationTransitions;
     private CharacterEffectsPlayer _effectsPlayer;
 
     private FacingDirectionType _facingDirection = FacingDirectionType.Right;
-    private GroundDetector.GroundState _groundState;
+    private GroundContactManager.GroundState _groundState;
 
     private bool _isInitialized = false;
 
@@ -38,7 +40,6 @@ public abstract class Character : MonoEventReactingBehaviour
     {
         _rigidBody = GetComponent<Rigidbody2D>();
         _rigidBodyExtension = GetComponent<Rigidbody2DExtension>();
-        _pilingDetector = GetComponentInChildren<PilingDetector>();
         _effectsPlayer = GetComponent<CharacterEffectsPlayer>();
         _animationTransitions = GetComponent<AnimationTransitions>();
 
@@ -58,7 +59,7 @@ public abstract class Character : MonoEventReactingBehaviour
             enabled = false;
             return;
         }
-        if (_groundDetector == null)
+        if (_groundContactManager == null)
         {
             Debug.LogError("GroundDetector is not assigned in the inspector.");
             enabled = false;
@@ -73,7 +74,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected virtual void Initialize()
     {
-        _groundState = _groundDetector.GetGroundState();
+        _groundState = _groundContactManager.GetGroundState();
     }
 
     public void EnsureInitialized()
@@ -94,7 +95,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected virtual void FixedUpdate()
     {
-        _groundState = _groundDetector.GetGroundState();
+        _groundState = _groundContactManager.GetGroundState();
     }
 
     protected virtual string GetAnimationName()
@@ -168,7 +169,7 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
 
         // 乗った対象へのスナップ項
-        var pileeSnapOffset = _pilingDetector?.ComputePileeSnapOffset() ?? Vector2.zero;
+        var pileeSnapOffset = _pilingContactManager?.ComputePileeSnapOffset() ?? Vector2.zero;
         var tangentPileeSnapOffset = _ToGroundTangentSpace(pileeSnapOffset);
         if (!Mathf.Approximately(direction.x, 0f))
             tangentPileeSnapOffset = Vector2.zero;
@@ -179,7 +180,7 @@ public abstract class Character : MonoEventReactingBehaviour
         var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);
 
         // 傾斜による相殺分
-        float loadScale = _pilingDetector?.ComputeLoadScale() ?? 1f;
+        float loadScale = _pilingContactManager?.ComputeLoadScale() ?? 1f;
         float additionalLoad = loadScale - 1f;
         float compensationDeltaVX = gravityCompensationAcceleration * Time.fixedDeltaTime;
         float contactAccel = adjustedDeltaVX * tangentDown.x * tangentDown.x / Time.fixedDeltaTime;
@@ -236,7 +237,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected bool TrySnapToGround()
     {
-        var snapResult = _groundDetector.TrySnapToGround();
+        var snapResult = _groundContactManager.TrySnapToGround();
         if (!snapResult.IsSnapped)
             return false;
         _groundState = snapResult.GroundState;
@@ -298,7 +299,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected Vector2 CurrentLinearVelocity => _rigidBody.linearVelocity;
 
-    protected GroundDetector.GroundState CurrentGroundState => _groundState;
+    protected GroundContactManager.GroundState CurrentGroundState => _groundState;
 
     private void _AccelerateRigidbody(Vector2 deltaVelocity, Vector2 compensation = default)
     {

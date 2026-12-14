@@ -574,7 +574,7 @@ Rigidbody2D:
   m_LinearDamping: 0
   m_AngularDamping: 0.05
   m_GravityScale: 3
-  m_Material: {fileID: 6200000, guid: 8c90ed86c01fd40e584b34afafa544ea, type: 2}
+  m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -598,7 +598,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
   _actionConfiguration: {fileID: 11400000, guid: 571cce6c34da34715818d94fa829cd87, type: 2}
-  _groundDetector: {fileID: 5123218380326906968}
+  _groundContactManager: {fileID: 5123218380326906968}
+  _pilingContactManager: {fileID: 8969413459477436044}
 --- !u!114 &1529969032720809445
 MonoBehaviour:
   m_ObjectHideFlags: 0
