@@ -5,7 +5,7 @@
 public class Rigidbody2DExtension : MonoBehaviour
 {
     private Rigidbody2D _rigidbody;
-    private Vector2 _compensation = Vector2.zero;
+    private Vector2 _deltaVelocityCompensation = Vector2.zero;
 
     private void Awake()
     {
@@ -15,14 +15,14 @@ public class Rigidbody2DExtension : MonoBehaviour
     private void FixedUpdate()
     {
         // フレーム終わりにリセット
-        _compensation = Vector2.zero;
+        _deltaVelocityCompensation = Vector2.zero;
     }
 
     public void Accelerate(Vector2 deltaVelocity, Vector2 compensation = default)
     {
         _rigidbody.AddForce((deltaVelocity + compensation) * _rigidbody.mass, ForceMode2D.Impulse);
-        _compensation += compensation; // そのフレーム内での補正項を累積
+        _deltaVelocityCompensation += compensation; // そのフレーム内での補正項を累積
     }
 
-    public Vector2 Compensation => _compensation;
+    public Vector2 DeltaVelocityCompensation => _deltaVelocityCompensation;
 }

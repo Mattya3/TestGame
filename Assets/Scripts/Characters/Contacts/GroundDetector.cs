@@ -36,20 +36,20 @@ public class GroundDetector : MonoBehaviour
         private readonly float _friction;
         private readonly float _staticFriction;
         private readonly float _velocityResponse;
-        private readonly Vector2 _accelerationCompensation;
+        private readonly Vector2 _deltaVelocityCompensation;
 
         public GroundState(
             bool isSupported = false,
             Vector2 velocity = default,
             Vector2 normal = default,
-            Vector2 accelerationCompensation = default,
+            Vector2 deltaVelocityCompensation = default,
             SurfaceMaterial2D surfaceMaterial = null
         )
         {
             _isSupported = isSupported;
             _velocity = velocity;
             _normal = normal;
-            _accelerationCompensation = accelerationCompensation;
+            _deltaVelocityCompensation = deltaVelocityCompensation;
             if (surfaceMaterial == null)
             {
                 _friction = 0f;
@@ -65,7 +65,7 @@ public class GroundDetector : MonoBehaviour
         public bool IsSupported => _isSupported;
         public Vector2 Velocity => _velocity;
         public Vector2 Normal => _normal;
-        public Vector2 AccelerationCompensation => _accelerationCompensation;
+        public Vector2 DeltaVelocityCompensation => _deltaVelocityCompensation;
         public float Friction => IsSteep ? 0f : _friction;
         public float StaticFriction => IsSteep ? 0f : _staticFriction;
         public float VelocityResponse => IsSteep ? 0f : _velocityResponse;
@@ -184,7 +184,7 @@ public class GroundDetector : MonoBehaviour
         Vector2 groundNormal = lowestContact.normal;
         Vector2 accelerationCompensation = Vector2.zero;
         if (groundRigidbody?.TryGetComponent<Rigidbody2DExtension>(out var rigidbodyExtension) ?? false)
-            accelerationCompensation = rigidbodyExtension.Compensation;
+            accelerationCompensation = rigidbodyExtension.DeltaVelocityCompensation;
         var surfaceMaterial = _surfaceMaterialDatabase.Get(lowestContact.collider.sharedMaterial);
         return new GroundState(true, groundVelocity, groundNormal, accelerationCompensation, surfaceMaterial);
     }
@@ -240,28 +240,34 @@ public class GroundDetector : MonoBehaviour
         // 地面へスナップ
         _rigidBody.position += down * closestHit.distance;
 
-        // 速度補正
+        // 地面の加速度補正
         var groundRigidbody = closestHit.rigidbody;
+        Vector2 deltaVelocityCompensation = Vector2.zero;
+        Rigidbody2DExtension rigidbodyExtension = null;
+        groundRigidbody?.TryGetComponent(out rigidbodyExtension);
+        if (rigidbodyExtension != null)
+            deltaVelocityCompensation = rigidbodyExtension.DeltaVelocityCompensation;
+
+        // スナップ後の速度補正
         Vector2 groundVelocity = groundRigidbody != null
             ? groundRigidbody.GetPointVelocity(closestHit.point)
             : Vector2.zero;
+        bool isOnDynamicRigidbody = groundRigidbody != null
+            ? groundRigidbody.bodyType == RigidbodyType2D.Dynamic
+            : false;
         Vector2 relativeVelocity = _rigidBody.linearVelocity - groundVelocity;
         float normalVelocity = Vector2.Dot(relativeVelocity, closestHit.normal);
         if (normalVelocity > 0f)
         {
             var speed = relativeVelocity.magnitude;
             relativeVelocity -= closestHit.normal * normalVelocity;
-            if (relativeVelocity.sqrMagnitude > 1e-6f)
+            if (relativeVelocity.sqrMagnitude > 1e-6f && !isOnDynamicRigidbody)
                 relativeVelocity = relativeVelocity.normalized * speed;
             _rigidBody.linearVelocity = relativeVelocity + groundVelocity;
         }
 
-        Vector2 accelerationCompensation = Vector2.zero;
-        if (groundRigidbody?.TryGetComponent<Rigidbody2DExtension>(out var rigidbodyExtension) ?? false)
-            accelerationCompensation = rigidbodyExtension.Compensation;
-
         var surfaceMaterial = _surfaceMaterialDatabase.Get(closestHit.collider.sharedMaterial);
-        var newGroundState = new GroundState(true, groundVelocity, closestHit.normal, accelerationCompensation, surfaceMaterial);
+        var newGroundState = new GroundState(true, groundVelocity, closestHit.normal, deltaVelocityCompensation, surfaceMaterial);
         return new GroundSnapResult(true, newGroundState);
     }
 

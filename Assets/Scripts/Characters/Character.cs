@@ -128,7 +128,7 @@ public abstract class Character : MonoEventReactingBehaviour
     {
         var horizontalDirection = new Vector2(direction.x, 0f);
 
-        Vector2 groundAccelerationCompensation = CurrentGroundState.AccelerationCompensation;
+        Vector2 groundAccelerationCompensation = CurrentGroundState.DeltaVelocityCompensation;
         var groundTangentAccelerationCompensation = _ToGroundTangentSpace(groundAccelerationCompensation);
         Vector2 groundVelocity = CurrentGroundState.Velocity;
         var groundTangentVelocity = _ToGroundTangentSpace(groundVelocity);
@@ -141,6 +141,7 @@ public abstract class Character : MonoEventReactingBehaviour
         // 重力加速度を地面の接線・法線空間に変換
         Vector2 gravity = Physics2D.gravity * _rigidBody.gravityScale;
         Vector2 tangentGravity = _ToGroundTangentSpace(gravity);
+        Vector2 tangentDown = tangentGravity.normalized;
 
         // 接線方向の重力加速度
         float gt = tangentGravity.x;
@@ -164,14 +165,22 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
         Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
 
-        // 摩擦と傾斜による相殺分を追加
+        // 目標加速の項
         float adjustedDeltaVX = deltaV.x * velocityResponse;
-
         Vector2 adjustedDeltaV = new Vector2(adjustedDeltaVX, 0f);
-        Vector2 compensationDeltaV = new Vector2(gravityCompensationAcceleration * Time.fixedDeltaTime * loadScale, 0f);
         var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);
+
+        // 傾斜による相殺分
+        float additionalLoad = loadScale - 1f;
+        float compensationDeltaVX = gravityCompensationAcceleration * Time.fixedDeltaTime;
+        float contactAccel = adjustedDeltaVX * tangentDown.x * tangentDown.x / Time.fixedDeltaTime;
+        bool hasPositiveResistance = (gt < 0f && contactAccel > gt) || (gt >= 0f && contactAccel < gt);
+        if (additionalLoad > 0f && hasPositiveResistance)
+            compensationDeltaVX += (gravityCompensationAcceleration + contactAccel) * Time.fixedDeltaTime * additionalLoad;
+        Vector2 compensationDeltaV = new Vector2(compensationDeltaVX, 0f);
         var alignedCompensationDeltaV = _AlignToGround(compensationDeltaV);
 
+        // 適用
         _AccelerateRigidbody(alignedAdjustedDeltaV, alignedCompensationDeltaV);
     }
 
