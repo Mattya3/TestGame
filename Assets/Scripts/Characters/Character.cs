@@ -25,6 +25,7 @@ public abstract class Character : MonoEventReactingBehaviour
     private Rigidbody2D _rigidBody;
     private Rigidbody2DExtension _rigidBodyExtension;
     private Collider2D[] _colliders;
+    private PilingDetector _pilingDetector;
     private AnimationTransitions _animationTransitions;
     private CharacterEffectsPlayer _effectsPlayer;
 
@@ -37,6 +38,7 @@ public abstract class Character : MonoEventReactingBehaviour
     {
         _rigidBody = GetComponent<Rigidbody2D>();
         _rigidBodyExtension = GetComponent<Rigidbody2DExtension>();
+        _pilingDetector = GetComponentInChildren<PilingDetector>();
         _effectsPlayer = GetComponent<CharacterEffectsPlayer>();
         _animationTransitions = GetComponent<AnimationTransitions>();
 
@@ -116,10 +118,10 @@ public abstract class Character : MonoEventReactingBehaviour
         }
     }
 
-    protected void ApplyMovement(Vector2 direction, float loadScale = 1f)
+    protected void ApplyMovement(Vector2 direction)
     {
         if (CurrentGroundState.IsSupported)
-            ApplyMovementGrounded(direction, loadScale);
+            ApplyMovementGrounded(direction, _pilingDetector?.ComputeLoadScale() ?? 1f);
         else
             ApplyMovementAirborne(direction);
     }

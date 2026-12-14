@@ -15,7 +15,6 @@ public partial class Player : Character
     private PlayerExternalEffectApplier _externalEffectApplier;
     private Vector2 _inputDirection;
     private bool _isJumpInputPressed;
-    private PilingDetector _pilingDetector;
     private Func<Vector2, Vector2> _inputDirectionConversion;
     private IPlayerStateContext _stateContext;
 
@@ -30,7 +29,6 @@ public partial class Player : Character
         base.Awake();
 
         _stageContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
-        _pilingDetector = GetComponentInChildren<PilingDetector>();
 
         _stateContext = new StateContext(this);
         _externalEffectApplier = new PlayerExternalEffectApplier();
@@ -137,7 +135,7 @@ public partial class Player : Character
             _inputDirectionConversion != null
                 ? _inputDirectionConversion(inputDirection)
                 : inputDirection;
-        ApplyMovement(direction, _pilingDetector?.ComputeLoadScale() ?? 1f);
+        ApplyMovement(direction);
     }
 
     private bool _TryJump()
