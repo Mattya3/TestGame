@@ -174,7 +174,7 @@ public abstract class Character : MonoEventReactingBehaviour
             tangentPileeSnapOffset = Vector2.zero;
 
         // 目標加速の項
-        float adjustedDeltaVX = deltaV.x * velocityResponse + tangentPileeSnapOffset.x / Time.fixedDeltaTime;
+        float adjustedDeltaVX = deltaV.x * velocityResponse + tangentPileeSnapOffset.x * velocityResponse / Time.fixedDeltaTime;
         Vector2 adjustedDeltaV = new Vector2(adjustedDeltaVX, 0f);
         var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);
 
