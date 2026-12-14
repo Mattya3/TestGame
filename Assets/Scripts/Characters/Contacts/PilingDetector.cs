@@ -1,13 +1,41 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 using static Constants;
+using static UnityEngine.GraphicsBuffer;
 
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(-100)]
 public class PilingDetector : MonoBehaviour
 {
-    private const float PILING_MOVE_MARGIN = 1e-1f;
-    private static readonly int _MAX_RECURSION_COUNT = 5;
+    private static readonly float PILING_MOVE_MARGIN = 1e-1f;
+    private static readonly float SNAP_POSITION_RECOMPUTE_THRESHOULD = 5e-2f;
+    private static readonly int MAX_RECURSION_COUNT = 5;
+
+    private struct PilingTarget
+    {
+        private PilingDetector _target;
+        private Vector2 _relativeSnapPosition;
+
+        public PilingTarget(PilingDetector target, PilingDetector self)
+        {
+            _target = target;
+            _relativeSnapPosition = target._rigidBody.position - self._rigidBody.position;
+        }
+
+        public void UpdateSnapPosition(PilingDetector self)
+        {
+            var currentRelativePosition = _target._rigidBody.position - self._rigidBody.position;
+            var difference = currentRelativePosition - _relativeSnapPosition;
+            if (difference.magnitude < SNAP_POSITION_RECOMPUTE_THRESHOULD)
+                return;
+
+            _relativeSnapPosition = currentRelativePosition;
+        }
+
+        public void UnregisterPilee(PilingDetector pilee) => _target._UnregisterPilee(pilee);
+        public float SumMasses(int recursion) => _target.SumMasses(recursion);
+        public Vector2 RelativeSnapPosition => _relativeSnapPosition;
+    }
 
     [SerializeField]
     private Collider2D _headCollider;
@@ -19,7 +47,8 @@ public class PilingDetector : MonoBehaviour
     private List<ContactPoint2D> _contactPoints = new();
     private Dictionary<Rigidbody2D, ContactPoint2D> _uniqueContactPoints = new();
     private Dictionary<Rigidbody2D, ContactPoint2D> _oldUniqueContactPoints = new();
-    private List<PilingDetector> _piledTargets = new();
+    private Dictionary<PilingDetector, PilingTarget> _upperPilers = new();
+    private Dictionary<PilingDetector, PilingTarget> _lowerPilees = new();
 
     private void Awake()
     {
@@ -51,13 +80,19 @@ public class PilingDetector : MonoBehaviour
 
     private void FixedUpdate()
     {
+        _UpdateContactReferences();
+        _UpdateSnapPositions();
+    }
+
+    private void _UpdateContactReferences()
+    {
         if (_headCollider == null || _rigidBody == null)
             return;
 
         _headCollider.GetContacts(_contactPoints);
         if (_contactPoints.Count == 0)
         {
-            _ResetAll();
+            _ResetUpperContacts();
             return;
         }
 
@@ -111,7 +146,7 @@ public class PilingDetector : MonoBehaviour
 
         if (_uniqueContactPoints.Count == 0)
         {
-            _ResetAll();
+            _ResetUpperContacts();
             return;
         }
 
@@ -120,28 +155,36 @@ public class PilingDetector : MonoBehaviour
             return;
         _oldUniqueContactPoints.CopyFrom(_uniqueContactPoints);
 
+        // 上に乗っていた対象から自身の登録を解除
+        foreach(var piler in _upperPilers)
+            piler.Value.UnregisterPilee(this);
+
         // ターゲット集合を再構築
-        _piledTargets.Clear();
+        _upperPilers.Clear();
         foreach ( var contact in _uniqueContactPoints )
         {
             var targetRigidbody = contact.Value.rigidbody;
             var targetObject = targetRigidbody.gameObject;
-            var targetDetector = targetObject.GetComponentInChildren<PilingDetector>();
-            _piledTargets.Add(targetDetector);
+            var piler = targetObject.GetComponentInChildren<PilingDetector>();
+            piler._RegisterPilee(this);
+            _upperPilers.Add(piler, new PilingTarget(piler, this));
         }
+    }
+
+    private void _UpdateSnapPositions()
+    {
+        foreach (var target in _lowerPilees)
+            target.Value.UpdateSnapPosition(this);
     }
 
     public float SumMasses(int recursionCount = 0)
     {
-        if (recursionCount >= _MAX_RECURSION_COUNT)
+        if (recursionCount >= MAX_RECURSION_COUNT)
             return 0;
 
         float sum = _rigidBody.mass;
-        foreach(var target in _piledTargets)
-        {
-            if (target != null)
-                sum += target.SumMasses(recursionCount + 1);
-        }
+        foreach (var target in _upperPilers)
+            sum += target.Value.SumMasses(recursionCount + 1);
         return sum;
     }
 
@@ -150,9 +193,28 @@ public class PilingDetector : MonoBehaviour
         return SumMasses() / _rigidBody.mass;
     }
 
-    private void _ResetAll()
+    public Vector2 ComputePileeSnapOffset()
     {
-        _piledTargets.Clear();
+        if (_lowerPilees.Count == 0)
+            return Vector2.zero;
+
+        Vector2 shortestSnapOffset = Vector2.positiveInfinity;
+        foreach(var target in _lowerPilees)
+        {
+            var snapOffset = target.Value.RelativeSnapPosition;
+            if (snapOffset.magnitude > shortestSnapOffset.magnitude)
+                continue;
+
+            shortestSnapOffset = snapOffset;
+        }
+        return shortestSnapOffset;
+    }
+
+    private void _ResetUpperContacts()
+    {
+        foreach (var piler in _upperPilers)
+            piler.Value.UnregisterPilee(this);
+        _upperPilers.Clear();
         _uniqueContactPoints.Clear();
         _oldUniqueContactPoints.Clear();
     }
@@ -160,5 +222,17 @@ public class PilingDetector : MonoBehaviour
     private Vector2 _DownDirection()
     {
         return (Physics2D.gravity * _rigidBody.gravityScale).normalized;
+    }
+
+    private void _RegisterPilee(PilingDetector pilee)
+    {
+        if (_lowerPilees.ContainsKey(pilee))
+            return;
+        _lowerPilees.Add(pilee, new PilingTarget(pilee, this));
+    }
+
+    private void _UnregisterPilee(PilingDetector pilee)
+    {
+        _lowerPilees.Remove(pilee);
     }
 }
