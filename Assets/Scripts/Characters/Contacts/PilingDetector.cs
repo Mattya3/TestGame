@@ -20,7 +20,6 @@ public class PilingDetector : MonoBehaviour
         {
             _target = target;
             _relativeSnapPosition = target._rigidBody.position - self._rigidBody.position;
-            Debug.Log($"new piling target: {_relativeSnapPosition}");
         }
 
         public void UpdateSnapPosition(PilingDetector self)
@@ -31,7 +30,6 @@ public class PilingDetector : MonoBehaviour
                 return;
 
             _relativeSnapPosition = currentRelativePosition;
-            Debug.Log($"change snap position: {_relativeSnapPosition}");
         }
 
         public void UnregisterPilee(PilingDetector pilee) => _target._UnregisterPilee(pilee);
