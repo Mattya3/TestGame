@@ -18,12 +18,12 @@ public class PilingContactManager : MonoBehaviour
         public PilingTarget(PilingContactManager target, PilingContactManager self)
         {
             _target = target;
-            _relativeSnapPosition = target._rigidBody.position - self._rigidBody.position;
+            _relativeSnapPosition = self._rigidBody.position - target._rigidBody.position;
         }
 
         public void UpdateSnapPosition(PilingContactManager self)
         {
-            var currentRelativePosition = _target._rigidBody.position - self._rigidBody.position;
+            var currentRelativePosition = self._rigidBody.position - _target._rigidBody.position;
             var difference = currentRelativePosition - _relativeSnapPosition;
             if (difference.magnitude < self._snapPositionRecomputeThreshold)
                 return;
@@ -35,7 +35,7 @@ public class PilingContactManager : MonoBehaviour
         public float SumMasses(int recursion) => _target.SumMasses(recursion);
         public Vector2 ComputeSnapOffset(PilingContactManager self)
         {
-            var selfPositionGoal = _target._rigidBody.position - _relativeSnapPosition;
+            var selfPositionGoal = _target._rigidBody.position + _relativeSnapPosition;
             return selfPositionGoal - self._rigidBody.position;
         }
     }
