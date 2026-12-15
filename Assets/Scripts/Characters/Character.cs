@@ -150,79 +150,89 @@ public abstract class Character : MonoEventReactingBehaviour
         bool isTouchingRightSide = _sideContactManager?.IsTouchingRightSide ?? false;
         bool isTouchingLeftSide = _sideContactManager?.IsTouchingLeftSide ?? false;
         bool isTouchingAgainstGoingDirection = (horizontalDirection.x > 0f && isTouchingRightSide) || (horizontalDirection.x < 0f && isTouchingLeftSide);
-        bool isTouchingOnNoInput = Mathf.Approximately(horizontalDirection.x, 0f) && isTouchingSide;
+        bool isTouchingWhenIdle = Mathf.Approximately(horizontalDirection.x, 0f) && isTouchingSide;
 
-        // 重力加速度を地面の接線・法線空間に変換
-        Vector2 gravity = Physics2D.gravity * _rigidBody.gravityScale;
-        Vector2 tangentGravity = _ToGroundTangentSpace(gravity);
-        Vector2 tangentDown = tangentGravity.normalized;
+        // 計算対象
+        Vector2 deltaV = Vector2.zero;
+        Vector2 alignedCompensationDeltaV = Vector2.zero;
 
-        // 接線方向の重力加速度
-        float gt = tangentGravity.x;
-
-        // 地面に押し付ける方向の重力加速度
-        // 接線空間のY軸が地面の外向き法線であることを想定
-        float gn = Mathf.Max(0f, -tangentGravity.y);
-
-        // 摩擦で相殺可能な加速度
-        float maxFrictionAcceleration = staticFriction * gn;
-
-        // 傾斜による滑り落ちを打ち消すための加速度
-        float gravityCompensationAcceleration = -Mathf.Clamp(
-            gt,
-            -maxFrictionAcceleration,
-            maxFrictionAcceleration
-        );
-
-        // 速度制御
-        Vector2 desiredMoveVelocity = horizontalDirection * MoveSpeed;
+        // 他のPilling対象に乗っているかで分岐
         if (_pilingContactManager?.IsOnLowerPilees() ?? false)
-            desiredMoveVelocity = Vector2.zero;
-        Vector2 targetTangentVelocity = desiredMoveVelocity + expectedGroundTangentVelocity;
-        Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
-        Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
+        {
+            // 速度制御
+            Vector2 targetTangentVelocity = expectedGroundTangentVelocity;
+            Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
+            deltaV = targetTangentVelocity - currentTangentVelocity;
 
-        // 乗った対象へのスナップ項
-        var pileeSnapOffset = _pilingContactManager?.ComputePileeSnapOffset() ?? Vector2.zero;
-        var tangentPileeSnapOffset = _ToGroundTangentSpace(pileeSnapOffset);
-        bool isSnapDisabled = isTouchingAgainstGoingDirection || isTouchingOnNoInput;
-        if (isSnapDisabled)
-            tangentPileeSnapOffset = Vector2.zero;
+            // 乗った対象へのスナップ項
+            var pileeSnapOffset = _pilingContactManager.ComputePileeSnapOffset();
+            var tangentPileeSnapOffset = _ToGroundTangentSpace(pileeSnapOffset);
+            bool isSnapDisabled = isTouchingAgainstGoingDirection || isTouchingWhenIdle;
+            if (isSnapDisabled)
+            {
+                tangentPileeSnapOffset = Vector2.zero;
+                _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.RecomputeAlways);
+            }
+
+            // 速度変化をスナップ項で補正
+            deltaV += tangentPileeSnapOffset / Time.fixedDeltaTime;
+
+            // 乗った対象へのスナップ位置を更新
+            // 対象の velocity response は1として扱う
+            Vector2 expectedMovement = horizontalDirection * MoveSpeed * Time.fixedDeltaTime;
+            _pilingContactManager?.ShiftPileeSnapPosition(expectedMovement);
+        }
+        else
+        {
+            // 速度制御
+            Vector2 targetTangentVelocity = horizontalDirection * MoveSpeed + expectedGroundTangentVelocity;
+            Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
+            deltaV = targetTangentVelocity - currentTangentVelocity;
+            
+            // 重力加速度を地面の接線・法線空間に変換
+            Vector2 gravity = Physics2D.gravity * _rigidBody.gravityScale;
+            Vector2 tangentGravity = _ToGroundTangentSpace(gravity);
+            Vector2 tangentDown = tangentGravity.normalized;
+
+            // 接線方向の重力加速度と，地面に押し付ける方向の重力加速度
+            // 接線空間のY軸が地面の外向き法線であることを想定
+            float gt = tangentGravity.x;
+            float gn = Mathf.Max(0f, -tangentGravity.y);
+
+            // 傾斜による滑り落ちを打ち消すための加速度
+            float maxFrictionAcceleration = staticFriction * gn;
+            float gravityCompensationAcceleration = -Mathf.Clamp(
+                gt,
+                -maxFrictionAcceleration,
+                maxFrictionAcceleration
+            );
+
+            // 傾斜による相殺分
+            float loadScale = _pilingContactManager?.ComputeLoadScale() ?? 1f;
+            float additionalLoad = loadScale - 1f;
+            float compensationDeltaVX = gravityCompensationAcceleration * Time.fixedDeltaTime;
+            float contactAccel = deltaV.x * velocityResponse * tangentDown.x * tangentDown.x / Time.fixedDeltaTime;
+            bool hasPositiveResistance = (gt < 0f && contactAccel > gt) || (gt >= 0f && contactAccel < gt);
+            if (additionalLoad > 0f && hasPositiveResistance)
+                compensationDeltaVX += (gravityCompensationAcceleration + contactAccel) * Time.fixedDeltaTime * additionalLoad;
+            Vector2 compensationDeltaV = new Vector2(compensationDeltaVX, 0f);
+            alignedCompensationDeltaV = _AlignToGround(compensationDeltaV);
+        }
 
         // 目標加速の項
-        float adjustedDeltaVX = deltaV.x * velocityResponse + tangentPileeSnapOffset.x * velocityResponse / Time.fixedDeltaTime;
-        Vector2 adjustedDeltaV = new Vector2(adjustedDeltaVX, 0f);
-        var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);
-
-        // 傾斜による相殺分
-        float loadScale = _pilingContactManager?.ComputeLoadScale() ?? 1f;
-        float additionalLoad = loadScale - 1f;
-        float compensationDeltaVX = gravityCompensationAcceleration * Time.fixedDeltaTime;
-        float contactAccel = adjustedDeltaVX * tangentDown.x * tangentDown.x / Time.fixedDeltaTime;
-        bool hasPositiveResistance = (gt < 0f && contactAccel > gt) || (gt >= 0f && contactAccel < gt);
-        if (additionalLoad > 0f && hasPositiveResistance)
-            compensationDeltaVX += (gravityCompensationAcceleration + contactAccel) * Time.fixedDeltaTime * additionalLoad;
-        Vector2 compensationDeltaV = new Vector2(compensationDeltaVX, 0f);
-        var alignedCompensationDeltaV = _AlignToGround(compensationDeltaV);
+        float smoothedDeltaVX = deltaV.x * velocityResponse;
+        Vector2 smoothedDeltaV = new Vector2(smoothedDeltaVX, 0f);
+        var alignedSmoothedDeltaV = _AlignToGround(smoothedDeltaV);
 
         // 加速方向に接触がある場合は，加速項を補完項に回す
-        if (horizontalDirection.x > 0f && isTouchingRightSide || horizontalDirection.x < 0f && isTouchingLeftSide)
+        if (isTouchingAgainstGoingDirection)
         {
-            alignedCompensationDeltaV += alignedAdjustedDeltaV;
-            alignedAdjustedDeltaV = Vector2.zero;
+            alignedCompensationDeltaV += alignedSmoothedDeltaV;
+            alignedSmoothedDeltaV = Vector2.zero;
         }
 
         // 適用
-        _AccelerateRigidbody(alignedAdjustedDeltaV, alignedCompensationDeltaV);
-
-        // 乗った対象へのスナップ位置を更新
-        // 対象の velocity response は1として扱う
-        Vector2 expectedMovement = horizontalDirection * MoveSpeed * Time.fixedDeltaTime;
-        _pilingContactManager?.ShiftPileeSnapPosition(expectedMovement);
-
-        // 接触によるスナップ無効化
-        if (isSnapDisabled)
-            _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.RecomputeAlways);
+        _AccelerateRigidbody(alignedSmoothedDeltaV, alignedCompensationDeltaV);
     }
 
     protected void ApplyMovementAirborne(Vector2 direction)
