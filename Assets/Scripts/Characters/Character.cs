@@ -9,6 +9,7 @@ public abstract class Character : MonoEventReactingBehaviour
 {
     private static readonly float JUMP_CONTROL_ON_STEEP_SLOPE = 0.25f;
     private static readonly float JUMP_REDUCTION_ON_STEEP_SLOPE = 0.5f;
+    private static readonly float PILING_SNAP_POSITION_RECOMPUTE_THRESHOLD_MULTIPLIER = 1.1f;
 
     public enum FacingDirectionType
     {
@@ -96,6 +97,7 @@ public abstract class Character : MonoEventReactingBehaviour
     protected virtual void FixedUpdate()
     {
         _groundState = _groundContactManager.GetGroundState();
+        _pilingContactManager.SetSnapPositionRecomputeThreshold(MoveSpeed * Time.fixedDeltaTime * PILING_SNAP_POSITION_RECOMPUTE_THRESHOLD_MULTIPLIER);
     }
 
     protected virtual string GetAnimationName()
@@ -171,8 +173,8 @@ public abstract class Character : MonoEventReactingBehaviour
         // 乗った対象へのスナップ項
         var pileeSnapOffset = _pilingContactManager?.ComputePileeSnapOffset() ?? Vector2.zero;
         var tangentPileeSnapOffset = _ToGroundTangentSpace(pileeSnapOffset);
-        if (!Mathf.Approximately(direction.x, 0f))
-            tangentPileeSnapOffset = Vector2.zero;
+        // if (!Mathf.Approximately(direction.x, 0f))
+        //     tangentPileeSnapOffset = Vector2.zero;
 
         // 目標加速の項
         float adjustedDeltaVX = deltaV.x * velocityResponse + tangentPileeSnapOffset.x * velocityResponse / Time.fixedDeltaTime;

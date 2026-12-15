@@ -7,7 +7,7 @@ using static Constants;
 public class PilingContactManager : MonoBehaviour
 {
     private static readonly float PILING_MOVE_MARGIN = 1e-1f;
-    private static readonly float SNAP_POSITION_RECOMPUTE_THRESHOULD = 0.05f;
+    private static readonly float DEFAULT_SNAP_POSITION_RECOMPUTE_THRESHOULD = 0.05f;
     private static readonly int MAX_RECURSION_COUNT = 5;
 
     private class PilingTarget
@@ -25,7 +25,7 @@ public class PilingContactManager : MonoBehaviour
         {
             var currentRelativePosition = _target._rigidBody.position - self._rigidBody.position;
             var difference = currentRelativePosition - _relativeSnapPosition;
-            if (difference.magnitude < SNAP_POSITION_RECOMPUTE_THRESHOULD)
+            if (difference.magnitude < self._snapPositionRecomputeThreshold)
                 return;
 
             _relativeSnapPosition = currentRelativePosition;
@@ -47,6 +47,7 @@ public class PilingContactManager : MonoBehaviour
     private Rigidbody2D _rigidBody;
 
     private int _targetLayerMask = 0;
+    private float _snapPositionRecomputeThreshold = DEFAULT_SNAP_POSITION_RECOMPUTE_THRESHOULD;
     private List<ContactPoint2D> _contactPoints = new();
     private Dictionary<Rigidbody2D, ContactPoint2D> _uniqueContactPoints = new();
     private Dictionary<Rigidbody2D, ContactPoint2D> _oldUniqueContactPoints = new();
@@ -178,6 +179,11 @@ public class PilingContactManager : MonoBehaviour
     {
         foreach (var target in _lowerPilees)
             _lowerPilees[target.Key].UpdateSnapPosition(this);
+    }
+
+    public void SetSnapPositionRecomputeThreshold(float threshold)
+    {
+        _snapPositionRecomputeThreshold = threshold;
     }
 
     public float SumMasses(int recursionCount = 0)
