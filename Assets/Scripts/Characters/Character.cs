@@ -194,6 +194,10 @@ public abstract class Character : MonoEventReactingBehaviour
 
         // 適用
         _AccelerateRigidbody(alignedAdjustedDeltaV, alignedCompensationDeltaV);
+
+        // 乗った対象へのスナップ位置を更新
+        // 対象の velocity response は1として扱う
+        _pilingContactManager?.ShiftPileeSnapPosition(horizontalDirection * MoveSpeed * Time.fixedDeltaTime);
     }
 
     protected void ApplyMovementAirborne(Vector2 direction)
