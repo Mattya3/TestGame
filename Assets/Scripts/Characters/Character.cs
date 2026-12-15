@@ -25,6 +25,7 @@ public abstract class Character : MonoEventReactingBehaviour
     private AnimationTransitions _animationTransitions;
     private CharacterEffectsPlayer _effectsPlayer;
     private FacingDirectionType _facingDirection = FacingDirectionType.Right;
+    private Vector2 _lastMovementForceDirection;
 
     private bool _isInitialized = false;
 
@@ -78,6 +79,8 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void _ApplyMovement(Vector2 direction)
     {
+        _lastMovementForceDirection = direction;
+
         Vector2 groundVelocity = _groundDetector.GetGroundVelocity();
         _rigidBody.linearVelocity = new Vector2(
             direction.x * _ActionConfiguration._moveSpeed + groundVelocity.x,
@@ -129,7 +132,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void PlayCharacterEffect(string effectKey)
     {
-        EffectsPlayer.Play(effectKey, FacingDirection);
+        EffectsPlayer.Play(effectKey, FacingDirection, _lastMovementForceDirection);
     }
 
     protected void StopCharacterEffect(string effectKey)
