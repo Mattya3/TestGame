@@ -2,15 +2,10 @@
 using UnityEngine;
 using static Constants;
 
-public class GroundContactManager : MonoBehaviour
+public class GroundContactManager : ContactManagerBase
 {
-    private const float GROUND_MOVE_MARGIN = 1e-1f;
-
     [SerializeField]
     private Collider2D _groundingCollider;
-
-    [SerializeField]
-    private Rigidbody2D _rigidBody;
 
     [SerializeField, Min(0.0f)]
     private float _maxSnapDistance = 0.15f;
@@ -23,7 +18,6 @@ public class GroundContactManager : MonoBehaviour
 
     private int _groundLayerMask = 0;
     private float _minSnapNormalDot = 0f;
-    private List<ContactPoint2D> _contactPoints = new List<ContactPoint2D>();
     private List<RaycastHit2D> _raycastHits = new List<RaycastHit2D>();
 
     public struct GroundState
@@ -92,28 +86,9 @@ public class GroundContactManager : MonoBehaviour
 
     private void Awake()
     {
-        if (_groundingCollider == null)
-        {
-            _groundingCollider = GetComponentInChildren<Collider2D>();
-            if (_groundingCollider == null)
-            {
-                Debug.LogError(
-                    "Grounding Collider2D component not found on GroundDetector GameObject or its children."
-                );
-                enabled = false;
-                return;
-            }
-        }
-        if (_rigidBody == null)
-        {
-            _rigidBody = GetComponent<Rigidbody2D>();
-            if (_rigidBody == null)
-            {
-                Debug.LogError("Rigidbody2D component not found on GroundDetector GameObject.");
-                enabled = false;
-                return;
-            }
-        }
+        if (!InitializeContactComponents(ref _groundingCollider, "Grounding", "GroundDetector"))
+            return;
+
         if (_surfaceMaterialDatabase == null)
         {
             Debug.LogError("SurfaceMaterialDatabase not assigned on GroundDetector GameObject.");
@@ -127,23 +102,23 @@ public class GroundContactManager : MonoBehaviour
 
     public GroundState GetGroundState()
     {
-        if (_groundingCollider == null || _rigidBody == null)
+        if (_groundingCollider == null || Rigidbody == null)
             return new GroundState(false);
 
-        _groundingCollider.GetContacts(_contactPoints);
-        if (_contactPoints.Count == 0)
+        _groundingCollider.GetContacts(ContactPoints);
+        if (ContactPoints.Count == 0)
             return new GroundState(false);
 
-        Vector2 down = _DownDirection();
+        Vector2 down = DownDirection();
 
         bool hasValidContact = false;
-        ContactPoint2D lowestContact = _contactPoints[0];
+        ContactPoint2D lowestContact = ContactPoints[0];
         float lowestContactYAlongGravity = Vector2.Dot(lowestContact.point, down);
 
-        foreach (var contact in _contactPoints)
+        foreach (var contact in ContactPoints)
         {
             // 自分自身のコライダーとの接触は無視
-            if (contact.rigidbody == _rigidBody)
+            if (contact.rigidbody == Rigidbody)
                 continue;
 
             // 接触点の法線が重力方向と同じ方向を向いている場合は接地していないものとみなす
@@ -151,17 +126,11 @@ public class GroundContactManager : MonoBehaviour
                 continue;
 
             // 接点間が離れる方向に速度がある場合は接地していないものとみなす
-            var thisVelocity = _rigidBody.linearVelocity;
-            var otherVelocity = contact.rigidbody != null
-                ? contact.rigidbody.GetPointVelocity(contact.point)
-                : Vector2.zero;
-            Vector2 relativeVelocity = thisVelocity - otherVelocity;
-            float relativeVelocityAlongNormal = Vector2.Dot(relativeVelocity, contact.normal);
-            if (relativeVelocityAlongNormal > GROUND_MOVE_MARGIN)
+            if (IsMovingApart(contact))
                 continue;
 
             // レイヤマスクを使用して、接触点のコライダーが接地可能なレイヤーに属しているかを確認する
-            if ((_groundLayerMask & (1 << contact.collider.gameObject.layer)) == 0)
+            if (!IsInLayerMask(contact.collider, _groundLayerMask))
                 continue;
 
             // 接触点のY座標が最も低い接触点を選択する
@@ -191,10 +160,10 @@ public class GroundContactManager : MonoBehaviour
 
     public GroundSnapResult TrySnapToGround()
     {
-        if (_groundingCollider == null || _rigidBody == null)
+        if (_groundingCollider == null || Rigidbody == null)
             return new GroundSnapResult(false);
 
-        Vector2 down = _DownDirection();
+        Vector2 down = DownDirection();
         Vector2 up = -down;
 
         var contactFilter = new ContactFilter2D();
@@ -224,7 +193,7 @@ public class GroundContactManager : MonoBehaviour
             if (Vector2.Dot(hit.normal, up) < _minSnapNormalDot)
                 continue;
             // レイヤマスクを使用して、接触点のコライダーが接地可能なレイヤーに属しているかを確認する
-            if ((_groundLayerMask & (1 << hit.collider.gameObject.layer)) == 0)
+            if (!IsInLayerMask(hit.collider, _groundLayerMask))
                 continue;
             if (hit.distance < minDistance)
             {
@@ -238,7 +207,7 @@ public class GroundContactManager : MonoBehaviour
             return new GroundSnapResult(false);
 
         // 地面へスナップ
-        _rigidBody.position += down * closestHit.distance;
+        Rigidbody.position += down * closestHit.distance;
 
         // 地面の加速度補正
         var groundRigidbody = closestHit.rigidbody;
@@ -255,7 +224,7 @@ public class GroundContactManager : MonoBehaviour
         bool isOnDynamicRigidbody = groundRigidbody != null
             ? groundRigidbody.bodyType == RigidbodyType2D.Dynamic
             : false;
-        Vector2 relativeVelocity = _rigidBody.linearVelocity - groundVelocity;
+        Vector2 relativeVelocity = Rigidbody.linearVelocity - groundVelocity;
         float normalVelocity = Vector2.Dot(relativeVelocity, closestHit.normal);
         if (normalVelocity > 0f)
         {
@@ -263,16 +232,11 @@ public class GroundContactManager : MonoBehaviour
             relativeVelocity -= closestHit.normal * normalVelocity;
             if (relativeVelocity.sqrMagnitude > 1e-6f && !isOnDynamicRigidbody)
                 relativeVelocity = relativeVelocity.normalized * speed;
-            _rigidBody.linearVelocity = relativeVelocity + groundVelocity;
+            Rigidbody.linearVelocity = relativeVelocity + groundVelocity;
         }
 
         var surfaceMaterial = _surfaceMaterialDatabase.Get(closestHit.collider.sharedMaterial);
         var newGroundState = new GroundState(true, groundVelocity, closestHit.normal, deltaVelocityCompensation, surfaceMaterial);
         return new GroundSnapResult(true, newGroundState);
-    }
-
-    private Vector2 _DownDirection()
-    {
-        return (Physics2D.gravity * _rigidBody.gravityScale).normalized;
     }
 }

@@ -4,9 +4,8 @@ using static Constants;
 
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(-100)]
-public class PilingContactManager : MonoBehaviour
+public class PilingContactManager : ContactManagerBase
 {
-    private static readonly float PILING_MOVE_MARGIN = 1e-1f;
     private static readonly float DEFAULT_SNAP_POSITION_RECOMPUTE_THRESHOULD = 0.05f;
     private static readonly int MAX_RECURSION_COUNT = 5;
 
@@ -24,12 +23,12 @@ public class PilingContactManager : MonoBehaviour
         public PilingTarget(PilingContactManager target, PilingContactManager self)
         {
             _target = target;
-            _relativeSnapPosition = self._rigidBody.position - target._rigidBody.position;
+            _relativeSnapPosition = self.Rigidbody.position - target.Rigidbody.position;
         }
 
         public void UpdateSnapPosition(PilingContactManager self)
         {
-            var currentRelativePosition = self._rigidBody.position - _target._rigidBody.position;
+            var currentRelativePosition = self.Rigidbody.position - _target.Rigidbody.position;
             var difference = currentRelativePosition - _relativeSnapPosition;
             if (difference.magnitude < self._snapPositionRecomputeThreshold)
                 return;
@@ -39,7 +38,7 @@ public class PilingContactManager : MonoBehaviour
 
         public void ForceRecomputeSnapPosition(PilingContactManager self)
         {
-            _relativeSnapPosition = self._rigidBody.position - _target._rigidBody.position;
+            _relativeSnapPosition = self.Rigidbody.position - _target.Rigidbody.position;
         }
 
         public void ShiftSnapPosition(Vector2 shift)
@@ -51,21 +50,17 @@ public class PilingContactManager : MonoBehaviour
         public float SumMasses(int recursion) => _target.SumMasses(recursion);
         public Vector2 ComputeSnapOffset(PilingContactManager self)
         {
-            var selfPositionGoal = _target._rigidBody.position + _relativeSnapPosition;
-            return selfPositionGoal - self._rigidBody.position;
+            var selfPositionGoal = _target.Rigidbody.position + _relativeSnapPosition;
+            return selfPositionGoal - self.Rigidbody.position;
         }
     }
 
     [SerializeField]
     private Collider2D _headCollider;
 
-    [SerializeField]
-    private Rigidbody2D _rigidBody;
-
     private int _targetLayerMask = 0;
     private float _snapPositionRecomputeThreshold = DEFAULT_SNAP_POSITION_RECOMPUTE_THRESHOULD;
     private SnapPositionUpdateMode _snapPositionUpdateMode = SnapPositionUpdateMode.TryToStick;
-    private List<ContactPoint2D> _contactPoints = new();
     private Dictionary<Rigidbody2D, ContactPoint2D> _uniqueContactPoints = new();
     private Dictionary<Rigidbody2D, ContactPoint2D> _oldUniqueContactPoints = new();
     private Dictionary<PilingContactManager, PilingTarget> _upperPilers = new();
@@ -73,28 +68,8 @@ public class PilingContactManager : MonoBehaviour
 
     private void Awake()
     {
-        if (_headCollider == null)
-        {
-            _headCollider = GetComponentInChildren<Collider2D>();
-            if (_headCollider == null)
-            {
-                Debug.LogError(
-                    "Head Collider2D component not found on PilingDetector GameObject or its children."
-                );
-                enabled = false;
-                return;
-            }
-        }
-        if (_rigidBody == null)
-        {
-            _rigidBody = GetComponent<Rigidbody2D>();
-            if (_rigidBody == null)
-            {
-                Debug.LogError("Rigidbody2D component not found on PilingDetector GameObject.");
-                enabled = false;
-                return;
-            }
-        }
+        if (!InitializeContactComponents(ref _headCollider, "Head", "PilingDetector"))
+            return;
 
         _targetLayerMask = LayerMask.GetMask(Layers.PLAYER);
     }
@@ -116,29 +91,28 @@ public class PilingContactManager : MonoBehaviour
 
     private void _UpdateContactReferences()
     {
-        if (_headCollider == null || _rigidBody == null)
+        if (_headCollider == null || Rigidbody == null)
             return;
 
-        _headCollider.GetContacts(_contactPoints);
-        if (_contactPoints.Count == 0)
+        _headCollider.GetContacts(ContactPoints);
+        if (ContactPoints.Count == 0)
         {
             _ResetUpperContacts();
             return;
         }
 
-        Vector2 down = _DownDirection();
-        Vector2 up = -down;
+        Vector2 down = DownDirection();
 
         _uniqueContactPoints.Clear();
 
-        foreach (var contact in _contactPoints)
+        foreach (var contact in ContactPoints)
         {
             // Rigidbodyの存在を判定
             if (contact.rigidbody == null)
                 continue;
 
             // 自分自身のコライダーとの接触は無視
-            if (contact.rigidbody == _rigidBody)
+            if (contact.rigidbody == Rigidbody)
                 continue;
 
             // 接触点の法線が重力方向と同じ方向を向いているか
@@ -146,17 +120,11 @@ public class PilingContactManager : MonoBehaviour
                 continue;
 
             // 接点間が離れる方向に速度がある場合は接触していないものとみなす
-            var thisVelocity = _rigidBody.linearVelocity;
-            var otherVelocity = contact.rigidbody != null
-                ? contact.rigidbody.GetPointVelocity(contact.point)
-                : Vector2.zero;
-            Vector2 relativeVelocity = thisVelocity - otherVelocity;
-            float relativeVelocityAlongNormal = Vector2.Dot(relativeVelocity, contact.normal);
-            if (relativeVelocityAlongNormal > PILING_MOVE_MARGIN)
+            if (IsMovingApart(contact))
                 continue;
 
             // レイヤマスクを使用して、接触点のコライダーが対象レイヤーに属しているかを確認する
-            if ((_targetLayerMask & (1 << contact.collider.gameObject.layer)) == 0)
+            if (!IsInLayerMask(contact.collider, _targetLayerMask))
                 continue;
 
             // Rigidbodyごとに1点のみ取得
@@ -228,7 +196,7 @@ public class PilingContactManager : MonoBehaviour
         if (recursionCount >= MAX_RECURSION_COUNT)
             return 0;
 
-        float sum = _rigidBody.mass;
+        float sum = Rigidbody.mass;
         foreach (var target in _upperPilers)
             sum += target.Value.SumMasses(recursionCount + 1);
         return sum;
@@ -236,7 +204,7 @@ public class PilingContactManager : MonoBehaviour
 
     public float ComputeLoadScale()
     {
-        return SumMasses() / _rigidBody.mass;
+        return SumMasses() / Rigidbody.mass;
     }
 
     public Vector2 ComputePileeSnapOffset()
@@ -274,11 +242,6 @@ public class PilingContactManager : MonoBehaviour
         _upperPilers.Clear();
         _uniqueContactPoints.Clear();
         _oldUniqueContactPoints.Clear();
-    }
-
-    private Vector2 _DownDirection()
-    {
-        return (Physics2D.gravity * _rigidBody.gravityScale).normalized;
     }
 
     private void _RegisterPilee(PilingContactManager pilee)
