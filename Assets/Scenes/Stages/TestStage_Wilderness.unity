@@ -3026,6 +3026,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5031795628755922467, guid: 0659c051bf79d48b99dfa179f324e8d4, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 6200000, guid: ecbe496ddbae2495086520d44226963b, type: 2}
     - target: {fileID: 5231936266137602259, guid: 0659c051bf79d48b99dfa179f324e8d4, type: 3}
       propertyPath: m_Name
       value: DemoStoneBlock (3)
