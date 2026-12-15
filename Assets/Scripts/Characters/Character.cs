@@ -101,12 +101,7 @@ public abstract class Character : MonoEventReactingBehaviour
     {
         _groundState = _groundContactManager.GetGroundState();
         _pilingContactManager?.SetSnapPositionRecomputeThreshold(MoveSpeed * Time.fixedDeltaTime * PILING_SNAP_POSITION_RECOMPUTE_THRESHOLD_MULTIPLIER);
-        if (_pilingContactManager != null && _sideContactManager != null)
-            _pilingContactManager.SetSnapPositionUpdateMode(
-                _sideContactManager.IsTouchingAnySide
-                    ? PilingContactManager.SnapPositionUpdateMode.RecomputeAlways
-                    : PilingContactManager.SnapPositionUpdateMode.TryToStick
-            );
+        _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.TryToStick);
     }
 
     protected virtual string GetAnimationName()
@@ -148,9 +143,14 @@ public abstract class Character : MonoEventReactingBehaviour
         var groundTangentVelocity = _ToGroundTangentSpace(groundVelocity);
         var expectedGroundTangentVelocity = groundTangentVelocity - groundTangentAccelerationCompensation;
 
-        float groundFriction = CurrentGroundState.Friction;
         float staticFriction = CurrentGroundState.StaticFriction;
         float velocityResponse = CurrentGroundState.VelocityResponse;
+
+        bool isTouchingSide = _sideContactManager?.IsTouchingAnySide ?? false;
+        bool isTouchingRightSide = _sideContactManager?.IsTouchingRightSide ?? false;
+        bool isTouchingLeftSide = _sideContactManager?.IsTouchingLeftSide ?? false;
+        bool isTouchingAgainstGoingDirection = (horizontalDirection.x > 0f && isTouchingRightSide) || (horizontalDirection.x < 0f && isTouchingLeftSide);
+        bool isTouchingOnNoInput = Mathf.Approximately(horizontalDirection.x, 0f) && isTouchingSide;
 
         // 重力加速度を地面の接線・法線空間に変換
         Vector2 gravity = Physics2D.gravity * _rigidBody.gravityScale;
@@ -175,15 +175,18 @@ public abstract class Character : MonoEventReactingBehaviour
         );
 
         // 速度制御
-        Vector2 targetTangentVelocity = horizontalDirection * MoveSpeed + expectedGroundTangentVelocity;
+        Vector2 desiredMoveVelocity = horizontalDirection * MoveSpeed;
+        if (_pilingContactManager?.IsOnLowerPilees() ?? false)
+            desiredMoveVelocity = Vector2.zero;
+        Vector2 targetTangentVelocity = desiredMoveVelocity + expectedGroundTangentVelocity;
         Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
         Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
 
         // 乗った対象へのスナップ項
         var pileeSnapOffset = _pilingContactManager?.ComputePileeSnapOffset() ?? Vector2.zero;
         var tangentPileeSnapOffset = _ToGroundTangentSpace(pileeSnapOffset);
-        bool isTouchingSide = _sideContactManager?.IsTouchingAnySide ?? false;
-        if (isTouchingSide)
+        bool isSnapDisabled = isTouchingAgainstGoingDirection || isTouchingOnNoInput;
+        if (isSnapDisabled)
             tangentPileeSnapOffset = Vector2.zero;
 
         // 目標加速の項
@@ -203,8 +206,6 @@ public abstract class Character : MonoEventReactingBehaviour
         var alignedCompensationDeltaV = _AlignToGround(compensationDeltaV);
 
         // 加速方向に接触がある場合は，加速項を補完項に回す
-        bool isTouchingRightSide = _sideContactManager?.IsTouchingRightSide ?? false;
-        bool isTouchingLeftSide = _sideContactManager?.IsTouchingLeftSide ?? false;
         if (horizontalDirection.x > 0f && isTouchingRightSide || horizontalDirection.x < 0f && isTouchingLeftSide)
         {
             alignedCompensationDeltaV += alignedAdjustedDeltaV;
@@ -216,7 +217,12 @@ public abstract class Character : MonoEventReactingBehaviour
 
         // 乗った対象へのスナップ位置を更新
         // 対象の velocity response は1として扱う
-        _pilingContactManager?.ShiftPileeSnapPosition(horizontalDirection * MoveSpeed * Time.fixedDeltaTime);
+        Vector2 expectedMovement = horizontalDirection * MoveSpeed * Time.fixedDeltaTime;
+        _pilingContactManager?.ShiftPileeSnapPosition(expectedMovement);
+
+        // 接触によるスナップ無効化
+        if (isSnapDisabled)
+            _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.RecomputeAlways);
     }
 
     protected void ApplyMovementAirborne(Vector2 direction)

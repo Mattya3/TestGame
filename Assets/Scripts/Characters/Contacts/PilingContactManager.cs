@@ -262,6 +262,11 @@ public class PilingContactManager : MonoBehaviour
             target.Value.ShiftSnapPosition(shift);
     }
 
+    public bool IsOnLowerPilees()
+    {
+        return _lowerPilees.Count > 0;
+    }
+
     private void _ResetUpperContacts()
     {
         foreach (var piler in _upperPilers)
