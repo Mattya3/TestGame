@@ -23,6 +23,7 @@ public class SideContactManager : MonoBehaviour
 
     public bool IsTouchingLeftSide => _isTouchingLeftSide;
     public bool IsTouchingRightSide => _isTouchingRightSide;
+    public bool IsTouchingAnySide => _isTouchingLeftSide || _isTouchingRightSide;
 
     private void Awake()
     {

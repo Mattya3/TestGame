@@ -26,6 +26,9 @@ public abstract class Character : MonoEventReactingBehaviour
     [SerializeField]
     private PilingContactManager _pilingContactManager;
 
+    [SerializeField]
+    private SideContactManager _sideContactManager;
+
     private Rigidbody2D _rigidBody;
     private Rigidbody2DExtension _rigidBodyExtension;
     private Collider2D[] _colliders;
@@ -97,7 +100,13 @@ public abstract class Character : MonoEventReactingBehaviour
     protected virtual void FixedUpdate()
     {
         _groundState = _groundContactManager.GetGroundState();
-        _pilingContactManager.SetSnapPositionRecomputeThreshold(MoveSpeed * Time.fixedDeltaTime * PILING_SNAP_POSITION_RECOMPUTE_THRESHOLD_MULTIPLIER);
+        _pilingContactManager?.SetSnapPositionRecomputeThreshold(MoveSpeed * Time.fixedDeltaTime * PILING_SNAP_POSITION_RECOMPUTE_THRESHOLD_MULTIPLIER);
+        if (_pilingContactManager != null && _sideContactManager != null)
+            _pilingContactManager.SetSnapPositionUpdateMode(
+                _sideContactManager.IsTouchingAnySide
+                    ? PilingContactManager.SnapPositionUpdateMode.RecomputeAlways
+                    : PilingContactManager.SnapPositionUpdateMode.TryToStick
+            );
     }
 
     protected virtual string GetAnimationName()
@@ -173,8 +182,9 @@ public abstract class Character : MonoEventReactingBehaviour
         // 乗った対象へのスナップ項
         var pileeSnapOffset = _pilingContactManager?.ComputePileeSnapOffset() ?? Vector2.zero;
         var tangentPileeSnapOffset = _ToGroundTangentSpace(pileeSnapOffset);
-        // if (!Mathf.Approximately(direction.x, 0f))
-        //     tangentPileeSnapOffset = Vector2.zero;
+        bool isTouchingSide = _sideContactManager?.IsTouchingAnySide ?? false;
+        if (isTouchingSide)
+            tangentPileeSnapOffset = Vector2.zero;
 
         // 目標加速の項
         float adjustedDeltaVX = deltaV.x * velocityResponse + tangentPileeSnapOffset.x * velocityResponse / Time.fixedDeltaTime;

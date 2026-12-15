@@ -10,6 +10,12 @@ public class PilingContactManager : MonoBehaviour
     private static readonly float DEFAULT_SNAP_POSITION_RECOMPUTE_THRESHOULD = 0.05f;
     private static readonly int MAX_RECURSION_COUNT = 5;
 
+    public enum SnapPositionUpdateMode
+    {
+        RecomputeAlways,
+        TryToStick,
+    }
+
     private class PilingTarget
     {
         private PilingContactManager _target;
@@ -29,6 +35,11 @@ public class PilingContactManager : MonoBehaviour
                 return;
 
             _relativeSnapPosition = currentRelativePosition;
+        }
+
+        public void ForceRecomputeSnapPosition(PilingContactManager self)
+        {
+            _relativeSnapPosition = self._rigidBody.position - _target._rigidBody.position;
         }
 
         public void ShiftSnapPosition(Vector2 shift)
@@ -53,6 +64,7 @@ public class PilingContactManager : MonoBehaviour
 
     private int _targetLayerMask = 0;
     private float _snapPositionRecomputeThreshold = DEFAULT_SNAP_POSITION_RECOMPUTE_THRESHOULD;
+    private SnapPositionUpdateMode _snapPositionUpdateMode = SnapPositionUpdateMode.TryToStick;
     private List<ContactPoint2D> _contactPoints = new();
     private Dictionary<Rigidbody2D, ContactPoint2D> _uniqueContactPoints = new();
     private Dictionary<Rigidbody2D, ContactPoint2D> _oldUniqueContactPoints = new();
@@ -90,7 +102,16 @@ public class PilingContactManager : MonoBehaviour
     private void FixedUpdate()
     {
         _UpdateContactReferences();
-        _UpdateSnapPositions();
+
+        switch (_snapPositionUpdateMode)
+        {
+            case SnapPositionUpdateMode.RecomputeAlways:
+                _ForceRecomputeSnapPositions();
+                break;
+            case SnapPositionUpdateMode.TryToStick:
+                _UpdateSnapPositions();
+                break;
+        }
     }
 
     private void _UpdateContactReferences()
@@ -183,7 +204,18 @@ public class PilingContactManager : MonoBehaviour
     private void _UpdateSnapPositions()
     {
         foreach (var target in _lowerPilees)
-            _lowerPilees[target.Key].UpdateSnapPosition(this);
+            target.Value.UpdateSnapPosition(this);
+    }
+
+    private void _ForceRecomputeSnapPositions()
+    {
+        foreach (var target in _lowerPilees)
+            target.Value.ForceRecomputeSnapPosition(this);
+    }
+
+    public void SetSnapPositionUpdateMode(SnapPositionUpdateMode mode)
+    {
+        _snapPositionUpdateMode = mode;
     }
 
     public void SetSnapPositionRecomputeThreshold(float threshold)

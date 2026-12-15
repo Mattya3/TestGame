@@ -1125,6 +1125,7 @@ GameObject:
   - component: {fileID: 4857993813380597123}
   - component: {fileID: 5123218380326906968}
   - component: {fileID: 8969413459477436044}
+  - component: {fileID: 3908989049527826811}
   m_Layer: 7
   m_Name: Contacts
   m_TagString: Untagged
@@ -1177,6 +1178,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PilingDetector
   _headCollider: {fileID: 3261945638867769194}
+  _rigidBody: {fileID: 4421612749158369328}
+--- !u!114 &3908989049527826811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6773038885618174042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 467f98bf5a3fe44e6ab724b4f75a2cc1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SideContactManager
+  _bodyCollider: {fileID: 3261945638867769194}
   _rigidBody: {fileID: 4421612749158369328}
 --- !u!1 &7516644873039849181
 GameObject:
