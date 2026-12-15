@@ -55,6 +55,9 @@ public class CharacterEffectsPlayer : MonoBehaviour
     }
 
     [SerializeField]
+    private Transform _sourceTransform;
+
+    [SerializeField]
     private SoundEffectOutput _soundEffectOutput;
 
     [SerializeField]
@@ -74,6 +77,9 @@ public class CharacterEffectsPlayer : MonoBehaviour
 
     private void Awake()
     {
+        if (_sourceTransform == null)
+            _sourceTransform = transform;
+
         foreach (var keyedPrefab in _effectPrefabs)
         {
             if (keyedPrefab.Key == null || keyedPrefab.Key.Trim() == "")
@@ -99,9 +105,9 @@ public class CharacterEffectsPlayer : MonoBehaviour
                 _cameraAccess,
                 _transformOffsetController,
                 _renderer,
-                transform.position,
-                transform.rotation,
-                transform
+                _sourceTransform.position,
+                _sourceTransform.rotation,
+                _sourceTransform
             );
             _effectPlayers[keyedPrefab.Key] = player;
         }
@@ -127,6 +133,18 @@ public class CharacterEffectsPlayer : MonoBehaviour
             );
             player.SetVFXVector2Property(FORCE_DIRECTION_PROPERTY_ID, forceDirection);
             player.PlayEffects();
+        }
+        else
+        {
+            Debug.LogError($"Effect with key '{key}' not found.");
+        }
+    }
+
+    public void Stop(string key)
+    {
+        if (_effectPlayers.TryGetValue(key, out var player))
+        {
+            player.StopEffects();
         }
         else
         {

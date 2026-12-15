@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 using static Constants;
 
 [RequireComponent(typeof(PlayerInputSetup))]
+[RequireComponent(typeof(StageSceneContextReadonlyAccess))]
 public partial class Player : Character
 {
     public event Action<Player> OnGoal;
@@ -18,6 +19,7 @@ public partial class Player : Character
     private IPlayerStateContext _stateContext;
 
     private AnimationTransitions _animationTransitions;
+    private StageSceneContextReadonlyAccess _stageContextAccess;
 
     public bool IsInGoalState => _currentState is GoalState;
     public bool IsAlive => _isAlive;
@@ -27,6 +29,8 @@ public partial class Player : Character
     protected override void Awake()
     {
         base.Awake();
+
+        _stageContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
 
         _stateContext = new StateContext(this);
         _externalEffectApplier = new PlayerExternalEffectApplier();
@@ -42,6 +46,7 @@ public partial class Player : Character
 
     protected override void Start()
     {
+        // Character側でInitializeが呼ばれるので，ここでは呼ばない
         base.Start();
     }
 
@@ -62,6 +67,12 @@ public partial class Player : Character
 
         _animationTransitions.SetFacingDirection(FacingDirection);
         _animationTransitions.Play(_currentState.GetAnimationName());
+    }
+
+    protected override void OnGamePlayStart()
+    {
+        base.OnGamePlayStart();
+        _ChangeState(_CreateGamePlayStartState());
     }
 
     public void SetupPlayerInput(int playerIndex)
@@ -172,7 +183,21 @@ public partial class Player : Character
         EffectsPlayer.Play(effectKey, FacingDirection, _lastMovementForceDirection);
     }
 
+    private void _StopCharacterEffect(string effectKey)
+    {
+        EffectsPlayer.Stop(effectKey);
+    }
+
     private IPlayerState _CreateInitialState()
+    {
+        // リスタート時はEntranceStateを経由せずにゲームプレイ開始状態に遷移する
+        if (_stageContextAccess.AfterRestart)
+            return _CreateGamePlayStartState();
+
+        return new EntranceState(_stateContext);
+    }
+
+    private IPlayerState _CreateGamePlayStartState()
     {
         return _groundDetector.IsGrounded()
             ? new GroundState(_stateContext)
