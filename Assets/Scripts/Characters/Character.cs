@@ -202,6 +202,15 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 compensationDeltaV = new Vector2(compensationDeltaVX, 0f);
         var alignedCompensationDeltaV = _AlignToGround(compensationDeltaV);
 
+        // 加速方向に接触がある場合は，加速項を補完項に回す
+        bool isTouchingRightSide = _sideContactManager?.IsTouchingRightSide ?? false;
+        bool isTouchingLeftSide = _sideContactManager?.IsTouchingLeftSide ?? false;
+        if (horizontalDirection.x > 0f && isTouchingRightSide || horizontalDirection.x < 0f && isTouchingLeftSide)
+        {
+            alignedCompensationDeltaV += alignedAdjustedDeltaV;
+            alignedAdjustedDeltaV = Vector2.zero;
+        }
+
         // 適用
         _AccelerateRigidbody(alignedAdjustedDeltaV, alignedCompensationDeltaV);
 

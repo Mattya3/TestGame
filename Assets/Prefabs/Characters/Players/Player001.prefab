@@ -607,6 +607,7 @@ MonoBehaviour:
   _actionConfiguration: {fileID: 11400000, guid: 571cce6c34da34715818d94fa829cd87, type: 2}
   _groundContactManager: {fileID: 5123218380326906968}
   _pilingContactManager: {fileID: 8969413459477436044}
+  _sideContactManager: {fileID: 3908989049527826811}
 --- !u!114 &1529969032720809445
 MonoBehaviour:
   m_ObjectHideFlags: 0
