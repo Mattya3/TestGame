@@ -261,9 +261,9 @@ public abstract class Character : MonoEventReactingBehaviour
             0f,
             Mathf.Max(JumpInitialVelocity - _rigidBody.linearVelocity.y, 0f)
         );
-        if (CurrentGroundState.IsSteep)
+        if (!CurrentGroundState.IsRegularFlatGround)
         {
-            // 急傾斜時のジャンプ制御
+            // 急傾斜時・足元が接地していない場合のジャンプ制御
             deltaV *= JUMP_CONTROL_ON_STEEP_SLOPE;
             deltaV +=
                 CurrentGroundState.Normal
@@ -271,7 +271,6 @@ public abstract class Character : MonoEventReactingBehaviour
                 * (1f - JUMP_CONTROL_ON_STEEP_SLOPE)
                 * JUMP_REDUCTION_ON_STEEP_SLOPE;
         }
-
         
         _rigidBody.AddForce(deltaV * _rigidBody.mass, ForceMode2D.Impulse);
     }

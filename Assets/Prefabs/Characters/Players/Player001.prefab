@@ -1159,8 +1159,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 710dedd5ed10e4becbdde73a478a731d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GroundDetector
-  _groundingCollider: {fileID: 8291155446226015995}
   _rigidBody: {fileID: 4421612749158369328}
+  _groundingCollider: {fileID: 8291155446226015995}
   _maxSnapDistance: 0.2
   _maxSnapAngle: 40
   _surfaceMaterialDatabase: {fileID: 11400000, guid: 5557b69d8037849b8890463bd7d75c9d, type: 2}
@@ -1176,8 +1176,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91f153a08530be646b2b6f8b97a37461, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PilingDetector
-  _headCollider: {fileID: 3261945638867769194}
   _rigidBody: {fileID: 4421612749158369328}
+  _headCollider: {fileID: 3261945638867769194}
 --- !u!114 &3908989049527826811
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1190,8 +1190,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 467f98bf5a3fe44e6ab724b4f75a2cc1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SideContactManager
-  _bodyCollider: {fileID: 3261945638867769194}
   _rigidBody: {fileID: 4421612749158369328}
+  _bodyCollider: {fileID: 3261945638867769194}
 --- !u!1 &7516644873039849181
 GameObject:
   m_ObjectHideFlags: 0

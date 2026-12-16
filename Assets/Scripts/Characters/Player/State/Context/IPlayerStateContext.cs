@@ -8,7 +8,7 @@ public interface IPlayerStateContext
     void MoveByInput(Vector2 inputDirection);
     void ApplyJumpVelocityDamping();
     bool IsGrounded();
-    bool IsOnSteepSlope();
+    bool IsOnRegularFlatGround();
     bool TryJump();
     bool TrySnapToGround();
     void FreezePhysics();

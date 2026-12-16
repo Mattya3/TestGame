@@ -5,12 +5,10 @@ using static Constants;
 public class GroundContactManager : ContactManagerBase
 {
     private const float STEEP_NORMAL_DOT_THRESHOULD = 0.70710678f; // cos(45 degrees)
+    private const float SUPPORT_NORMAL_DOT_LIMIT = 0.17364818f; // cos(80 degrees)
     
     [SerializeField]
     private Collider2D _groundingCollider;
-
-    [SerializeField]
-    private Collider2D _bodyCollider;
 
     [SerializeField, Min(0.0f)]
     private float _maxSnapDistance = 0.15f;
@@ -98,12 +96,6 @@ public class GroundContactManager : ContactManagerBase
         if (!InitializeContactComponents(ref _groundingCollider, "Grounding", "GroundDetector"))
             return;
 
-        if (_bodyCollider == null)
-        {
-            Debug.LogError("Body Collider not assigned on GroundDetector GameObject.");
-            enabled = false;
-            return;
-        }
         if (_surfaceMaterialDatabase == null)
         {
             Debug.LogError("SurfaceMaterialDatabase not assigned on GroundDetector GameObject.");
@@ -122,79 +114,32 @@ public class GroundContactManager : ContactManagerBase
 
         _groundingCollider.GetContacts(ContactPoints);
         if (ContactPoints.Count == 0)
-            return new GroundState(false);
-
-        Vector2 down = DownDirection();
-
-        bool hasValidContact = false;
-        ContactPoint2D lowestContact = ContactPoints[0];
-        float lowestContactYAlongGravity = Vector2.Dot(lowestContact.point, down);
-
-        foreach (var contact in ContactPoints)
-        {
-            // 接触点が有効かどうかを判定
-            if (!_IsValidContact(contact, down))
-                continue;
-
-            // 接触点のY座標が最も低い接触点を選択する
-            var contactYAlongGravity = Vector2.Dot(contact.point, down);
-            if (contactYAlongGravity > lowestContactYAlongGravity)
-            {
-                lowestContact = contact;
-                lowestContactYAlongGravity = contactYAlongGravity;
-            }
-            hasValidContact = true;
-        }
-
-        if (!hasValidContact)
             return _TryFindSupportingContacts();
 
-        Rigidbody2D groundRigidbody = lowestContact.rigidbody;
-        Vector2 groundVelocity = groundRigidbody != null
-            ? groundRigidbody.GetPointVelocity(lowestContact.point)
-            : Vector2.zero;
-        Vector2 groundNormal = lowestContact.normal;
+        Vector2 meanGroundVelocity = Vector2.zero;
+        Vector2 meanGroundNormal = Vector2.zero;
         Vector2 accelerationCompensation = Vector2.zero;
-        if (groundRigidbody?.TryGetComponent<Rigidbody2DExtension>(out var rigidbodyExtension) ?? false)
-            accelerationCompensation = rigidbodyExtension.DeltaVelocityCompensation;
+        ContactPoint2D lowestContact = default;
+        int validContactCount = _CountValidContacts(out meanGroundVelocity, out meanGroundNormal, out accelerationCompensation, out lowestContact);
+        if (validContactCount == 0)
+            return _TryFindSupportingContacts();
+
         var surfaceMaterial = _surfaceMaterialDatabase.Get(lowestContact.collider.sharedMaterial);
-        return new GroundState(true, groundVelocity, groundNormal, accelerationCompensation, surfaceMaterial, true);
+        return new GroundState(true, meanGroundVelocity, meanGroundNormal, accelerationCompensation, surfaceMaterial, true);
     }
 
     private GroundState _TryFindSupportingContacts()
     {
-        _bodyCollider.GetContacts(ContactPoints);
+        Rigidbody.GetContacts(ContactPoints);
         if (ContactPoints.Count == 0)
             return new GroundState(false);
 
-        Vector2 down = DownDirection();
-
-        int validContactCount = 0;
         Vector2 meanGroundVelocity = Vector2.zero;
         Vector2 meanGroundNormal = Vector2.zero;
         Vector2 accelerationCompensation = Vector2.zero;
-
-        foreach (var contact in ContactPoints)
-        {
-            if (!_IsValidContact(contact, down))
-                continue;
-
-            meanGroundVelocity += contact.rigidbody != null ? contact.rigidbody.GetPointVelocity(contact.point) : Vector2.zero;
-            meanGroundNormal += contact.normal;
-            if (contact.rigidbody?.TryGetComponent<Rigidbody2DExtension>(out var rigidbodyExtension) ?? false)
-                accelerationCompensation += rigidbodyExtension.DeltaVelocityCompensation;
-            validContactCount++;
-        }
-
+        ContactPoint2D lowestContact = default;
+        int validContactCount = _CountValidContacts(out meanGroundVelocity, out meanGroundNormal, out accelerationCompensation, out lowestContact);
         if (validContactCount == 0)
-            return new GroundState(false);
-
-        meanGroundVelocity /= validContactCount;
-        meanGroundNormal.Normalize();
-        accelerationCompensation /= validContactCount;
-
-        // 平均法線が急勾配の場合は接地とみなさない
-        if (Vector2.Dot(meanGroundNormal, UpDirection()) < STEEP_NORMAL_DOT_THRESHOULD)
             return new GroundState(false);
 
         return new GroundState(true, meanGroundVelocity, meanGroundNormal, accelerationCompensation, null, false);
@@ -206,7 +151,7 @@ public class GroundContactManager : ContactManagerBase
         if (contact.rigidbody == Rigidbody)
             return false;
         // 接触点の法線が重力方向と同じ方向を向いている場合は無視
-        if (Vector2.Dot(contact.normal, down) >= 0f)
+        if (Vector2.Dot(contact.normal, down) >= -SUPPORT_NORMAL_DOT_LIMIT)
             return false;
         // 接点間が離れる方向に速度がある場合は無視
         if (IsMovingApart(contact))
@@ -215,6 +160,47 @@ public class GroundContactManager : ContactManagerBase
         if (!IsInLayerMask(contact.collider, _groundLayerMask))
             return false;
         return true;
+    }
+
+    private int _CountValidContacts(out Vector2 meanGroundVelocity, out Vector2 meanGroundNormal, out Vector2 accelerationCompensation, out ContactPoint2D lowestValidContact)
+    {
+        meanGroundVelocity = Vector2.zero;
+        meanGroundNormal = Vector2.zero;
+        accelerationCompensation = Vector2.zero;
+        lowestValidContact = ContactPoints[0];
+
+        Vector2 down = DownDirection();
+        int validContactCount = 0;
+        float lowestContactYAlongGravity = Vector2.Dot(ContactPoints[0].point, down);
+
+        foreach (var contact in ContactPoints)
+        {
+            if (!_IsValidContact(contact, down))
+                continue;
+
+            meanGroundVelocity += contact.rigidbody != null ? contact.rigidbody.GetPointVelocity(contact.point) : Vector2.zero;
+            var normalWeight = Mathf.Max(contact.normalImpulse, 1e-3f);
+            meanGroundNormal += contact.normal * normalWeight;
+            if (contact.rigidbody?.TryGetComponent<Rigidbody2DExtension>(out var rigidbodyExtension) ?? false)
+                accelerationCompensation += rigidbodyExtension.DeltaVelocityCompensation;
+            
+            float contactYAlongGravity = Vector2.Dot(contact.point, down);
+            if (contactYAlongGravity > lowestContactYAlongGravity)
+            {
+                lowestValidContact = contact;
+                lowestContactYAlongGravity = contactYAlongGravity;
+            }
+            validContactCount++;
+        }
+
+        if (validContactCount == 0)
+            return 0;
+
+        meanGroundVelocity /= validContactCount;
+        meanGroundNormal.Normalize();
+        accelerationCompensation /= validContactCount;
+
+        return validContactCount;
     }
 
     public GroundSnapResult TrySnapToGround()
