@@ -150,9 +150,6 @@ public abstract class Character : MonoEventReactingBehaviour
         bool isTouchingLeftSide = _sideContactManager?.IsTouchingLeftSide ?? false;
         bool isTouchingRightSide = _sideContactManager?.IsTouchingRightSide ?? false;
         bool isTouchingAgainstGoingDirection = (horizontalDirection.x > 0f && isTouchingRightSide) || (horizontalDirection.x < 0f && isTouchingLeftSide);
-        bool isPushedFromLeft = _sideContactManager?.IsPushedFromLeft ?? false;
-        bool isPushedFromRight = _sideContactManager?.IsPushedFromRight ?? false;
-        bool isPushedAgainstGoingDirection = (horizontalDirection.x > 0f && isPushedFromRight) || (horizontalDirection.x < 0f && isPushedFromLeft);
         bool isPushedFromAnySide = _sideContactManager?.IsPushedFromAnySide ?? false;
         bool isPushedWhenIdle = Mathf.Approximately(horizontalDirection.x, 0f) && isPushedFromAnySide;
 
@@ -169,7 +166,7 @@ public abstract class Character : MonoEventReactingBehaviour
             deltaV = targetTangentVelocity - currentTangentVelocity;
 
             // 進行を妨げる方向からの押し出しがある場合はスナップを無効化
-            bool isSnapDisabled = isPushedAgainstGoingDirection || isPushedWhenIdle;
+            bool isSnapDisabled = isTouchingAgainstGoingDirection || isPushedWhenIdle;
             if (isSnapDisabled)
             {
                 _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.RecomputeAlways);
