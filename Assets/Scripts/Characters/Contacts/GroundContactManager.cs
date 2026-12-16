@@ -4,8 +4,13 @@ using static Constants;
 
 public class GroundContactManager : ContactManagerBase
 {
+    private const float STEEP_NORMAL_DOT_THRESHOULD = 0.70710678f; // cos(45 degrees)
+    
     [SerializeField]
     private Collider2D _groundingCollider;
+
+    [SerializeField]
+    private Collider2D _bodyCollider;
 
     [SerializeField, Min(0.0f)]
     private float _maxSnapDistance = 0.15f;
@@ -22,8 +27,6 @@ public class GroundContactManager : ContactManagerBase
 
     public struct GroundState
     {
-        private static readonly float MIN_FRICTION_NORMAL_Y = 0.70710678f;
-
         private readonly bool _isSupported;
         private readonly Vector2 _velocity;
         private readonly Vector2 _normal;
@@ -31,19 +34,22 @@ public class GroundContactManager : ContactManagerBase
         private readonly float _staticFriction;
         private readonly float _velocityResponse;
         private readonly Vector2 _deltaVelocityCompensation;
+        private readonly bool _isSupportedFromFeet;
 
         public GroundState(
             bool isSupported = false,
             Vector2 velocity = default,
             Vector2 normal = default,
             Vector2 deltaVelocityCompensation = default,
-            SurfaceMaterial2D surfaceMaterial = null
+            SurfaceMaterial2D surfaceMaterial = null,
+            bool isSupportedFromFeet = true
         )
         {
             _isSupported = isSupported;
             _velocity = velocity;
             _normal = normal;
             _deltaVelocityCompensation = deltaVelocityCompensation;
+            _isSupportedFromFeet = isSupportedFromFeet;
             if (surfaceMaterial == null)
             {
                 _friction = 0f;
@@ -63,7 +69,10 @@ public class GroundContactManager : ContactManagerBase
         public float Friction => IsSteep ? 0f : _friction;
         public float StaticFriction => IsSteep ? 0f : _staticFriction;
         public float VelocityResponse => IsSteep ? 0f : _velocityResponse;
-        public bool IsSteep => _normal.y < MIN_FRICTION_NORMAL_Y;
+        public bool IsSteep => _normal.y < STEEP_NORMAL_DOT_THRESHOULD;
+        public bool IsSupportedFromFeet => _isSupportedFromFeet;
+
+        public bool IsRegularFlatGround => IsSupported && !IsSteep && IsSupportedFromFeet;
     }
 
     public struct GroundSnapResult
@@ -89,6 +98,12 @@ public class GroundContactManager : ContactManagerBase
         if (!InitializeContactComponents(ref _groundingCollider, "Grounding", "GroundDetector"))
             return;
 
+        if (_bodyCollider == null)
+        {
+            Debug.LogError("Body Collider not assigned on GroundDetector GameObject.");
+            enabled = false;
+            return;
+        }
         if (_surfaceMaterialDatabase == null)
         {
             Debug.LogError("SurfaceMaterialDatabase not assigned on GroundDetector GameObject.");
@@ -117,20 +132,8 @@ public class GroundContactManager : ContactManagerBase
 
         foreach (var contact in ContactPoints)
         {
-            // 自分自身のコライダーとの接触は無視
-            if (contact.rigidbody == Rigidbody)
-                continue;
-
-            // 接触点の法線が重力方向と同じ方向を向いている場合は接地していないものとみなす
-            if (Vector2.Dot(contact.normal, down) >= 0f)
-                continue;
-
-            // 接点間が離れる方向に速度がある場合は接地していないものとみなす
-            if (IsMovingApart(contact))
-                continue;
-
-            // レイヤマスクを使用して、接触点のコライダーが接地可能なレイヤーに属しているかを確認する
-            if (!IsInLayerMask(contact.collider, _groundLayerMask))
+            // 接触点が有効かどうかを判定
+            if (!_IsValidContact(contact, down))
                 continue;
 
             // 接触点のY座標が最も低い接触点を選択する
@@ -144,7 +147,7 @@ public class GroundContactManager : ContactManagerBase
         }
 
         if (!hasValidContact)
-            return new GroundState(false);
+            return _TryFindSupportingContacts();
 
         Rigidbody2D groundRigidbody = lowestContact.rigidbody;
         Vector2 groundVelocity = groundRigidbody != null
@@ -155,7 +158,63 @@ public class GroundContactManager : ContactManagerBase
         if (groundRigidbody?.TryGetComponent<Rigidbody2DExtension>(out var rigidbodyExtension) ?? false)
             accelerationCompensation = rigidbodyExtension.DeltaVelocityCompensation;
         var surfaceMaterial = _surfaceMaterialDatabase.Get(lowestContact.collider.sharedMaterial);
-        return new GroundState(true, groundVelocity, groundNormal, accelerationCompensation, surfaceMaterial);
+        return new GroundState(true, groundVelocity, groundNormal, accelerationCompensation, surfaceMaterial, true);
+    }
+
+    private GroundState _TryFindSupportingContacts()
+    {
+        _bodyCollider.GetContacts(ContactPoints);
+        if (ContactPoints.Count == 0)
+            return new GroundState(false);
+
+        Vector2 down = DownDirection();
+
+        int validContactCount = 0;
+        Vector2 meanGroundVelocity = Vector2.zero;
+        Vector2 meanGroundNormal = Vector2.zero;
+        Vector2 accelerationCompensation = Vector2.zero;
+
+        foreach (var contact in ContactPoints)
+        {
+            if (!_IsValidContact(contact, down))
+                continue;
+
+            meanGroundVelocity += contact.rigidbody != null ? contact.rigidbody.GetPointVelocity(contact.point) : Vector2.zero;
+            meanGroundNormal += contact.normal;
+            if (contact.rigidbody?.TryGetComponent<Rigidbody2DExtension>(out var rigidbodyExtension) ?? false)
+                accelerationCompensation += rigidbodyExtension.DeltaVelocityCompensation;
+            validContactCount++;
+        }
+
+        if (validContactCount == 0)
+            return new GroundState(false);
+
+        meanGroundVelocity /= validContactCount;
+        meanGroundNormal.Normalize();
+        accelerationCompensation /= validContactCount;
+
+        // 平均法線が急勾配の場合は接地とみなさない
+        if (Vector2.Dot(meanGroundNormal, UpDirection()) < STEEP_NORMAL_DOT_THRESHOULD)
+            return new GroundState(false);
+
+        return new GroundState(true, meanGroundVelocity, meanGroundNormal, accelerationCompensation, null, false);
+    }
+
+    private bool _IsValidContact(ContactPoint2D contact, Vector2 down)
+    {
+         // 自分自身のコライダーとの接触は無視
+        if (contact.rigidbody == Rigidbody)
+            return false;
+        // 接触点の法線が重力方向と同じ方向を向いている場合は無視
+        if (Vector2.Dot(contact.normal, down) >= 0f)
+            return false;
+        // 接点間が離れる方向に速度がある場合は無視
+        if (IsMovingApart(contact))
+            return false;
+        // 接触点のコライダーが接地可能なレイヤーに属しているかを確認
+        if (!IsInLayerMask(contact.collider, _groundLayerMask))
+            return false;
+        return true;
     }
 
     public GroundSnapResult TrySnapToGround()
@@ -236,7 +295,7 @@ public class GroundContactManager : ContactManagerBase
         }
 
         var surfaceMaterial = _surfaceMaterialDatabase.Get(closestHit.collider.sharedMaterial);
-        var newGroundState = new GroundState(true, groundVelocity, closestHit.normal, deltaVelocityCompensation, surfaceMaterial);
+        var newGroundState = new GroundState(true, groundVelocity, closestHit.normal, deltaVelocityCompensation, surfaceMaterial, true);
         return new GroundSnapResult(true, newGroundState);
     }
 }
