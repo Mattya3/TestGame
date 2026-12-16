@@ -5,8 +5,9 @@ using static Constants;
 [DefaultExecutionOrder(-100)]
 public class SideContactManager : ContactManagerBase
 {
-    private static readonly float MAX_NORMAL_DOT = 0.70710678f;
-    private static readonly float MIN_NORMAL_DOT = -0.866025403f;
+    private static readonly float MAX_NORMAL_DOT = 0.70710678f; // = cos(45°)
+    private static readonly float MIN_NORMAL_DOT = -0.866025403f; // = -cos(30°)
+    private static readonly float MIN_PUSH_IMPULSE = 1e-6f;
 
     [SerializeField]
     private Collider2D _bodyCollider;
@@ -14,10 +15,15 @@ public class SideContactManager : ContactManagerBase
     private int _targetLayerMask = 0;
     private bool _isTouchingLeftSide;
     private bool _isTouchingRightSide;
+    private bool _isPushedFromLeft;
+    private bool _isPushedFromRight;
 
     public bool IsTouchingLeftSide => _isTouchingLeftSide;
     public bool IsTouchingRightSide => _isTouchingRightSide;
     public bool IsTouchingAnySide => _isTouchingLeftSide || _isTouchingRightSide;
+    public bool IsPushedFromLeft => _isPushedFromLeft;
+    public bool IsPushedFromRight => _isPushedFromRight;
+    public bool IsPushedFromAnySide => _isPushedFromLeft || _isPushedFromRight;
 
     private void Awake()
     {
@@ -37,12 +43,10 @@ public class SideContactManager : ContactManagerBase
         if (_bodyCollider == null || Rigidbody == null)
             return;
 
+        _Reset();
         _bodyCollider.GetContacts(ContactPoints);
         if (ContactPoints.Count == 0)
-        {
-            _Reset();
             return;
-        }
 
         Vector2 down = DownDirection();
         Vector2 up = -down;
@@ -74,6 +78,15 @@ public class SideContactManager : ContactManagerBase
                 _isTouchingLeftSide = true;
             else if (normalDotRight < 0f)
                 _isTouchingRightSide = true;
+
+            // 力を受けているか
+            if (contact.normalImpulse <= MIN_PUSH_IMPULSE)
+                continue;
+
+            if (normalDotRight > 0f)
+                _isPushedFromLeft = true;
+            else if (normalDotRight < 0f)
+                _isPushedFromRight = true;
         }
     }
 
@@ -81,5 +94,7 @@ public class SideContactManager : ContactManagerBase
     {
         _isTouchingLeftSide = false;
         _isTouchingRightSide = false;
+        _isPushedFromLeft = false;
+        _isPushedFromRight = false;
     }
 }

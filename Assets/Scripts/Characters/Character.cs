@@ -10,6 +10,7 @@ public abstract class Character : MonoEventReactingBehaviour
     private static readonly float JUMP_CONTROL_ON_STEEP_SLOPE = 0.25f;
     private static readonly float JUMP_REDUCTION_ON_STEEP_SLOPE = 0.5f;
     private static readonly float PILING_SNAP_POSITION_RECOMPUTE_THRESHOLD_MULTIPLIER = 1.1f;
+    private static readonly float SMALL_DELTAV = 1e-3f;
 
     public enum FacingDirectionType
     {
@@ -146,11 +147,14 @@ public abstract class Character : MonoEventReactingBehaviour
         float staticFriction = CurrentGroundState.StaticFriction;
         float velocityResponse = CurrentGroundState.VelocityResponse;
 
-        bool isTouchingSide = _sideContactManager?.IsTouchingAnySide ?? false;
-        bool isTouchingRightSide = _sideContactManager?.IsTouchingRightSide ?? false;
         bool isTouchingLeftSide = _sideContactManager?.IsTouchingLeftSide ?? false;
+        bool isTouchingRightSide = _sideContactManager?.IsTouchingRightSide ?? false;
         bool isTouchingAgainstGoingDirection = (horizontalDirection.x > 0f && isTouchingRightSide) || (horizontalDirection.x < 0f && isTouchingLeftSide);
-        bool isTouchingWhenIdle = Mathf.Approximately(horizontalDirection.x, 0f) && isTouchingSide;
+        bool isPushedFromLeft = _sideContactManager?.IsPushedFromLeft ?? false;
+        bool isPushedFromRight = _sideContactManager?.IsPushedFromRight ?? false;
+        bool isPushedAgainstGoingDirection = (horizontalDirection.x > 0f && isPushedFromRight) || (horizontalDirection.x < 0f && isPushedFromLeft);
+        bool isPushedFromAnySide = _sideContactManager?.IsPushedFromAnySide ?? false;
+        bool isPushedWhenIdle = Mathf.Approximately(horizontalDirection.x, 0f) && isPushedFromAnySide;
 
         // 計算対象
         Vector2 deltaV = Vector2.zero;
@@ -164,23 +168,29 @@ public abstract class Character : MonoEventReactingBehaviour
             Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
             deltaV = targetTangentVelocity - currentTangentVelocity;
 
-            // 乗った対象へのスナップ項
-            var pileeSnapOffset = _pilingContactManager.ComputePileeSnapOffset();
-            var tangentPileeSnapOffset = _ToGroundTangentSpace(pileeSnapOffset);
-            bool isSnapDisabled = isTouchingAgainstGoingDirection || isTouchingWhenIdle;
+            // 進行を妨げる方向からの押し出しがある場合はスナップを無効化
+            bool isSnapDisabled = isPushedAgainstGoingDirection || isPushedWhenIdle;
             if (isSnapDisabled)
             {
-                tangentPileeSnapOffset = Vector2.zero;
                 _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.RecomputeAlways);
+
+                // 微少量の速度変化を与えて抗力を発生させる
+                deltaV += horizontalDirection * SMALL_DELTAV;
             }
+            else
+            {
+                // 乗った対象へのスナップ位置を更新
+                // 対象の velocity response は1として扱う
+                Vector2 expectedMovement = horizontalDirection * MoveSpeed * Time.fixedDeltaTime;
+                _pilingContactManager?.ShiftPileeSnapPosition(expectedMovement);                
 
-            // 速度変化をスナップ項で補正
-            deltaV += tangentPileeSnapOffset / Time.fixedDeltaTime;
+                // 乗った対象へのスナップ項
+                var pileeSnapOffset = _pilingContactManager.ComputePileeSnapOffset();
+                var tangentPileeSnapOffset = _ToGroundTangentSpace(pileeSnapOffset);
 
-            // 乗った対象へのスナップ位置を更新
-            // 対象の velocity response は1として扱う
-            Vector2 expectedMovement = horizontalDirection * MoveSpeed * Time.fixedDeltaTime;
-            _pilingContactManager?.ShiftPileeSnapPosition(expectedMovement);
+                // 速度変化をスナップ項で補正
+                deltaV += tangentPileeSnapOffset / Time.fixedDeltaTime;
+            }
         }
         else
         {
