@@ -135,6 +135,7 @@ GameObject:
   - component: {fileID: 9027337526873383300}
   - component: {fileID: 3261945638867769194}
   - component: {fileID: 612075258127464719}
+  - component: {fileID: 6709371718649629592}
   m_Layer: 3
   m_Name: HeadCollider
   m_TagString: Untagged
@@ -229,6 +230,21 @@ PlatformEffector2D:
   m_UseSideFriction: 0
   m_UseSideBounce: 0
   m_SideArc: 150
+--- !u!114 &6709371718649629592
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1339351328936482778}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d53a33170098458468c66e2fc899508a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ColliderMaterialSwitcher
+  _materials:
+  - {fileID: 6200000, guid: 021eb8f3e9bbde1499efdb750140b282, type: 2}
+  - {fileID: 6200000, guid: 09834b96a6b854215aa57a23b66ef0e6, type: 2}
 --- !u!1 &1805016092611110415
 GameObject:
   m_ObjectHideFlags: 0
@@ -421,6 +437,7 @@ GameObject:
   - component: {fileID: 7780591481921871709}
   - component: {fileID: 8291155446226015995}
   - component: {fileID: 7476418894683287609}
+  - component: {fileID: 801925910753753214}
   m_Layer: 7
   m_Name: FootCollider
   m_TagString: Untagged
@@ -515,6 +532,21 @@ PlatformEffector2D:
   m_UseSideFriction: 0
   m_UseSideBounce: 0
   m_SideArc: 80
+--- !u!114 &801925910753753214
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4655907675097528095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d53a33170098458468c66e2fc899508a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ColliderMaterialSwitcher
+  _materials:
+  - {fileID: 6200000, guid: 8aac1cf8a84964085834730b81939221, type: 2}
+  - {fileID: 6200000, guid: 84311fdc7923842d6a3e458273d8fbf4, type: 2}
 --- !u!1 &5426529304151448434
 GameObject:
   m_ObjectHideFlags: 0
@@ -606,6 +638,8 @@ MonoBehaviour:
   _groundContactManager: {fileID: 5123218380326906968}
   _pilingContactManager: {fileID: 8969413459477436044}
   _sideContactManager: {fileID: 3908989049527826811}
+  _headColliderMaterialSwitcher: {fileID: 6709371718649629592}
+  _footColliderMaterialSwitcher: {fileID: 801925910753753214}
 --- !u!114 &1529969032720809445
 MonoBehaviour:
   m_ObjectHideFlags: 0

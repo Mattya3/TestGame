@@ -7,6 +7,12 @@ using static Constants;
 [RequireComponent(typeof(StageSceneContextReadonlyAccess))]
 public partial class Player : Character
 {
+    [SerializeField]
+    private ColliderMaterialSwitcher _headColliderMaterialSwitcher;
+
+    [SerializeField]
+    private ColliderMaterialSwitcher _footColliderMaterialSwitcher;
+
     public event Action<Player> OnGoal;
     public event Action<DeathReason> OnDied;
 
@@ -32,6 +38,19 @@ public partial class Player : Character
 
         _stateContext = new StateContext(this);
         _externalEffectApplier = new PlayerExternalEffectApplier();
+
+        if (_headColliderMaterialSwitcher == null)
+        {
+            Debug.LogError("Head Collider Material Switcher is not assigned.", this);
+            enabled = false;
+            return;
+        }
+        if (_footColliderMaterialSwitcher == null)
+        {
+            Debug.LogError("Foot Collider Material Switcher is not assigned.", this);
+            enabled = false;
+            return;
+        }
     }
 
     protected override void Start()
@@ -65,6 +84,7 @@ public partial class Player : Character
     public void ExplicitFixedUpdate()
     {
         base.FixedUpdate();
+        _UpdateColliderMaterialSwitchers();
         _externalEffectApplier.UpdateEffectState();
         _currentState?.FixedUpdate(_inputDirection);
     }
@@ -171,5 +191,16 @@ public partial class Player : Character
         return CurrentGroundState.IsSupported
             ? new GroundState(_stateContext)
             : new AirState(_stateContext);
+    }
+
+    private void _UpdateColliderMaterialSwitchers()
+    {
+        // 空中で横入力があれば足元の摩擦を無くす
+        bool disableFootFriction = !CurrentGroundState.IsSupported && Mathf.Abs(_inputDirection.x) > 0f;
+        _footColliderMaterialSwitcher?.SetMaterial(disableFootFriction ? 1 : 0);
+
+        // 空中では頭の摩擦を無くす
+        bool disableHeadFriction = !CurrentGroundState.IsSupported;
+        _headColliderMaterialSwitcher?.SetMaterial(disableHeadFriction ? 1 : 0);
     }
 }
