@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using static Constants;
 
@@ -17,6 +18,10 @@ public class SideContactManager : ContactManagerBase
     private bool _isTouchingRightSide;
     private bool _isPushedFromLeft;
     private bool _isPushedFromRight;
+    private bool _isPushableLeftward;
+    private bool _isPushableRightward;
+    private List<ContactPoint2D> _pushableContactsLeftSide = new List<ContactPoint2D>();
+    private List<ContactPoint2D> _pushableContactsRightSide = new List<ContactPoint2D>();
 
     public bool IsTouchingLeftSide => _isTouchingLeftSide;
     public bool IsTouchingRightSide => _isTouchingRightSide;
@@ -24,6 +29,8 @@ public class SideContactManager : ContactManagerBase
     public bool IsPushedFromLeft => _isPushedFromLeft;
     public bool IsPushedFromRight => _isPushedFromRight;
     public bool IsPushedFromAnySide => _isPushedFromLeft || _isPushedFromRight;
+    public bool IsPushableLeftward => _isPushableLeftward;
+    public bool IsPushableRightward => _isPushableRightward;
 
     private void Awake()
     {
@@ -52,6 +59,8 @@ public class SideContactManager : ContactManagerBase
         Vector2 up = -down;
         Vector2 right = RightDirection();
 
+        bool hasUnpushableContactLeftSide = false;
+        bool hasUnpushableContactRightSide = false;
         ContactPoints.Clear();
         Rigidbody.GetContacts(ContactPoints);
         foreach (var contact in ContactPoints)
@@ -72,12 +81,26 @@ public class SideContactManager : ContactManagerBase
             float normalDotUp = Vector2.Dot(contact.normal, up);
             if (normalDotUp > MAX_NORMAL_DOT || normalDotUp < MIN_NORMAL_DOT)
                 continue;
+
+            bool isPushable = contact.rigidbody != null && contact.rigidbody.bodyType == RigidbodyType2D.Dynamic;
             
             float normalDotRight = Vector2.Dot(contact.normal, right);
             if (normalDotRight > 0f)
+            {
                 _isTouchingLeftSide = true;
+                if (isPushable)
+                    _pushableContactsLeftSide.Add(contact);
+                else
+                    hasUnpushableContactLeftSide = true;
+            }
             else if (normalDotRight < 0f)
+            {
                 _isTouchingRightSide = true;
+                if (isPushable)
+                    _pushableContactsRightSide.Add(contact);
+                else
+                    hasUnpushableContactRightSide = true;
+            }
 
             // 力を受けているか
             if (contact.normalImpulse <= MIN_PUSH_IMPULSE)
@@ -88,6 +111,9 @@ public class SideContactManager : ContactManagerBase
             else if (normalDotRight < 0f)
                 _isPushedFromRight = true;
         }
+
+        _isPushableLeftward = hasUnpushableContactLeftSide == false && _pushableContactsLeftSide.Count > 0;
+        _isPushableRightward = hasUnpushableContactRightSide == false && _pushableContactsRightSide.Count > 0;
     }
 
     private void _Reset()
@@ -96,5 +122,31 @@ public class SideContactManager : ContactManagerBase
         _isTouchingRightSide = false;
         _isPushedFromLeft = false;
         _isPushedFromRight = false;
+        _isPushableLeftward = false;
+        _isPushableRightward = false;
+        _pushableContactsLeftSide.Clear();
+        _pushableContactsRightSide.Clear();
+    }
+
+    public void TryPushLeftward(float absDeltaVelocity)
+    {
+        if (_isPushableLeftward)
+            _TryPush(_pushableContactsLeftSide, absDeltaVelocity, Vector2.left);
+    }
+
+    public void TryPushRightward(float absDeltaVelocity)
+    {
+        if (_isPushableRightward)
+            _TryPush(_pushableContactsRightSide, absDeltaVelocity, Vector2.right);
+    }
+
+    private void _TryPush(List<ContactPoint2D> pushableContacts, float absDeltaVelocity, Vector2 direction)
+    {
+        if (pushableContacts.Count == 0)
+            return;
+        
+        Vector2 impulsePerContact = new Vector2(absDeltaVelocity * Rigidbody.mass / pushableContacts.Count, 0f) * direction;
+        foreach (var contact in pushableContacts)
+            contact.rigidbody?.AddForce(impulsePerContact, ForceMode2D.Impulse);
     }
 }
