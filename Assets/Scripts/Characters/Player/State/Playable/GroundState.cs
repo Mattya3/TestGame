@@ -25,6 +25,8 @@ public class GroundState : PlayableState
         _jumpRequested = true;
     }
 
+    public override bool IsFootFrictionEnabled => Context.IsOnRegularFlatGround();
+
     public override string GetAnimationName()
     {
         // 足元が通常の平地でない場合は落下アニメーションにする

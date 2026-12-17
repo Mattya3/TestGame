@@ -195,12 +195,7 @@ public partial class Player : Character
 
     private void _UpdateColliderMaterialSwitchers()
     {
-        // 空中で横入力があれば足元の摩擦を無くす
-        bool disableFootFriction = !CurrentGroundState.IsSupported && Mathf.Abs(_inputDirection.x) > 0f;
-        _footColliderMaterialSwitcher?.SetMaterial(disableFootFriction ? 1 : 0);
-
-        // 空中では頭の摩擦を無くす
-        bool disableHeadFriction = !CurrentGroundState.IsSupported;
-        _headColliderMaterialSwitcher?.SetMaterial(disableHeadFriction ? 1 : 0);
+        _footColliderMaterialSwitcher?.SetMaterial(_currentState.IsFootFrictionEnabled ? 0 : 1);
+        _headColliderMaterialSwitcher?.SetMaterial(_currentState.IsHeadFrictionEnabled ? 0 : 1);
     }
 }

@@ -37,6 +37,9 @@ public class AirState : PlayableState
         }
     }
 
+    public override bool IsFootFrictionEnabled => Mathf.Approximately(Context.CurrentInputDirection.x, 0f);
+    public override bool IsHeadFrictionEnabled => false;
+
     public override string GetAnimationName()
     {
         return Context.CurrentLinearVelocity.y > _RISING_THRESHOULD ? "AirUp" : "AirDown";
