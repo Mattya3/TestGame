@@ -127,26 +127,4 @@ public class SideContactManager : ContactManagerBase
         _pushableContactsLeftSide.Clear();
         _pushableContactsRightSide.Clear();
     }
-
-    public void TryPushLeftward(float absDeltaVelocity)
-    {
-        if (_isPushableLeftward)
-            _TryPush(_pushableContactsLeftSide, absDeltaVelocity, Vector2.left);
-    }
-
-    public void TryPushRightward(float absDeltaVelocity)
-    {
-        if (_isPushableRightward)
-            _TryPush(_pushableContactsRightSide, absDeltaVelocity, Vector2.right);
-    }
-
-    private void _TryPush(List<ContactPoint2D> pushableContacts, float absDeltaVelocity, Vector2 direction)
-    {
-        if (pushableContacts.Count == 0)
-            return;
-        
-        Vector2 impulsePerContact = new Vector2(absDeltaVelocity * Rigidbody.mass / pushableContacts.Count, 0f) * direction;
-        foreach (var contact in pushableContacts)
-            contact.rigidbody?.AddForce(impulsePerContact, ForceMode2D.Impulse);
-    }
 }

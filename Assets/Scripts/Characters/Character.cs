@@ -11,6 +11,7 @@ public abstract class Character : MonoEventReactingBehaviour
     private static readonly float JUMP_REDUCTION_ON_STEEP_SLOPE = 0.5f;
     private static readonly float PILING_SNAP_POSITION_RECOMPUTE_THRESHOLD_MULTIPLIER = 1.1f;
     private static readonly float SMALL_DELTAV = 1e-3f;
+    private static readonly float PUSH_SIDEWARD_STRENGTH = 1.0f;
 
     public enum FacingDirectionType
     {
@@ -152,6 +153,9 @@ public abstract class Character : MonoEventReactingBehaviour
         bool isTouchingAgainstGoingDirection = (horizontalDirection.x > 0f && isTouchingRightSide) || (horizontalDirection.x < 0f && isTouchingLeftSide);
         bool isPushedFromAnySide = _sideContactManager?.IsPushedFromAnySide ?? false;
         bool isPushedWhenIdle = Mathf.Approximately(horizontalDirection.x, 0f) && isPushedFromAnySide;
+        bool isPushableLeftward = _sideContactManager?.IsPushableLeftward ?? false;
+        bool isPushableRightward = _sideContactManager?.IsPushableRightward ?? false;
+        bool isPushableTowardGoingDirection = (horizontalDirection.x > 0f && isPushableRightward) || (horizontalDirection.x < 0f && isPushableLeftward);
 
         // 計算対象
         Vector2 deltaV = Vector2.zero;
@@ -166,9 +170,10 @@ public abstract class Character : MonoEventReactingBehaviour
             deltaV = targetTangentVelocity - currentTangentVelocity;
 
             // 進行を妨げる方向からの押し出しがある場合はスナップを無効化
-            bool isSnapDisabled = isTouchingAgainstGoingDirection || isPushedWhenIdle;
+            bool isSnapDisabled = (isTouchingAgainstGoingDirection || isPushedWhenIdle) && !isPushableTowardGoingDirection;
             if (isSnapDisabled)
             {
+                // 次のフレームでスナップしない
                 _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.RecomputeAlways);
 
                 // 微少量の速度変化を与えて抗力を発生させる
