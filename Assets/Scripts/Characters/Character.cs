@@ -116,6 +116,8 @@ public abstract class Character : MonoEventReactingBehaviour
     protected virtual float AirControlFactor => _actionConfiguration._airControlFactor;
     protected virtual float JumpVelocityDampingFactor =>
         _actionConfiguration._jumpVelocityDampingFactor;
+    protected virtual float PushForceStrength => _actionConfiguration._pushForceStrength;
+    protected virtual float PushVelocityScale => _actionConfiguration._pushVelocityScale;
 
     protected FacingDirectionType FacingDirection
     {
@@ -138,6 +140,7 @@ public abstract class Character : MonoEventReactingBehaviour
     protected void ApplyMovementGrounded(Vector2 direction)
     {
         var horizontalDirection = new Vector2(direction.x, 0f);
+        float targetSpeedScale = 1f;
 
         Vector2 groundAccelerationCompensation = CurrentGroundState.DeltaVelocityCompensation;
         var groundTangentAccelerationCompensation = _ToGroundTangentSpace(groundAccelerationCompensation);
@@ -154,15 +157,25 @@ public abstract class Character : MonoEventReactingBehaviour
         float gt = tangentGravity.x;
         float gn = Mathf.Max(0f, -tangentGravity.y);
 
-        // 最大加速力
+        // 進行方向に押そうとしているかどうかを判定
+        bool isTouchingLeftSide = _sideContactManager?.IsTouchingLeftSide ?? false;
+        bool isTouchingRightSide = _sideContactManager?.IsTouchingRightSide ?? false;
+        bool isTouchingAgainstGoingDirection = (horizontalDirection.x > 0f && isTouchingRightSide) || (horizontalDirection.x < 0f && isTouchingLeftSide);
+        float pushFactor = isTouchingAgainstGoingDirection ? PushForceStrength : 1f;
+        if (isTouchingAgainstGoingDirection)
+            targetSpeedScale *= PushVelocityScale;
+
+        // 荷重による増加分
         float loadScale = _pilingContactManager?.ComputeLoadScale() ?? 1f;
-        float scaledMass = _rigidBody.mass * loadScale;
-        float maxForceMagnitude = 2f * CurrentGroundState.Friction * scaledMass * gn;
+
+        // 加速力
+        float forceScale = Mathf.Max(pushFactor, loadScale);
+        float forceMagnitude = CurrentGroundState.Friction * _rigidBody.mass * gn * (forceScale + 1f);
 
         // 目標速度への加速力
-        float desiredTangentVelocity = horizontalDirection.x * MoveSpeed + groundTangentVelocity.x;
+        float desiredTangentVelocity = horizontalDirection.x * MoveSpeed * targetSpeedScale + groundTangentVelocity.x;
         float currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity).x;
-        float clampedDesiredTangentForce = maxForceMagnitude * Mathf.Sign(desiredTangentVelocity - currentTangentVelocity);
+        float clampedDesiredTangentForce = forceMagnitude * Mathf.Sign(desiredTangentVelocity - currentTangentVelocity);
 
         // 入力方向による制限
         if (horizontalDirection.x * clampedDesiredTangentForce <= 0f)

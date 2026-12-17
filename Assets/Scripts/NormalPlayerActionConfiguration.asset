@@ -16,3 +16,5 @@ MonoBehaviour:
   _jumpInitialVelocity: 15
   _airControlFactor: 0.1
   _jumpVelocityDampingFactor: 0.9
+  _pushForceStrength: 4
+  _pushVelocityScale: 0.5
