@@ -142,11 +142,9 @@ public abstract class Character : MonoEventReactingBehaviour
         var horizontalDirection = new Vector2(direction.x, 0f);
         float targetSpeedScale = 1f;
 
-        Vector2 groundAccelerationCompensation = CurrentGroundState.DeltaVelocityCompensation;
-        var groundTangentAccelerationCompensation = _ToGroundTangentSpace(groundAccelerationCompensation);
+        // 地面の接線方向の速度
         Vector2 groundVelocity = CurrentGroundState.Velocity;
         var groundTangentVelocity = _ToGroundTangentSpace(groundVelocity);
-        var expectedGroundTangentVelocity = groundTangentVelocity - groundTangentAccelerationCompensation;
 
         // 重力加速度を地面の接線・法線空間に変換
         Vector2 gravity = Physics2D.gravity * _rigidBody.gravityScale;
@@ -170,23 +168,31 @@ public abstract class Character : MonoEventReactingBehaviour
 
         // 加速力
         float forceScale = Mathf.Max(pushFactor, loadScale);
-        float forceMagnitude = CurrentGroundState.Friction * _rigidBody.mass * gn * (forceScale + 1f);
+        float forceMagnitude = CurrentGroundState.Friction * _rigidBody.mass * gn * (forceScale + 1f); // 直後の摩擦による減速を打ち消すために+1f
 
         // 目標速度への加速力
         float desiredTangentVelocity = horizontalDirection.x * MoveSpeed * targetSpeedScale + groundTangentVelocity.x;
         float currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity).x;
-        float clampedDesiredTangentForce = forceMagnitude * Mathf.Sign(desiredTangentVelocity - currentTangentVelocity);
+        float tangentVelocityDifference = desiredTangentVelocity - currentTangentVelocity;
+        float tangentForce = forceMagnitude * Mathf.Sign(tangentVelocityDifference);
 
         // 入力方向による制限
-        if (horizontalDirection.x * clampedDesiredTangentForce <= 0f)
-            clampedDesiredTangentForce = 0f;
+        if (horizontalDirection.x * tangentForce <= 0f)
+            tangentForce = 0f;
+
+        // 静止時の滑り落ちに対する補正
+        if (Mathf.Approximately(horizontalDirection.x, 0f) && gt * tangentVelocityDifference < 0f)
+        {
+            float slopeForce = CurrentGroundState.Friction * _rigidBody.mass * loadScale * gn;
+            tangentForce -= slopeForce * Mathf.Sign(gt);
+        }
 
         // 元空間に戻す
-        Vector2 clampedDesiredTangentForceVector = new Vector2(clampedDesiredTangentForce, 0f);
-        Vector2 clampedDesiredForce = _AlignToGround(clampedDesiredTangentForceVector);
+        Vector2 tangentForceVector = new Vector2(tangentForce, 0f);
+        Vector2 force = _AlignToGround(tangentForceVector);
 
         // 力を適用
-        _rigidBody.AddForce(clampedDesiredForce, ForceMode2D.Force);
+        _rigidBody.AddForce(force, ForceMode2D.Force);
 
         // float staticFriction = CurrentGroundState.StaticFriction;
         // float velocityResponse = CurrentGroundState.VelocityResponse;
