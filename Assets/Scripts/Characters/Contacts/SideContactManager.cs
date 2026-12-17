@@ -8,7 +8,6 @@ public class SideContactManager : ContactManagerBase
 {
     private static readonly float MAX_NORMAL_DOT = 0.70710678f; // = cos(45°)
     private static readonly float MIN_NORMAL_DOT = -0.866025403f; // = -cos(30°)
-    private static readonly float MIN_PUSH_IMPULSE = 1e-6f;
 
     [SerializeField]
     private Collider2D _bodyCollider;
@@ -16,21 +15,9 @@ public class SideContactManager : ContactManagerBase
     private int _targetLayerMask = 0;
     private bool _isTouchingLeftSide;
     private bool _isTouchingRightSide;
-    private bool _isPushedFromLeft;
-    private bool _isPushedFromRight;
-    private bool _isPushableLeftward;
-    private bool _isPushableRightward;
-    private List<ContactPoint2D> _pushableContactsLeftSide = new List<ContactPoint2D>();
-    private List<ContactPoint2D> _pushableContactsRightSide = new List<ContactPoint2D>();
 
     public bool IsTouchingLeftSide => _isTouchingLeftSide;
     public bool IsTouchingRightSide => _isTouchingRightSide;
-    public bool IsTouchingAnySide => _isTouchingLeftSide || _isTouchingRightSide;
-    public bool IsPushedFromLeft => _isPushedFromLeft;
-    public bool IsPushedFromRight => _isPushedFromRight;
-    public bool IsPushedFromAnySide => _isPushedFromLeft || _isPushedFromRight;
-    public bool IsPushableLeftward => _isPushableLeftward;
-    public bool IsPushableRightward => _isPushableRightward;
 
     private void Awake()
     {
@@ -59,8 +46,6 @@ public class SideContactManager : ContactManagerBase
         Vector2 up = -down;
         Vector2 right = RightDirection();
 
-        bool hasUnpushableContactLeftSide = false;
-        bool hasUnpushableContactRightSide = false;
         ContactPoints.Clear();
         Rigidbody.GetContacts(ContactPoints);
         foreach (var contact in ContactPoints)
@@ -81,50 +66,18 @@ public class SideContactManager : ContactManagerBase
             float normalDotUp = Vector2.Dot(contact.normal, up);
             if (normalDotUp > MAX_NORMAL_DOT || normalDotUp < MIN_NORMAL_DOT)
                 continue;
-
-            bool isPushable = contact.rigidbody != null && contact.rigidbody.bodyType == RigidbodyType2D.Dynamic;
             
             float normalDotRight = Vector2.Dot(contact.normal, right);
             if (normalDotRight > 0f)
-            {
                 _isTouchingLeftSide = true;
-                if (isPushable)
-                    _pushableContactsLeftSide.Add(contact);
-                else
-                    hasUnpushableContactLeftSide = true;
-            }
             else if (normalDotRight < 0f)
-            {
                 _isTouchingRightSide = true;
-                if (isPushable)
-                    _pushableContactsRightSide.Add(contact);
-                else
-                    hasUnpushableContactRightSide = true;
-            }
-
-            // 力を受けているか
-            if (contact.normalImpulse <= MIN_PUSH_IMPULSE)
-                continue;
-
-            if (normalDotRight > 0f)
-                _isPushedFromLeft = true;
-            else if (normalDotRight < 0f)
-                _isPushedFromRight = true;
         }
-
-        _isPushableLeftward = hasUnpushableContactLeftSide == false && _pushableContactsLeftSide.Count > 0;
-        _isPushableRightward = hasUnpushableContactRightSide == false && _pushableContactsRightSide.Count > 0;
     }
 
     private void _Reset()
     {
         _isTouchingLeftSide = false;
         _isTouchingRightSide = false;
-        _isPushedFromLeft = false;
-        _isPushedFromRight = false;
-        _isPushableLeftward = false;
-        _isPushableRightward = false;
-        _pushableContactsLeftSide.Clear();
-        _pushableContactsRightSide.Clear();
     }
 }
