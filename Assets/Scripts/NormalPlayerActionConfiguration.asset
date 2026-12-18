@@ -18,6 +18,5 @@ MonoBehaviour:
   _jumpVelocityDampingFactor: 0.9
   _pushForceStrength: 4
   _pushVelocityScale: 0.5
-  _pilingSnapStrength: 0.5
-  _pilingSnapResetDistance: 0.2
+  _pilingSnapStrength: 0
   _pilingSnapEnableDelayTime: 0.15

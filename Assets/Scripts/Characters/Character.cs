@@ -99,7 +99,6 @@ public abstract class Character : MonoEventReactingBehaviour
     {
         _groundState = _groundContactManager.GetGroundState();
 
-        _pilingContactManager?.SetSnapPositionResetDistance(PilingSnapResetDistance);
         _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.TryToStick);
         _pilingSnapEnableCounter -= Time.fixedDeltaTime;
         if (_pilingSnapEnableCounter < 0f)
@@ -119,7 +118,6 @@ public abstract class Character : MonoEventReactingBehaviour
     protected virtual float PushForceStrength => _actionConfiguration._pushForceStrength;
     protected virtual float PushVelocityScale => _actionConfiguration._pushVelocityScale;
     protected virtual float PilingSnapStrength => _actionConfiguration._pilingSnapStrength;
-    protected virtual float PilingSnapResetDistance => _actionConfiguration._pilingSnapResetDistance;
     protected virtual float PilingSnapEnableDelayTime => _actionConfiguration._pilingSnapEnableDelayTime;
 
     protected FacingDirectionType FacingDirection

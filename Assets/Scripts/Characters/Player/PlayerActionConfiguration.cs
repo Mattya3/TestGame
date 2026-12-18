@@ -25,8 +25,5 @@ public class PlayerActionConfiguration : ScriptableObject
     public float _pilingSnapStrength = 0.5f;
 
     [SerializeField, Min(0f)]
-    public float _pilingSnapResetDistance = 0.05f;
-
-    [SerializeField, Min(0f)]
     public float _pilingSnapEnableDelayTime = 0.1f;
 }

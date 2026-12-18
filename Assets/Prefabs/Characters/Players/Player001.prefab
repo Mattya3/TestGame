@@ -1199,6 +1199,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PilingDetector
   _rigidBody: {fileID: 4421612749158369328}
   _headCollider: {fileID: 3261945638867769194}
+  _snapPositionResetDistance: 0.2
+  _pilingSnapDampingFactor: 0.2
 --- !u!114 &3908989049527826811
 MonoBehaviour:
   m_ObjectHideFlags: 0

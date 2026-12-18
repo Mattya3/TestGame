@@ -7,6 +7,7 @@ using static Constants;
 public class PilingContactManager : ContactManagerBase
 {
     private static readonly float DEFAULT_SNAP_POSITION_RESET_DISTANCE = 0.05f;
+    private static readonly float DEFAULT_PILING_SNAP_DAMPING_FACTOR = 0.5f;
     private static readonly int MAX_RECURSION_COUNT = 5;
     private static readonly float DISCARD_OLD_TARGET_TIME = 0.05f;
 
@@ -39,14 +40,9 @@ public class PilingContactManager : ContactManagerBase
             var currentRelativePosition = self.Rigidbody.position - _target.Rigidbody.position;
             var difference = currentRelativePosition - _relativeSnapPosition;
             if (difference.magnitude < self._snapPositionResetDistance)
-            {
-                _relativeSnapPosition += difference * 0.5f;
-            }
+                _relativeSnapPosition += difference * self._pilingSnapDampingFactor;
             else
-            {
                 _relativeSnapPosition = currentRelativePosition;
-            }
-
         }
 
         public void ForceRecomputeSnapPosition(PilingContactManager self)
@@ -90,8 +86,13 @@ public class PilingContactManager : ContactManagerBase
     [SerializeField]
     private Collider2D _headCollider;
 
-    private int _targetLayerMask = 0;
+    [SerializeField, Min(0f)]
     private float _snapPositionResetDistance = DEFAULT_SNAP_POSITION_RESET_DISTANCE;
+
+    [SerializeField, Range(0f, 1f)]
+    private float _pilingSnapDampingFactor = DEFAULT_PILING_SNAP_DAMPING_FACTOR;
+
+    private int _targetLayerMask = 0;
     private SnapPositionUpdateMode _snapPositionUpdateMode = SnapPositionUpdateMode.TryToStick;
     private Dictionary<Rigidbody2D, ContactPoint2D> _uniqueContactPoints = new();
     private Dictionary<Rigidbody2D, ContactPoint2D> _oldUniqueContactPoints = new();
@@ -240,11 +241,6 @@ public class PilingContactManager : ContactManagerBase
     public void SetSnapPositionUpdateMode(SnapPositionUpdateMode mode)
     {
         _snapPositionUpdateMode = mode;
-    }
-
-    public void SetSnapPositionResetDistance(float distance)
-    {
-        _snapPositionResetDistance = distance;
     }
 
     public float SumMasses(int recursionCount = 0)
