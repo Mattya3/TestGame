@@ -8,6 +8,7 @@ public class PilingContactManager : ContactManagerBase
 {
     private static readonly float DEFAULT_SNAP_POSITION_RESET_DISTANCE = 0.05f;
     private static readonly int MAX_RECURSION_COUNT = 5;
+    private static readonly float DISCARD_OLD_TARGET_TIME = 0.05f;
 
     public enum SnapPositionUpdateMode
     {
@@ -20,10 +21,17 @@ public class PilingContactManager : ContactManagerBase
         private PilingContactManager _target;
         private Vector2 _relativeSnapPosition;
 
-        public PilingTarget(PilingContactManager target, PilingContactManager self)
+        public PilingTarget(PilingContactManager target, PilingContactManager self, PilingTarget oldTarget = null)
         {
             _target = target;
             _relativeSnapPosition = self.Rigidbody.position - target.Rigidbody.position;
+
+            if (oldTarget != null)
+            {
+                var difference = _relativeSnapPosition - oldTarget._relativeSnapPosition;
+                if (difference.magnitude < self._snapPositionResetDistance)
+                    _relativeSnapPosition = oldTarget._relativeSnapPosition;
+            }
         }
 
         public void UpdateSnapPosition(PilingContactManager self)
@@ -55,6 +63,25 @@ public class PilingContactManager : ContactManagerBase
         }
     }
 
+    private class OldPilingTargetCache
+    {
+        private PilingTarget _target;
+        private float _elapsedTime;
+
+        public OldPilingTargetCache(PilingTarget target)
+        {
+            _target = target;
+            _elapsedTime = 0f;
+        }
+
+        public void UpdateElapsedTime(float deltaTime)
+        {
+            _elapsedTime += deltaTime;
+        }
+        public bool ShouldDiscard => _elapsedTime > DISCARD_OLD_TARGET_TIME;
+        public PilingTarget Target => _target;
+    }
+
     [SerializeField]
     private Collider2D _headCollider;
 
@@ -65,6 +92,7 @@ public class PilingContactManager : ContactManagerBase
     private Dictionary<Rigidbody2D, ContactPoint2D> _oldUniqueContactPoints = new();
     private Dictionary<PilingContactManager, PilingTarget> _upperPilers = new();
     private Dictionary<PilingContactManager, PilingTarget> _lowerPilees = new();
+    private Dictionary<PilingContactManager, OldPilingTargetCache> _oldPilingTargets = new();
 
     private void Awake()
     {
@@ -76,6 +104,7 @@ public class PilingContactManager : ContactManagerBase
 
     private void FixedUpdate()
     {
+        _UpdateOldPilingTargets(Time.fixedDeltaTime);
         _UpdateContactReferences();
 
         switch (_snapPositionUpdateMode)
@@ -181,6 +210,26 @@ public class PilingContactManager : ContactManagerBase
             target.Value.ForceRecomputeSnapPosition(this);
     }
 
+    private void _UpdateOldPilingTargets(float deltaTime)
+    {
+        foreach (var kvp in _oldPilingTargets)
+            kvp.Value.UpdateElapsedTime(deltaTime);
+
+        _DiscardExpiredOldPilingTargets();
+    }
+    
+    private void _DiscardExpiredOldPilingTargets()
+    {
+        var keysToRemove = new List<PilingContactManager>();
+        foreach (var kvp in _oldPilingTargets)
+        {
+            if (kvp.Value.ShouldDiscard)
+                keysToRemove.Add(kvp.Key);
+        }
+        foreach (var key in keysToRemove)
+            _oldPilingTargets.Remove(key);
+    }
+
     public void SetSnapPositionUpdateMode(SnapPositionUpdateMode mode)
     {
         _snapPositionUpdateMode = mode;
@@ -248,11 +297,17 @@ public class PilingContactManager : ContactManagerBase
     {
         if (_lowerPilees.ContainsKey(pilee))
             return;
-        _lowerPilees.Add(pilee, new PilingTarget(pilee, this));
+
+        PilingTarget oldTarget = null;
+        if (_oldPilingTargets.ContainsKey(pilee))
+            oldTarget = _oldPilingTargets[pilee].Target;
+        _lowerPilees.Add(pilee, new PilingTarget(pilee, this, oldTarget));
     }
 
     private void _UnregisterPilee(PilingContactManager pilee)
     {
+        if (_lowerPilees.ContainsKey(pilee))
+            _oldPilingTargets[pilee] = new OldPilingTargetCache(_lowerPilees[pilee]);
         _lowerPilees.Remove(pilee);
     }
 }
