@@ -9,9 +9,6 @@ public abstract class Character : MonoEventReactingBehaviour
 {
     private static readonly float JUMP_CONTROL_ON_STEEP_SLOPE = 0.25f;
     private static readonly float JUMP_REDUCTION_ON_STEEP_SLOPE = 0.5f;
-    private static readonly float PILING_SNAP_POSITION_RECOMPUTE_THRESHOLD_MULTIPLIER = 1.1f;
-    private static readonly float SMALL_DELTAV = 1e-3f;
-    private static readonly float PUSH_SIDEWARD_STRENGTH = 1.0f;
 
     public enum FacingDirectionType
     {
@@ -102,7 +99,7 @@ public abstract class Character : MonoEventReactingBehaviour
     protected virtual void FixedUpdate()
     {
         _groundState = _groundContactManager.GetGroundState();
-        _pilingContactManager?.SetSnapPositionRecomputeThreshold(MoveSpeed * Time.fixedDeltaTime * PILING_SNAP_POSITION_RECOMPUTE_THRESHOLD_MULTIPLIER);
+        _pilingContactManager?.SetSnapPositionResetDistance(PilingSnapResetDistance);
         _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.TryToStick);
     }
 
@@ -118,6 +115,8 @@ public abstract class Character : MonoEventReactingBehaviour
         _actionConfiguration._jumpVelocityDampingFactor;
     protected virtual float PushForceStrength => _actionConfiguration._pushForceStrength;
     protected virtual float PushVelocityScale => _actionConfiguration._pushVelocityScale;
+    protected virtual float PilingSnapStrength => _actionConfiguration._pilingSnapStrength;
+    protected virtual float PilingSnapResetDistance => _actionConfiguration._pilingSnapResetDistance;
 
     protected FacingDirectionType FacingDirection
     {
@@ -177,11 +176,11 @@ public abstract class Character : MonoEventReactingBehaviour
         float tangentForce = forceMagnitude * Mathf.Sign(tangentVelocityDifference);
 
         // 入力方向による制限
-        if (horizontalDirection.x * tangentForce <= 0f)
+        if (horizontalDirection.x * tangentForce <= 1e-3f)
             tangentForce = 0f;
 
         // 静止時の滑り落ちに対する補正
-        if (Mathf.Approximately(horizontalDirection.x, 0f) && gt * tangentVelocityDifference < 0f)
+        if (Mathf.Approximately(horizontalDirection.x, 0f) && gt * tangentVelocityDifference < -1e-3f)
         {
             float slopeForce = CurrentGroundState.Friction * _rigidBody.mass * loadScale * gn;
             tangentForce -= slopeForce * Mathf.Sign(gt);
@@ -190,6 +189,23 @@ public abstract class Character : MonoEventReactingBehaviour
         // 元空間に戻す
         Vector2 tangentForceVector = new Vector2(tangentForce, 0f);
         Vector2 force = _AlignToGround(tangentForceVector);
+
+        // 移動中はスナップしない
+        if (Mathf.Approximately(horizontalDirection.x, 0f))
+        {            
+            // 他プレイヤの上に乗っている時のスナップ
+            if (_pilingContactManager?.IsOnLowerPilees() ?? false)
+            {
+                var snapOffset = _pilingContactManager.ComputePileeSnapOffset();
+                var snapDeltaV = snapOffset / Time.fixedDeltaTime;
+                var snapImpulse = _rigidBody.mass * loadScale * snapDeltaV * PilingSnapStrength;
+                force += snapImpulse / Time.fixedDeltaTime;
+            }
+        }
+        else
+        {
+            _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.RecomputeAlways);
+        }
 
         // 力を適用
         _rigidBody.AddForce(force, ForceMode2D.Force);

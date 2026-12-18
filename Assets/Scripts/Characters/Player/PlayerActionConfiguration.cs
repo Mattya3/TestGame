@@ -20,4 +20,10 @@ public class PlayerActionConfiguration : ScriptableObject
 
     [SerializeField, Range(0f, 1f)]
     public float _pushVelocityScale = 0.5f;
+
+    [SerializeField, Range(0f, 1f)]
+    public float _pilingSnapStrength = 0.5f;
+
+    [SerializeField, Min(0f)]
+    public float _pilingSnapResetDistance = 0.05f;
 }

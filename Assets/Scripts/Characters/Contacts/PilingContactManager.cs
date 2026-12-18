@@ -6,7 +6,7 @@ using static Constants;
 [DefaultExecutionOrder(-100)]
 public class PilingContactManager : ContactManagerBase
 {
-    private static readonly float DEFAULT_SNAP_POSITION_RECOMPUTE_THRESHOULD = 0.05f;
+    private static readonly float DEFAULT_SNAP_POSITION_RESET_DISTANCE = 0.05f;
     private static readonly int MAX_RECURSION_COUNT = 5;
 
     public enum SnapPositionUpdateMode
@@ -30,7 +30,7 @@ public class PilingContactManager : ContactManagerBase
         {
             var currentRelativePosition = self.Rigidbody.position - _target.Rigidbody.position;
             var difference = currentRelativePosition - _relativeSnapPosition;
-            if (difference.magnitude < self._snapPositionRecomputeThreshold)
+            if (difference.magnitude < self._snapPositionResetDistance)
                 return;
 
             _relativeSnapPosition = currentRelativePosition;
@@ -59,7 +59,7 @@ public class PilingContactManager : ContactManagerBase
     private Collider2D _headCollider;
 
     private int _targetLayerMask = 0;
-    private float _snapPositionRecomputeThreshold = DEFAULT_SNAP_POSITION_RECOMPUTE_THRESHOULD;
+    private float _snapPositionResetDistance = DEFAULT_SNAP_POSITION_RESET_DISTANCE;
     private SnapPositionUpdateMode _snapPositionUpdateMode = SnapPositionUpdateMode.TryToStick;
     private Dictionary<Rigidbody2D, ContactPoint2D> _uniqueContactPoints = new();
     private Dictionary<Rigidbody2D, ContactPoint2D> _oldUniqueContactPoints = new();
@@ -186,9 +186,9 @@ public class PilingContactManager : ContactManagerBase
         _snapPositionUpdateMode = mode;
     }
 
-    public void SetSnapPositionRecomputeThreshold(float threshold)
+    public void SetSnapPositionResetDistance(float distance)
     {
-        _snapPositionRecomputeThreshold = threshold;
+        _snapPositionResetDistance = distance;
     }
 
     public float SumMasses(int recursionCount = 0)
