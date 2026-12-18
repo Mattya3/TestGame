@@ -33,6 +33,11 @@ public partial class Player
         {
             return _player.CurrentGroundState.IsSupported;
         }
+
+        bool IPlayerStateContext.IsSupportedFromFeet()
+        {
+            return _player.CurrentGroundState.IsSupportedFromFeet;
+        }
         
         bool IPlayerStateContext.IsOnRegularFlatGround()
         {
