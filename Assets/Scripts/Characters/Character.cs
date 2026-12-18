@@ -29,7 +29,6 @@ public abstract class Character : MonoEventReactingBehaviour
     private SideContactManager _sideContactManager;
 
     private Rigidbody2D _rigidBody;
-    private Rigidbody2DExtension _rigidBodyExtension;
     private Collider2D[] _colliders;
     private AnimationTransitions _animationTransitions;
     private CharacterEffectsPlayer _effectsPlayer;
@@ -42,7 +41,6 @@ public abstract class Character : MonoEventReactingBehaviour
     protected virtual void Awake()
     {
         _rigidBody = GetComponent<Rigidbody2D>();
-        _rigidBodyExtension = GetComponent<Rigidbody2DExtension>();
         _effectsPlayer = GetComponent<CharacterEffectsPlayer>();
         _animationTransitions = GetComponent<AnimationTransitions>();
 
@@ -215,107 +213,6 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 reactionForcePerContact = -force / groundContacts.Count;
         foreach (var contact in groundContacts)
             contact.AddForce(reactionForcePerContact);
-
-        // float staticFriction = CurrentGroundState.StaticFriction;
-        // float velocityResponse = CurrentGroundState.VelocityResponse;
-
-        // bool isTouchingLeftSide = _sideContactManager?.IsTouchingLeftSide ?? false;
-        // bool isTouchingRightSide = _sideContactManager?.IsTouchingRightSide ?? false;
-        // bool isTouchingAgainstGoingDirection = (horizontalDirection.x > 0f && isTouchingRightSide) || (horizontalDirection.x < 0f && isTouchingLeftSide);
-        // bool isPushedFromAnySide = _sideContactManager?.IsPushedFromAnySide ?? false;
-        // bool isPushedWhenIdle = Mathf.Approximately(horizontalDirection.x, 0f) && isPushedFromAnySide;
-        // bool isPushableLeftward = _sideContactManager?.IsPushableLeftward ?? false;
-        // bool isPushableRightward = _sideContactManager?.IsPushableRightward ?? false;
-        // bool isPushableTowardGoingDirection = (horizontalDirection.x > 0f && isPushableRightward) || (horizontalDirection.x < 0f && isPushableLeftward);
-
-        // // 計算対象
-        // Vector2 deltaV = Vector2.zero;
-        // Vector2 alignedCompensationDeltaV = Vector2.zero;
-
-        // // 他のPilling対象に乗っているかで分岐
-        // if (_pilingContactManager?.IsOnLowerPilees() ?? false)
-        // {
-        //     // 速度制御
-        //     Vector2 targetTangentVelocity = expectedGroundTangentVelocity;
-        //     Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
-        //     deltaV = targetTangentVelocity - currentTangentVelocity;
-
-        //     // 進行を妨げる方向からの押し出しがある場合はスナップを無効化
-        //     bool isSnapDisabled = (isTouchingAgainstGoingDirection || isPushedWhenIdle) && !isPushableTowardGoingDirection;
-        //     if (isSnapDisabled)
-        //     {
-        //         // 次のフレームでスナップしない
-        //         _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.RecomputeAlways);
-
-        //         // 微少量の速度変化を与えて抗力を発生させる
-        //         deltaV += horizontalDirection * SMALL_DELTAV;
-        //     }
-        //     else
-        //     {
-        //         // 乗った対象へのスナップ位置を更新
-        //         // 対象の velocity response は1として扱う
-        //         Vector2 expectedMovement = horizontalDirection * MoveSpeed * Time.fixedDeltaTime;
-        //         _pilingContactManager?.ShiftPileeSnapPosition(expectedMovement);                
-
-        //         // 乗った対象へのスナップ項
-        //         var pileeSnapOffset = _pilingContactManager.ComputePileeSnapOffset();
-        //         var tangentPileeSnapOffset = _ToGroundTangentSpace(pileeSnapOffset);
-
-        //         // 速度変化をスナップ項で補正
-        //         deltaV += tangentPileeSnapOffset / Time.fixedDeltaTime;
-        //     }
-        // }
-        // else
-        // {
-        //     // 速度制御
-        //     Vector2 targetTangentVelocity = horizontalDirection * MoveSpeed + expectedGroundTangentVelocity;
-        //     Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
-        //     deltaV = targetTangentVelocity - currentTangentVelocity;
-            
-        //     // 重力加速度を地面の接線・法線空間に変換
-        //     Vector2 gravity = Physics2D.gravity * _rigidBody.gravityScale;
-        //     Vector2 tangentGravity = _ToGroundTangentSpace(gravity);
-        //     Vector2 tangentDown = tangentGravity.normalized;
-
-        //     // 接線方向の重力加速度と，地面に押し付ける方向の重力加速度
-        //     // 接線空間のY軸が地面の外向き法線であることを想定
-        //     float gt = tangentGravity.x;
-        //     float gn = Mathf.Max(0f, -tangentGravity.y);
-
-        //     // 傾斜による滑り落ちを打ち消すための加速度
-        //     float maxFrictionAcceleration = staticFriction * gn;
-        //     float gravityCompensationAcceleration = -Mathf.Clamp(
-        //         gt,
-        //         -maxFrictionAcceleration,
-        //         maxFrictionAcceleration
-        //     );
-
-        //     // 傾斜による相殺分
-        //     float loadScale = _pilingContactManager?.ComputeLoadScale() ?? 1f;
-        //     float additionalLoad = loadScale - 1f;
-        //     float compensationDeltaVX = gravityCompensationAcceleration * Time.fixedDeltaTime;
-        //     float contactAccel = deltaV.x * velocityResponse * tangentDown.x * tangentDown.x / Time.fixedDeltaTime;
-        //     bool hasPositiveResistance = (gt < 0f && contactAccel > gt) || (gt >= 0f && contactAccel < gt);
-        //     if (additionalLoad > 0f && hasPositiveResistance)
-        //         compensationDeltaVX += (gravityCompensationAcceleration + contactAccel) * Time.fixedDeltaTime * additionalLoad;
-        //     Vector2 compensationDeltaV = new Vector2(compensationDeltaVX, 0f);
-        //     alignedCompensationDeltaV = _AlignToGround(compensationDeltaV);
-        // }
-
-        // // 目標加速の項
-        // float smoothedDeltaVX = deltaV.x * velocityResponse;
-        // Vector2 smoothedDeltaV = new Vector2(smoothedDeltaVX, 0f);
-        // var alignedSmoothedDeltaV = _AlignToGround(smoothedDeltaV);
-
-        // // 加速方向に接触がある場合は，加速項を補完項に回す
-        // if (isTouchingAgainstGoingDirection)
-        // {
-        //     alignedCompensationDeltaV += alignedSmoothedDeltaV;
-        //     alignedSmoothedDeltaV = Vector2.zero;
-        // }
-
-        // // 適用
-        // _AccelerateRigidbody(alignedSmoothedDeltaV, alignedCompensationDeltaV);
     }
 
     protected void ApplyMovementAirborne(Vector2 direction)
@@ -325,7 +222,7 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 deltaV = targetVelocity - currentVelocity;
         Vector2 adjustedDeltaV = deltaV * AirControlFactor;
 
-        _AccelerateRigidbody(new Vector2(adjustedDeltaV.x, 0));
+        _rigidBody.AddForce(new Vector2(adjustedDeltaV.x * _rigidBody.mass, 0), ForceMode2D.Impulse);
     }
 
     protected void ApplyJump()
@@ -423,14 +320,6 @@ public abstract class Character : MonoEventReactingBehaviour
     protected Vector2 CurrentLinearVelocity => _rigidBody.linearVelocity;
 
     protected GroundContactManager.GroundState CurrentGroundState => _groundState;
-
-    private void _AccelerateRigidbody(Vector2 deltaVelocity, Vector2 compensation = default)
-    {
-        if (_rigidBodyExtension != null)
-            _rigidBodyExtension.Accelerate(deltaVelocity, compensation);
-        else
-            _rigidBody.AddForce((deltaVelocity + compensation) * _rigidBody.mass, ForceMode2D.Impulse);
-    }
 
     private Vector2 _ToGroundTangentSpace(Vector2 direction)
     {
