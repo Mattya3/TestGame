@@ -29,9 +29,9 @@ public class GroundState : PlayableState
 
     public override string GetAnimationName()
     {
-        // 足元が通常の平地でない場合は落下アニメーションにする
+        // 足元が通常の平地でない場合は不安定アニメーションにする
         if (!Context.IsOnRegularFlatGround())
-            return "AirDown";
+            return "OnUnstableGround";
 
         return Mathf.Approximately(Context.CurrentInputDirection.x, 0) ? "Idle" : "Run";
     }
