@@ -6,57 +6,21 @@ using static Constants;
 [DefaultExecutionOrder(-100)]
 public class PilingContactManager : ContactManagerBase
 {
-    private static readonly float DEFAULT_SNAP_POSITION_RESET_DISTANCE = 0.05f;
-    private static readonly float DEFAULT_PILING_SNAP_DAMPING_FACTOR = 0.5f;
     private static readonly int MAX_RECURSION_COUNT = 5;
-    private static readonly float DISCARD_OLD_TARGET_TIME = 0.05f;
-
-    public enum SnapPositionUpdateMode
-    {
-        RecomputeAlways,
-        TryToStick,
-    }
 
     private class PilingTarget
     {
         private PilingContactManager _target;
-        private Vector2 _relativeSnapPosition;
 
-        public PilingTarget(PilingContactManager target, PilingContactManager self, PilingTarget oldTarget = null)
+        public PilingTarget(PilingContactManager target)
         {
             _target = target;
-            _relativeSnapPosition = self.Rigidbody.position - target.Rigidbody.position;
-
-            if (oldTarget != null)
-            {
-                var difference = _relativeSnapPosition - oldTarget._relativeSnapPosition;
-                if (difference.magnitude < self._snapPositionResetDistance)
-                    _relativeSnapPosition = oldTarget._relativeSnapPosition;
-            }
-        }
-
-        public void UpdateSnapPosition(PilingContactManager self)
-        {
-            var currentRelativePosition = self.Rigidbody.position - _target.Rigidbody.position;
-            var difference = currentRelativePosition - _relativeSnapPosition;
-            if (difference.magnitude < self._snapPositionResetDistance)
-                _relativeSnapPosition += difference * self._pilingSnapDampingFactor;
-            else
-                _relativeSnapPosition = currentRelativePosition;
-        }
-
-        public void ForceRecomputeSnapPosition(PilingContactManager self)
-        {
-            _relativeSnapPosition = self.Rigidbody.position - _target.Rigidbody.position;
         }
 
         public void UnregisterPilee(PilingContactManager pilee) => _target._UnregisterPilee(pilee);
+        
         public float SumMasses(int recursion) => _target.SumMasses(recursion);
-        public Vector2 ComputeSnapOffset(PilingContactManager self)
-        {
-            var selfPositionGoal = _target.Rigidbody.position + _relativeSnapPosition;
-            return selfPositionGoal - self.Rigidbody.position;
-        }
+        
         public void AddResistanceForce(Vector2 force, Rigidbody2D rigidbody)
         {
             if (_target.Rigidbody == rigidbody)
@@ -64,41 +28,14 @@ public class PilingContactManager : ContactManagerBase
         }
     }
 
-    private class OldPilingTargetCache
-    {
-        private PilingTarget _target;
-        private float _elapsedTime;
-
-        public OldPilingTargetCache(PilingTarget target)
-        {
-            _target = target;
-            _elapsedTime = 0f;
-        }
-
-        public void UpdateElapsedTime(float deltaTime)
-        {
-            _elapsedTime += deltaTime;
-        }
-        public bool ShouldDiscard => _elapsedTime > DISCARD_OLD_TARGET_TIME;
-        public PilingTarget Target => _target;
-    }
-
     [SerializeField]
     private Collider2D _headCollider;
 
-    [SerializeField, Min(0f)]
-    private float _snapPositionResetDistance = DEFAULT_SNAP_POSITION_RESET_DISTANCE;
-
-    [SerializeField, Range(0f, 1f)]
-    private float _pilingSnapDampingFactor = DEFAULT_PILING_SNAP_DAMPING_FACTOR;
-
     private int _targetLayerMask = 0;
-    private SnapPositionUpdateMode _snapPositionUpdateMode = SnapPositionUpdateMode.TryToStick;
     private Dictionary<Rigidbody2D, ContactPoint2D> _uniqueContactPoints = new();
     private Dictionary<Rigidbody2D, ContactPoint2D> _oldUniqueContactPoints = new();
     private Dictionary<PilingContactManager, PilingTarget> _upperPilers = new();
     private Dictionary<PilingContactManager, PilingTarget> _lowerPilees = new();
-    private Dictionary<PilingContactManager, OldPilingTargetCache> _oldPilingTargets = new();
     private Vector2 _resistanceForce;
 
     private void Awake()
@@ -112,18 +49,7 @@ public class PilingContactManager : ContactManagerBase
     private void FixedUpdate()
     {
         _ResetResistanceForce();
-        _UpdateOldPilingTargets(Time.fixedDeltaTime);
         _UpdateContactReferences();
-
-        switch (_snapPositionUpdateMode)
-        {
-            case SnapPositionUpdateMode.RecomputeAlways:
-                _ForceRecomputeSnapPositions();
-                break;
-            case SnapPositionUpdateMode.TryToStick:
-                _UpdateSnapPositions();
-                break;
-        }
     }
 
     private void _UpdateContactReferences()
@@ -202,45 +128,8 @@ public class PilingContactManager : ContactManagerBase
             var targetObject = targetRigidbody.gameObject;
             var piler = targetObject.GetComponentInChildren<PilingContactManager>();
             piler._RegisterPilee(this);
-            _upperPilers.Add(piler, new PilingTarget(piler, this));
+            _upperPilers.Add(piler, new PilingTarget(piler));
         }
-    }
-
-    private void _UpdateSnapPositions()
-    {
-        foreach (var target in _lowerPilees)
-            target.Value.UpdateSnapPosition(this);
-    }
-
-    private void _ForceRecomputeSnapPositions()
-    {
-        foreach (var target in _lowerPilees)
-            target.Value.ForceRecomputeSnapPosition(this);
-    }
-
-    private void _UpdateOldPilingTargets(float deltaTime)
-    {
-        foreach (var kvp in _oldPilingTargets)
-            kvp.Value.UpdateElapsedTime(deltaTime);
-
-        _DiscardExpiredOldPilingTargets();
-    }
-    
-    private void _DiscardExpiredOldPilingTargets()
-    {
-        var keysToRemove = new List<PilingContactManager>();
-        foreach (var kvp in _oldPilingTargets)
-        {
-            if (kvp.Value.ShouldDiscard)
-                keysToRemove.Add(kvp.Key);
-        }
-        foreach (var key in keysToRemove)
-            _oldPilingTargets.Remove(key);
-    }
-
-    public void SetSnapPositionUpdateMode(SnapPositionUpdateMode mode)
-    {
-        _snapPositionUpdateMode = mode;
     }
 
     public float SumMasses(int recursionCount = 0)
@@ -257,28 +146,6 @@ public class PilingContactManager : ContactManagerBase
     public float ComputeLoadScale()
     {
         return SumMasses() / Rigidbody.mass;
-    }
-
-    public Vector2 ComputePileeSnapOffset()
-    {
-        if (_lowerPilees.Count == 0)
-            return Vector2.zero;
-
-        Vector2 shortestSnapOffset = Vector2.positiveInfinity;
-        foreach(var target in _lowerPilees)
-        {
-            var snapOffset = target.Value.ComputeSnapOffset(this);
-            if (snapOffset.magnitude > shortestSnapOffset.magnitude)
-                continue;
-
-            shortestSnapOffset = snapOffset;
-        }
-        return shortestSnapOffset;
-    }
-
-    public bool IsOnLowerPilees()
-    {
-        return _lowerPilees.Count > 0;
     }
 
     public Vector2 GetResistanceForce()
@@ -310,17 +177,12 @@ public class PilingContactManager : ContactManagerBase
     {
         if (_lowerPilees.ContainsKey(pilee))
             return;
-
-        PilingTarget oldTarget = null;
-        if (_oldPilingTargets.ContainsKey(pilee))
-            oldTarget = _oldPilingTargets[pilee].Target;
-        _lowerPilees.Add(pilee, new PilingTarget(pilee, this, oldTarget));
+        _lowerPilees.Add(pilee, new PilingTarget(pilee));
     }
 
     private void _UnregisterPilee(PilingContactManager pilee)
     {
         if (_lowerPilees.ContainsKey(pilee))
-            _oldPilingTargets[pilee] = new OldPilingTargetCache(_lowerPilees[pilee]);
-        _lowerPilees.Remove(pilee);
+            _lowerPilees.Remove(pilee);
     }
 }
