@@ -144,7 +144,6 @@ public abstract class Character : MonoEventReactingBehaviour
 
         // 地面の接線方向の速度
         Vector2 groundVelocity = CurrentGroundState.Velocity;
-        Vector2 groundNormal = CurrentGroundState.Normal;
         float groundFriction = CurrentGroundState.Friction;
         var groundTangentVelocity = _ToGroundTangentSpace(groundVelocity);
 
