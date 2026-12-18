@@ -119,6 +119,7 @@ public abstract class Character : MonoEventReactingBehaviour
     protected virtual float PushVelocityScale => _actionConfiguration._pushVelocityScale;
     protected virtual float PilingSnapStrength => _actionConfiguration._pilingSnapStrength;
     protected virtual float PilingSnapEnableDelayTime => _actionConfiguration._pilingSnapEnableDelayTime;
+    protected virtual float ResistanceForceLimitScale => _actionConfiguration._resistanceForceLimitScale;
 
     protected FacingDirectionType FacingDirection
     {
@@ -227,7 +228,7 @@ public abstract class Character : MonoEventReactingBehaviour
         // 上から受けた反作用に踏ん張る力
         if (_pilingContactManager != null)
         {
-            var maxResistanceForce = groundFriction * _rigidBody.mass * gn * loadScale;
+            var maxResistanceForce = groundFriction * _rigidBody.mass * gn * loadScale * ResistanceForceLimitScale;
             var resistanceForce = _pilingContactManager.GetResistanceForce();
             var tangentResistanceForce = _ToGroundTangentSpace(resistanceForce);
             var clampedTangentResistanceForce = Vector2.ClampMagnitude(new Vector2(tangentResistanceForce.x, 0f), maxResistanceForce);

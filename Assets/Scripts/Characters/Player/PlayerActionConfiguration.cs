@@ -26,4 +26,7 @@ public class PlayerActionConfiguration : ScriptableObject
 
     [SerializeField, Min(0f)]
     public float _pilingSnapEnableDelayTime = 0.1f;
+
+    [SerializeField, Min(0f)]
+    public float _resistanceForceLimitScale = 1f;
 }
