@@ -45,6 +45,9 @@ public class GroundContactManager : ContactManagerBase
                 return;
             _rigidbody.AddForceAtPosition(force, _point);
         }
+
+        public Rigidbody2D Rigidbody => _rigidbody;
+        public bool HasRigidbody => _rigidbody != null;
     }
 
     public struct GroundState

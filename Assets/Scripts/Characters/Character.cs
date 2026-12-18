@@ -145,8 +145,16 @@ public abstract class Character : MonoEventReactingBehaviour
         var horizontalDirection = new Vector2(direction.x, 0f);
         float targetSpeedScale = 1f;
 
+        // 入力判定
+        bool isStopping = Mathf.Approximately(horizontalDirection.x, 0f);
+        bool isMoving = !isStopping;
+        bool isMovingRight = isMoving && horizontalDirection.x > 0f;
+        bool isMovingLeft = isMoving && horizontalDirection.x < 0f;
+
         // 地面の接線方向の速度
         Vector2 groundVelocity = CurrentGroundState.Velocity;
+        Vector2 groundNormal = CurrentGroundState.Normal;
+        float groundFriction = CurrentGroundState.Friction;
         var groundTangentVelocity = _ToGroundTangentSpace(groundVelocity);
 
         // 重力加速度を地面の接線・法線空間に変換
@@ -161,7 +169,7 @@ public abstract class Character : MonoEventReactingBehaviour
         // 進行方向に押そうとしているかどうかを判定
         bool isTouchingLeftSide = _sideContactManager?.IsTouchingLeftSide ?? false;
         bool isTouchingRightSide = _sideContactManager?.IsTouchingRightSide ?? false;
-        bool isTouchingAgainstGoingDirection = (horizontalDirection.x > 0f && isTouchingRightSide) || (horizontalDirection.x < 0f && isTouchingLeftSide);
+        bool isTouchingAgainstGoingDirection = (isMovingRight && isTouchingRightSide) || (isMovingLeft && isTouchingLeftSide);
         float pushFactor = isTouchingAgainstGoingDirection ? PushForceStrength : 1f;
         if (isTouchingAgainstGoingDirection)
             targetSpeedScale *= PushVelocityScale;
@@ -171,7 +179,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
         // 加速力
         float forceScale = Mathf.Max(pushFactor, loadScale);
-        float forceMagnitude = CurrentGroundState.Friction * _rigidBody.mass * gn * (forceScale + loadScale); // 直後の摩擦による減速を打ち消すために+loadScale
+        float forceMagnitude = groundFriction * _rigidBody.mass * gn * (forceScale + loadScale); // 直後の摩擦による減速を打ち消すために+loadScale
 
         // 目標速度への加速力
         float desiredTangentVelocity = horizontalDirection.x * MoveSpeed * targetSpeedScale + groundTangentVelocity.x;
@@ -184,9 +192,9 @@ public abstract class Character : MonoEventReactingBehaviour
             tangentForce = 0f;
 
         // 静止時の滑り落ちに対する補正
-        if (Mathf.Approximately(horizontalDirection.x, 0f) && gt * tangentVelocityDifference < -1e-3f)
+        if (isStopping && gt * tangentVelocityDifference < -1e-3f)
         {
-            float slopeForce = CurrentGroundState.Friction * _rigidBody.mass * loadScale * gn;
+            float slopeForce = groundFriction * _rigidBody.mass * loadScale * gn;
             tangentForce -= slopeForce * Mathf.Sign(gt);
         }
 
@@ -195,7 +203,7 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 force = _AlignToGround(tangentForceVector);
 
         // スナップカウンター更新
-        if (!Mathf.Approximately(horizontalDirection.x, 0f))
+        if (isMoving)
             _pilingSnapEnableCounter = PilingSnapEnableDelayTime;
 
         // 他プレイヤの上に乗っている時のスナップ
@@ -208,13 +216,25 @@ public abstract class Character : MonoEventReactingBehaviour
                 var snapOffset = _pilingContactManager.ComputePileeSnapOffset();
                 var snapDeltaV = snapOffset / Time.fixedDeltaTime;
                 var snapImpulse = _rigidBody.mass * loadScale * snapDeltaV * PilingSnapStrength;
-                force += snapImpulse / Time.fixedDeltaTime;
+                var alignedSnapImpulse = snapImpulse - Vector2.Dot(snapImpulse, groundNormal) * groundNormal;
+                force += alignedSnapImpulse / Time.fixedDeltaTime;
             }
             else
             {
                 // 移動中はスナップしない
                 _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.RecomputeAlways);
             }
+        }
+
+        // 上から受けた反作用に踏ん張る力
+        if (_pilingContactManager != null)
+        {
+            var maxResistanceForce = groundFriction * _rigidBody.mass * gn * loadScale;
+            var resistanceForce = _pilingContactManager.GetResistanceForce();
+            var tangentResistanceForce = _ToGroundTangentSpace(resistanceForce);
+            var clampedTangentResistanceForce = Vector2.ClampMagnitude(new Vector2(tangentResistanceForce.x, 0f), maxResistanceForce);
+            var alignedResistanceForce = _AlignToGround(clampedTangentResistanceForce);
+            force += alignedResistanceForce;
         }
 
         // 力を適用
@@ -224,7 +244,10 @@ public abstract class Character : MonoEventReactingBehaviour
         var groundContacts = CurrentGroundState.GroundContacts;
         Vector2 reactionForcePerContact = -force / groundContacts.Count;
         foreach (var contact in groundContacts)
+        {
             contact.AddForce(reactionForcePerContact);
+            _pilingContactManager?.AddResistanceForceToLowerPilees(-reactionForcePerContact, contact.Rigidbody);
+        }
     }
 
     protected void ApplyMovementAirborne(Vector2 direction)

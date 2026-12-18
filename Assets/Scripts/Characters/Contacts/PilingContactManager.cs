@@ -39,9 +39,14 @@ public class PilingContactManager : ContactManagerBase
             var currentRelativePosition = self.Rigidbody.position - _target.Rigidbody.position;
             var difference = currentRelativePosition - _relativeSnapPosition;
             if (difference.magnitude < self._snapPositionResetDistance)
-                return;
+            {
+                _relativeSnapPosition += difference * 0.5f;
+            }
+            else
+            {
+                _relativeSnapPosition = currentRelativePosition;
+            }
 
-            _relativeSnapPosition = currentRelativePosition;
         }
 
         public void ForceRecomputeSnapPosition(PilingContactManager self)
@@ -55,6 +60,11 @@ public class PilingContactManager : ContactManagerBase
         {
             var selfPositionGoal = _target.Rigidbody.position + _relativeSnapPosition;
             return selfPositionGoal - self.Rigidbody.position;
+        }
+        public void AddResistanceForce(Vector2 force, Rigidbody2D rigidbody)
+        {
+            if (_target.Rigidbody == rigidbody)
+                _target._resistanceForce += force;
         }
     }
 
@@ -88,6 +98,7 @@ public class PilingContactManager : ContactManagerBase
     private Dictionary<PilingContactManager, PilingTarget> _upperPilers = new();
     private Dictionary<PilingContactManager, PilingTarget> _lowerPilees = new();
     private Dictionary<PilingContactManager, OldPilingTargetCache> _oldPilingTargets = new();
+    private Vector2 _resistanceForce;
 
     private void Awake()
     {
@@ -99,6 +110,7 @@ public class PilingContactManager : ContactManagerBase
 
     private void FixedUpdate()
     {
+        _ResetResistanceForce();
         _UpdateOldPilingTargets(Time.fixedDeltaTime);
         _UpdateContactReferences();
 
@@ -271,6 +283,22 @@ public class PilingContactManager : ContactManagerBase
     public bool IsOnLowerPilees()
     {
         return _lowerPilees.Count > 0;
+    }
+
+    public Vector2 GetResistanceForce()
+    {
+        return _resistanceForce;
+    }
+
+    public void AddResistanceForceToLowerPilees(Vector2 force, Rigidbody2D rigidbody)
+    {
+        foreach (var pilee in _lowerPilees)
+            pilee.Value.AddResistanceForce(force, rigidbody);
+    }
+
+    private void _ResetResistanceForce()
+    {
+        _resistanceForce = Vector2.zero;
     }
 
     private void _ResetUpperContacts()
