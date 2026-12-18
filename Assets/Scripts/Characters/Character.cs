@@ -35,6 +35,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     private FacingDirectionType _facingDirection = FacingDirectionType.Right;
     private GroundContactManager.GroundState _groundState;
+    private float _pilingSnapEnableCounter = 0f;
 
     private bool _isInitialized = false;
 
@@ -97,8 +98,12 @@ public abstract class Character : MonoEventReactingBehaviour
     protected virtual void FixedUpdate()
     {
         _groundState = _groundContactManager.GetGroundState();
+
         _pilingContactManager?.SetSnapPositionResetDistance(PilingSnapResetDistance);
         _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.TryToStick);
+        _pilingSnapEnableCounter -= Time.fixedDeltaTime;
+        if (_pilingSnapEnableCounter < 0f)
+            _pilingSnapEnableCounter = 0f;
     }
 
     protected virtual string GetAnimationName()
@@ -115,6 +120,7 @@ public abstract class Character : MonoEventReactingBehaviour
     protected virtual float PushVelocityScale => _actionConfiguration._pushVelocityScale;
     protected virtual float PilingSnapStrength => _actionConfiguration._pilingSnapStrength;
     protected virtual float PilingSnapResetDistance => _actionConfiguration._pilingSnapResetDistance;
+    protected virtual float PilingSnapEnableDelayTime => _actionConfiguration._pilingSnapEnableDelayTime;
 
     protected FacingDirectionType FacingDirection
     {
@@ -188,20 +194,23 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 tangentForceVector = new Vector2(tangentForce, 0f);
         Vector2 force = _AlignToGround(tangentForceVector);
 
-        // 移動中はスナップしない
-        if (Mathf.Approximately(horizontalDirection.x, 0f))
+        // スナップカウンター更新
+        if (!Mathf.Approximately(horizontalDirection.x, 0f))
+            _pilingSnapEnableCounter = PilingSnapEnableDelayTime;
+
+        // 他プレイヤの上に乗っている時のスナップ
+        bool isSnapEnabled = Mathf.Approximately(_pilingSnapEnableCounter, 0f);
+        bool isOnLowerPilees = _pilingContactManager?.IsOnLowerPilees() ?? false;
+        if (isSnapEnabled && isOnLowerPilees)
         {            
-            // 他プレイヤの上に乗っている時のスナップ
-            if (_pilingContactManager?.IsOnLowerPilees() ?? false)
-            {
-                var snapOffset = _pilingContactManager.ComputePileeSnapOffset();
-                var snapDeltaV = snapOffset / Time.fixedDeltaTime;
-                var snapImpulse = _rigidBody.mass * loadScale * snapDeltaV * PilingSnapStrength;
-                force += snapImpulse / Time.fixedDeltaTime;
-            }
+            var snapOffset = _pilingContactManager.ComputePileeSnapOffset();
+            var snapDeltaV = snapOffset / Time.fixedDeltaTime;
+            var snapImpulse = _rigidBody.mass * loadScale * snapDeltaV * PilingSnapStrength;
+            force += snapImpulse / Time.fixedDeltaTime;
         }
         else
         {
+            // 移動中はスナップしない
             _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.RecomputeAlways);
         }
 
