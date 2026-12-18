@@ -194,6 +194,12 @@ public abstract class Character : MonoEventReactingBehaviour
         // 力を適用
         _rigidBody.AddForce(force, ForceMode2D.Force);
 
+        // 反作用を適用
+        var groundContacts = CurrentGroundState.GroundContacts;
+        Vector2 reactionForcePerContact = -force / groundContacts.Count;
+        foreach (var contact in groundContacts)
+            contact.AddForce(reactionForcePerContact);
+
         // float staticFriction = CurrentGroundState.StaticFriction;
         // float velocityResponse = CurrentGroundState.VelocityResponse;
 
