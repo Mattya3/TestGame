@@ -49,11 +49,6 @@ public class PilingContactManager : ContactManagerBase
             _relativeSnapPosition = self.Rigidbody.position - _target.Rigidbody.position;
         }
 
-        public void ShiftSnapPosition(Vector2 shift)
-        {
-            _relativeSnapPosition += shift;
-        }
-
         public void UnregisterPilee(PilingContactManager pilee) => _target._UnregisterPilee(pilee);
         public float SumMasses(int recursion) => _target.SumMasses(recursion);
         public Vector2 ComputeSnapOffset(PilingContactManager self)
@@ -271,12 +266,6 @@ public class PilingContactManager : ContactManagerBase
             shortestSnapOffset = snapOffset;
         }
         return shortestSnapOffset;
-    }
-
-    public void ShiftPileeSnapPosition(Vector2 shift)
-    {
-        foreach (var target in _lowerPilees)
-            target.Value.ShiftSnapPosition(shift);
     }
 
     public bool IsOnLowerPilees()

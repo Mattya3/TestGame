@@ -201,17 +201,20 @@ public abstract class Character : MonoEventReactingBehaviour
         // 他プレイヤの上に乗っている時のスナップ
         bool isSnapEnabled = Mathf.Approximately(_pilingSnapEnableCounter, 0f);
         bool isOnLowerPilees = _pilingContactManager?.IsOnLowerPilees() ?? false;
-        if (isSnapEnabled && isOnLowerPilees)
-        {            
-            var snapOffset = _pilingContactManager.ComputePileeSnapOffset();
-            var snapDeltaV = snapOffset / Time.fixedDeltaTime;
-            var snapImpulse = _rigidBody.mass * loadScale * snapDeltaV * PilingSnapStrength;
-            force += snapImpulse / Time.fixedDeltaTime;
-        }
-        else
+        if (isOnLowerPilees)
         {
-            // 移動中はスナップしない
-            _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.RecomputeAlways);
+            if (isSnapEnabled)
+            {            
+                var snapOffset = _pilingContactManager.ComputePileeSnapOffset();
+                var snapDeltaV = snapOffset / Time.fixedDeltaTime;
+                var snapImpulse = _rigidBody.mass * loadScale * snapDeltaV * PilingSnapStrength;
+                force += snapImpulse / Time.fixedDeltaTime;
+            }
+            else
+            {
+                // 移動中はスナップしない
+                _pilingContactManager?.SetSnapPositionUpdateMode(PilingContactManager.SnapPositionUpdateMode.RecomputeAlways);
+            }
         }
 
         // 力を適用
