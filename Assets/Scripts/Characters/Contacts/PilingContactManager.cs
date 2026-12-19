@@ -31,25 +31,42 @@ public class PilingContactManager : ContactManagerBase
     [SerializeField]
     private Collider2D _headCollider;
 
-    private int _targetLayerMask = 0;
+    [SerializeField]
+    private RelativeJoint2D _pilingSnapJoint;
+
+    [SerializeField, Min(0f)]
+    private float _snapActivationVelocityDifference = 1e-2f;
+
+    private int _upperPilerTargetLayerMask = 0;
+    private int _lowerPileeTargetLayerMask = 0;
     private Dictionary<Rigidbody2D, ContactPoint2D> _uniqueContactPoints = new();
     private Dictionary<Rigidbody2D, ContactPoint2D> _oldUniqueContactPoints = new();
     private Dictionary<PilingContactManager, PilingTarget> _upperPilers = new();
     private Dictionary<PilingContactManager, PilingTarget> _lowerPilees = new();
     private Vector2 _resistanceForce;
+    private bool _isPilingSnapEnabled = false;
 
     private void Awake()
     {
         if (!InitializeContactComponents(ref _headCollider, "Head", "PilingDetector"))
             return;
 
-        _targetLayerMask = LayerMask.GetMask(Layers.PLAYER);
+        if (_pilingSnapJoint == null)
+        {
+            Debug.LogError("Piling Snap Joint is not assigned in the inspector.");
+            enabled = false;
+            return;
+        }
+
+        _upperPilerTargetLayerMask = LayerMask.GetMask(Layers.PLAYER);
+        _lowerPileeTargetLayerMask = LayerMask.GetMask(Layers.SOLID);
     }
 
     private void FixedUpdate()
     {
         _ResetResistanceForce();
         _UpdateContactReferences();
+        _UpdatePilingSnapConnection();
     }
 
     private void _UpdateContactReferences()
@@ -87,7 +104,7 @@ public class PilingContactManager : ContactManagerBase
                 continue;
 
             // レイヤマスクを使用して、接触点のコライダーが対象レイヤーに属しているかを確認する
-            if (!IsInLayerMask(contact.collider, _targetLayerMask))
+            if (!IsInLayerMask(contact.collider, _upperPilerTargetLayerMask))
                 continue;
 
             // Rigidbodyごとに1点のみ取得
@@ -175,14 +192,109 @@ public class PilingContactManager : ContactManagerBase
 
     private void _RegisterPilee(PilingContactManager pilee)
     {
-        if (_lowerPilees.ContainsKey(pilee))
-            return;
-        _lowerPilees.Add(pilee, new PilingTarget(pilee));
+        if (!_lowerPilees.ContainsKey(pilee))
+            _lowerPilees.Add(pilee, new PilingTarget(pilee));
+        _UpdatePilingSnapConnection();
     }
 
     private void _UnregisterPilee(PilingContactManager pilee)
     {
         if (_lowerPilees.ContainsKey(pilee))
             _lowerPilees.Remove(pilee);
+        _UpdatePilingSnapConnection();
+    }
+
+    public void EnablePilingSnap(bool enable)
+    {
+        bool changeDisabled = _isPilingSnapEnabled && !enable;
+        _isPilingSnapEnabled = enable;
+
+        if (changeDisabled)
+            _ClearPilingSnapConnection();
+    }
+
+    private void _UpdatePilingSnapConnection()
+    {
+        // 無効化
+        if (!_isPilingSnapEnabled || _lowerPilees.Count == 0)
+        {
+            _ClearPilingSnapConnection();
+            return;
+        }
+
+        // 最も距離が近いPileeをスナップ対象に
+        PilingContactManager closestPilee = null;
+        float closestDistance = float.MaxValue;
+        foreach (var pilee in _lowerPilees)
+        {
+            float distance = Vector2.Distance(Rigidbody.position, pilee.Key.Rigidbody.position);
+            float velocityDifference = (Rigidbody.linearVelocity - pilee.Key.Rigidbody.linearVelocity).magnitude;
+            if (velocityDifference > _snapActivationVelocityDifference)
+                continue;
+            if (distance < closestDistance)
+            {
+                closestDistance = distance;
+                closestPilee = pilee.Key;
+            }
+        }
+
+        // スナップ対象がいない場合は接続を消去
+        if (closestPilee == null)
+        {
+            _ClearPilingSnapConnection();
+            return;
+        }
+
+        // 目的の相手とすでに接続されている場合は中断
+        if (_pilingSnapJoint.enabled && _pilingSnapJoint.connectedBody == closestPilee.Rigidbody)
+            return;
+
+        // 新たに接続
+        _MakePilingSnapConnection(closestPilee);
+    }
+
+    private void _MakePilingSnapConnection(PilingContactManager target)
+    {
+        _pilingSnapJoint.enabled = false;
+        _pilingSnapJoint.connectedBody = target.Rigidbody;
+        _pilingSnapJoint.linearOffset = target.Rigidbody.position - Rigidbody.position;
+        _pilingSnapJoint.enabled = true;
+    }
+
+    private void _ClearPilingSnapConnection()
+    {
+        if (_pilingSnapJoint.enabled)
+            _pilingSnapJoint.enabled = false;
+    }
+
+    public void TrySnapTo(Rigidbody2D targetRigidbody, Collider2D targetCollider)
+    {
+        if (!_isPilingSnapEnabled)
+            return;
+        if (targetRigidbody == null)
+            return;
+        if (targetRigidbody == Rigidbody)
+            return;
+        if (targetRigidbody.bodyType != RigidbodyType2D.Dynamic)
+            return;
+        if (!IsInLayerMask(targetCollider, _lowerPileeTargetLayerMask))
+            return;
+
+        var velocityDifference = (Rigidbody.linearVelocity - targetRigidbody.linearVelocity).magnitude;
+        if (velocityDifference > _snapActivationVelocityDifference)
+            return;
+
+        var pilee = targetRigidbody.GetComponentInChildren<PilingContactManager>();
+        if (pilee == null)
+            return;
+
+        if (_pilingSnapJoint.enabled)
+        {
+            var newLinearOffset = pilee.Rigidbody.position - Rigidbody.position;
+            var currentLinearOffset = _pilingSnapJoint.linearOffset;
+            if (newLinearOffset.sqrMagnitude > currentLinearOffset.sqrMagnitude)
+                return;
+        }            
+        _MakePilingSnapConnection(pilee);
     }
 }

@@ -47,6 +47,7 @@ public class GroundContactManager : ContactManagerBase
         }
 
         public Rigidbody2D Rigidbody => _rigidbody;
+        public Collider2D Collider => _collider;
         public bool HasRigidbody => _rigidbody != null;
     }
 

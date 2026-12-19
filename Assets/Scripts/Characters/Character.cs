@@ -159,6 +159,7 @@ public abstract class Character : MonoEventReactingBehaviour
         // 進行方向に押そうとしているかどうかを判定
         bool isTouchingLeftSide = _sideContactManager?.IsTouchingLeftSide ?? false;
         bool isTouchingRightSide = _sideContactManager?.IsTouchingRightSide ?? false;
+        bool isTouchingAnySide = isTouchingLeftSide || isTouchingRightSide;
         bool isTouchingAgainstGoingDirection = (isMovingRight && isTouchingRightSide) || (isMovingLeft && isTouchingLeftSide);
         float pushFactor = isTouchingAgainstGoingDirection ? PushForceStrength : 1f;
         if (isTouchingAgainstGoingDirection)
@@ -214,6 +215,13 @@ public abstract class Character : MonoEventReactingBehaviour
             contact.AddForce(reactionForcePerContact);
             _pilingContactManager?.AddResistanceForceToLowerPilees(-reactionForcePerContact, contact.Rigidbody);
         }
+
+        // 下のキャラクターに対するスナップ
+        if (_pilingContactManager != null)
+        {
+            bool shouldSnap = CurrentGroundState.IsRegularFlatGround && isStopping && !isTouchingAnySide;
+            _pilingContactManager.EnablePilingSnap(shouldSnap);
+        }
     }
 
     protected void ApplyMovementAirborne(Vector2 direction)
@@ -224,6 +232,7 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 adjustedDeltaV = deltaV * AirControlFactor;
 
         _rigidBody.AddForce(new Vector2(adjustedDeltaV.x * _rigidBody.mass, 0), ForceMode2D.Impulse);
+        _pilingContactManager?.EnablePilingSnap(false);
     }
 
     protected void ApplyJump()
@@ -247,6 +256,7 @@ public abstract class Character : MonoEventReactingBehaviour
         }
         
         _rigidBody.AddForce(deltaV * _rigidBody.mass, ForceMode2D.Impulse);
+        _pilingContactManager?.EnablePilingSnap(false);
     }
 
     protected void ApplyVerticalVelocityDamping(float dampingFactor)
@@ -262,6 +272,11 @@ public abstract class Character : MonoEventReactingBehaviour
         if (!snapResult.IsSnapped)
             return false;
         _groundState = snapResult.GroundState;
+
+        var groundContacts = CurrentGroundState.GroundContacts;
+        foreach (var contact in groundContacts)
+            _pilingContactManager?.TrySnapTo(contact.Rigidbody, contact.Collider);
+
         return true;
     }
 

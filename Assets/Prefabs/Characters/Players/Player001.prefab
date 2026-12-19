@@ -557,6 +557,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8368867623444757617}
   - component: {fileID: 4421612749158369328}
+  - component: {fileID: 6826005731230345628}
   - component: {fileID: 8942516767250795539}
   - component: {fileID: 1529969032720809445}
   - component: {fileID: 2978545842823711266}
@@ -621,6 +622,26 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
+--- !u!254 &6826005731230345628
+RelativeJoint2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5426529304151448434}
+  m_Enabled: 0
+  serializedVersion: 4
+  m_EnableCollision: 1
+  m_ConnectedRigidBody: {fileID: 0}
+  m_BreakForce: Infinity
+  m_BreakTorque: Infinity
+  m_BreakAction: 2
+  m_MaxForce: 10000
+  m_MaxTorque: 0
+  m_CorrectionScale: 0.5
+  m_AutoConfigureOffset: 0
+  m_LinearOffset: {x: 0, y: 0}
+  m_AngularOffset: 0
 --- !u!114 &8942516767250795539
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1199,6 +1220,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PilingDetector
   _rigidBody: {fileID: 4421612749158369328}
   _headCollider: {fileID: 3261945638867769194}
+  _pilingSnapJoint: {fileID: 6826005731230345628}
+  _snapActivationVelocityDifference: 0.05
 --- !u!114 &3908989049527826811
 MonoBehaviour:
   m_ObjectHideFlags: 0
