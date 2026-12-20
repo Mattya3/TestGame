@@ -35,6 +35,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     private FacingDirectionType _facingDirection = FacingDirectionType.Right;
     private GroundContactManager.GroundState _groundState;
+    private Vector2 _lastMovementForceDirection;
 
     private bool _isInitialized = false;
 
@@ -126,6 +127,8 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void ApplyMovement(Vector2 direction)
     {
+        _lastMovementForceDirection = direction;
+
         if (CurrentGroundState.IsRegularFlatGround)
             ApplyMovementGrounded(direction);
         else
@@ -320,7 +323,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void PlayCharacterEffect(string effectKey)
     {
-        EffectsPlayer.Play(effectKey, FacingDirection);
+        EffectsPlayer.Play(effectKey, FacingDirection, _lastMovementForceDirection);
     }
 
     protected void StopCharacterEffect(string effectKey)
