@@ -351,8 +351,8 @@ public class GroundContactManager : ContactManagerBase
         float friction = PhysicsMaterial2D.GetCombinedValues(
             collider.friction,
             sourceCollider.friction,
-            collider.sharedMaterial.frictionCombine,
-            sourceCollider.sharedMaterial.frictionCombine
+            collider.frictionCombine,
+            sourceCollider.frictionCombine
         );
 
         if (!collider.usedByEffector)
