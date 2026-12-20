@@ -311,10 +311,67 @@ public class GroundContactManager : ContactManagerBase
             true,
             groundVelocity,
             closestHit.normal,
-            closestHit.fraction,
+            _GetSurfaceFriction(closestHit, _groundingCollider),
             _groundContacts,
             true
         );
         return new GroundSnapResult(true, newGroundState);
+    }
+
+    private static bool _IsPlatformSide(PlatformEffector2D effector,　Vector2 normal)
+    {
+        if (effector.sideArc <= 0f)
+            return false;
+
+        if (effector.sideArc >= 180f)
+            return true;
+
+        float angle =
+            effector.transform.eulerAngles.z
+            + effector.rotationalOffset;
+
+        Vector2 right =
+            Quaternion.Euler(0f, 0f, angle) * Vector3.right;
+
+        float dot = Mathf.Abs(
+            Vector2.Dot(normal.normalized, right)
+        );
+
+        float threshold = Mathf.Cos(
+            effector.sideArc * 0.5f * Mathf.Deg2Rad
+        );
+
+        return dot >= threshold;
+    }
+
+    private static float _GetSurfaceFriction(RaycastHit2D hit, Collider2D sourceCollider)
+    {
+        var collider = hit.collider;
+        float friction = PhysicsMaterial2D.GetCombinedValues(
+            collider.friction,
+            sourceCollider.friction,
+            collider.sharedMaterial.frictionCombine,
+            sourceCollider.sharedMaterial.frictionCombine
+        );
+
+        if (!collider.usedByEffector)
+            return friction;
+
+        if (!collider.TryGetComponent<PlatformEffector2D>(out var effector))
+            return friction;
+
+        if (!effector.isActiveAndEnabled || effector.useSideFriction)
+            return friction;
+
+        // Effectorの対象レイヤーか判定
+        if (effector.useColliderMask &&
+            (effector.colliderMask & (1 << sourceCollider.gameObject.layer)) == 0)
+            return friction;
+
+        // 左右の側面に該当するか判定
+        if (_IsPlatformSide(effector, hit.normal))
+            return 0f;
+
+        return friction;
     }
 }
