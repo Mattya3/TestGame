@@ -46,8 +46,6 @@ public class SideContactManager : ContactManagerBase
         Vector2 up = -down;
         Vector2 right = RightDirection();
 
-        ContactPoints.Clear();
-        Rigidbody.GetContacts(ContactPoints);
         foreach (var contact in ContactPoints)
         {
             // 自分自身のコライダーとの接触は無視
