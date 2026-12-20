@@ -3,11 +3,17 @@
 public class GroundState : PlayableState
 {
     private static readonly string _EFFECT_KEY_JUMP = "Jump";
+    private static readonly float UNSTABLE_ANIMATION_THRESHOLD = 0.9f;
+    private static readonly float UNSTABLE_ANIMATION_SMOOTHING_TIME = 0.1f;
 
     private bool _jumpRequested = false;
+    private SmoothedCondition _isUnstableAnimationPlayed;
 
     public GroundState(IPlayerStateContext context)
-        : base(context) { }
+        : base(context)
+    {
+        _isUnstableAnimationPlayed = new SmoothedCondition(UNSTABLE_ANIMATION_SMOOTHING_TIME, UNSTABLE_ANIMATION_THRESHOLD, !Context.IsSupportedFromFeet());
+    }
 
     public override void FixedUpdate(Vector2 inputDirection)
     {
@@ -30,7 +36,8 @@ public class GroundState : PlayableState
     public override string GetAnimationName()
     {
         // 足元で接地していない場合は不安定アニメーションにする
-        if (!Context.IsSupportedFromFeet())
+        _isUnstableAnimationPlayed.Update(!Context.IsSupportedFromFeet(), Time.deltaTime);
+        if (_isUnstableAnimationPlayed.IsSatisfied)
             return "OnUnstableGround";
 
         return Mathf.Approximately(Context.CurrentInputDirection.x, 0) ? "Idle" : "Run";

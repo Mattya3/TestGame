@@ -3,16 +3,19 @@
 public class AirState : PlayableState
 {
     private static readonly string _EFFECT_KEY_LAND = "Land";
-    private static readonly float _RISING_THRESHOULD = 0.1f;
+    private static readonly float _RISING_ANIMATION_SMOOTHING_TIME = 0.1f;
+    private static readonly float _RISING_ANIMATION_THRESHOLD = 0.9f;
 
     private bool _enteredByJump = false;
     private bool _isJumping = false;
+    private SmoothedCondition _isRisingAnimationPlayed;
 
     public AirState(IPlayerStateContext context, bool jump = false)
         : base(context)
     {
         _enteredByJump = jump;
         _isJumping = jump;
+        _isRisingAnimationPlayed = new SmoothedCondition(_RISING_ANIMATION_SMOOTHING_TIME, _RISING_ANIMATION_THRESHOLD, Context.CurrentLinearVelocity.y > 0f);
     }
 
     public override void FixedUpdate(Vector2 inputDirection)
@@ -35,6 +38,8 @@ public class AirState : PlayableState
                 Context.PlayCharacterEffect(_EFFECT_KEY_LAND);
             Context.ChangeState(new GroundState(Context));
         }
+
+        _isRisingAnimationPlayed.Update(Context.CurrentLinearVelocity.y > 0f, Time.deltaTime);
     }
 
     public override bool IsFootFrictionEnabled => Mathf.Approximately(Context.CurrentInputDirection.x, 0f);
@@ -42,6 +47,6 @@ public class AirState : PlayableState
 
     public override string GetAnimationName()
     {
-        return Context.CurrentLinearVelocity.y > _RISING_THRESHOULD ? "AirUp" : "AirDown";
+        return _isRisingAnimationPlayed.IsSatisfied ? "AirUp" : "AirDown";
     }
 }
