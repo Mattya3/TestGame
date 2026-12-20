@@ -53,6 +53,8 @@ public class GroundContactManager : ContactManagerBase
 
     public struct GroundState
     {
+        private static readonly List<GroundContact> EmptyGroundContacts = new List<GroundContact>();
+
         private readonly bool _isSupported;
         private readonly Vector2 _velocity;
         private readonly Vector2 _normal;
@@ -76,7 +78,7 @@ public class GroundContactManager : ContactManagerBase
             _normal = normal;
             _isSteep = Vector2.Dot(_normal, upVector) < STEEP_NORMAL_DOT_THRESHOULD;
             _friction = friction;
-            _groundContacts = groundContacts ?? new List<GroundContact>();
+            _groundContacts = groundContacts ?? EmptyGroundContacts;
             _isSupportedFromFeet = isSupportedFromFeet;
         }
 
@@ -84,7 +86,7 @@ public class GroundContactManager : ContactManagerBase
         public Vector2 Velocity => _velocity;
         public Vector2 Normal => _normal;
         public float Friction => IsSteep ? 0f : _friction;
-        public List<GroundContact> GroundContacts => _groundContacts;
+        public IReadOnlyCollection<GroundContact> GroundContacts => _groundContacts;
         public bool IsSteep => _isSteep;
         public bool IsSupportedFromFeet => _isSupportedFromFeet;
 
