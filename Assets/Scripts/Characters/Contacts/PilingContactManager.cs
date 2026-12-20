@@ -147,6 +147,8 @@ public class PilingContactManager : ContactManagerBase
             var targetRigidbody = contact.Value.rigidbody;
             var targetObject = targetRigidbody.gameObject;
             var piler = targetObject.GetComponentInChildren<PilingContactManager>();
+            if (piler == null)
+                continue;
             piler._RegisterPilee(this);
             _upperPilers.Add(piler, new PilingTarget(piler));
         }
