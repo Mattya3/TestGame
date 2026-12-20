@@ -56,6 +56,7 @@ public class GroundContactManager : ContactManagerBase
         private readonly bool _isSupported;
         private readonly Vector2 _velocity;
         private readonly Vector2 _normal;
+        private readonly bool _isSteep;
         private readonly float _friction;
         private readonly List<GroundContact> _groundContacts;
         private readonly bool _isSupportedFromFeet;
@@ -64,6 +65,7 @@ public class GroundContactManager : ContactManagerBase
             bool isSupported = false,
             Vector2 velocity = default,
             Vector2 normal = default,
+            Vector2 upVector = default,
             float friction = 0f,
             List<GroundContact> groundContacts = null,
             bool isSupportedFromFeet = true
@@ -72,6 +74,7 @@ public class GroundContactManager : ContactManagerBase
             _isSupported = isSupported;
             _velocity = velocity;
             _normal = normal;
+            _isSteep = Vector2.Dot(_normal, upVector) < STEEP_NORMAL_DOT_THRESHOULD;
             _friction = friction;
             _groundContacts = groundContacts ?? new List<GroundContact>();
             _isSupportedFromFeet = isSupportedFromFeet;
@@ -82,7 +85,7 @@ public class GroundContactManager : ContactManagerBase
         public Vector2 Normal => _normal;
         public float Friction => IsSteep ? 0f : _friction;
         public List<GroundContact> GroundContacts => _groundContacts;
-        public bool IsSteep => _normal.y < STEEP_NORMAL_DOT_THRESHOULD;
+        public bool IsSteep => _isSteep;
         public bool IsSupportedFromFeet => _isSupportedFromFeet;
 
         public bool IsRegularFlatGround => IsSupported && !IsSteep && IsSupportedFromFeet;
@@ -143,6 +146,7 @@ public class GroundContactManager : ContactManagerBase
             true,
             meanGroundVelocity,
             meanGroundNormal,
+            UpDirection(),
             meanFriction,
             _groundContacts,
             true
@@ -170,6 +174,7 @@ public class GroundContactManager : ContactManagerBase
             true,
             meanGroundVelocity,
             meanGroundNormal,
+            UpDirection(),
             meanFriction,
             _groundContacts,
             false
@@ -311,6 +316,7 @@ public class GroundContactManager : ContactManagerBase
             true,
             groundVelocity,
             closestHit.normal,
+            UpDirection(),
             _GetSurfaceFriction(closestHit, _groundingCollider),
             _groundContacts,
             true
