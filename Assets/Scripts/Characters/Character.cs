@@ -111,7 +111,8 @@ public abstract class Character : MonoEventReactingBehaviour
         _actionConfiguration._jumpVelocityDampingFactor;
     protected virtual float PushForceStrength => _actionConfiguration._pushForceStrength;
     protected virtual float PushVelocityScale => _actionConfiguration._pushVelocityScale;
-    protected virtual float ResistanceForceLimitScale => _actionConfiguration._resistanceForceLimitScale;
+    protected virtual float ResistanceForceLimitScale =>
+        _actionConfiguration._resistanceForceLimitScale;
 
     protected FacingDirectionType FacingDirection
     {
@@ -160,7 +161,8 @@ public abstract class Character : MonoEventReactingBehaviour
         bool isTouchingLeftSide = _sideContactManager?.IsTouchingLeftSide ?? false;
         bool isTouchingRightSide = _sideContactManager?.IsTouchingRightSide ?? false;
         bool isTouchingAnySide = isTouchingLeftSide || isTouchingRightSide;
-        bool isTouchingAgainstGoingDirection = (isMovingRight && isTouchingRightSide) || (isMovingLeft && isTouchingLeftSide);
+        bool isTouchingAgainstGoingDirection =
+            (isMovingRight && isTouchingRightSide) || (isMovingLeft && isTouchingLeftSide);
         float pushFactor = isTouchingAgainstGoingDirection ? PushForceStrength : 1f;
         if (isTouchingAgainstGoingDirection)
             targetSpeedScale *= PushVelocityScale;
@@ -173,7 +175,8 @@ public abstract class Character : MonoEventReactingBehaviour
         float forceMagnitude = groundFriction * _rigidBody.mass * gn * (forceScale + loadScale); // 直後の摩擦による減速を打ち消すために+loadScale
 
         // 目標速度への加速力
-        float desiredTangentVelocity = horizontalDirection.x * MoveSpeed * targetSpeedScale + groundTangentVelocity.x;
+        float desiredTangentVelocity =
+            horizontalDirection.x * MoveSpeed * targetSpeedScale + groundTangentVelocity.x;
         float currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity).x;
         float tangentVelocityDifference = desiredTangentVelocity - currentTangentVelocity;
         float tangentForce = forceMagnitude * Mathf.Sign(tangentVelocityDifference);
@@ -196,10 +199,14 @@ public abstract class Character : MonoEventReactingBehaviour
         // 上から受けた反作用に踏ん張る力
         if (_pilingContactManager != null)
         {
-            var maxResistanceForce = groundFriction * _rigidBody.mass * gn * loadScale * ResistanceForceLimitScale;
+            var maxResistanceForce =
+                groundFriction * _rigidBody.mass * gn * loadScale * ResistanceForceLimitScale;
             var resistanceForce = _pilingContactManager.GetResistanceForce();
             var tangentResistanceForce = _ToGroundTangentSpace(resistanceForce);
-            var clampedTangentResistanceForce = Vector2.ClampMagnitude(new Vector2(tangentResistanceForce.x, 0f), maxResistanceForce);
+            var clampedTangentResistanceForce = Vector2.ClampMagnitude(
+                new Vector2(tangentResistanceForce.x, 0f),
+                maxResistanceForce
+            );
             var alignedResistanceForce = _AlignToGround(clampedTangentResistanceForce);
             force += alignedResistanceForce;
         }
@@ -213,7 +220,10 @@ public abstract class Character : MonoEventReactingBehaviour
         foreach (var contact in groundContacts)
         {
             contact.AddForce(reactionForcePerContact);
-            _pilingContactManager?.AddResistanceForceToLowerPilees(-reactionForcePerContact, contact.Rigidbody);
+            _pilingContactManager?.AddResistanceForceToLowerPilees(
+                -reactionForcePerContact,
+                contact.Rigidbody
+            );
         }
 
         // 下のキャラクターに対するスナップ
@@ -231,7 +241,10 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 deltaV = targetVelocity - currentVelocity;
         Vector2 adjustedDeltaV = deltaV * AirControlFactor;
 
-        _rigidBody.AddForce(new Vector2(adjustedDeltaV.x * _rigidBody.mass, 0), ForceMode2D.Impulse);
+        _rigidBody.AddForce(
+            new Vector2(adjustedDeltaV.x * _rigidBody.mass, 0),
+            ForceMode2D.Impulse
+        );
         _pilingContactManager?.EnablePilingSnap(false);
     }
 
@@ -254,7 +267,7 @@ public abstract class Character : MonoEventReactingBehaviour
                 * (1f - JUMP_CONTROL_ON_STEEP_SLOPE)
                 * JUMP_REDUCTION_ON_STEEP_SLOPE;
         }
-        
+
         _rigidBody.AddForce(deltaV * _rigidBody.mass, ForceMode2D.Impulse);
         _pilingContactManager?.EnablePilingSnap(false);
     }

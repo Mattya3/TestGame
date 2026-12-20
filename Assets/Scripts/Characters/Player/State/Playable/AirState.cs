@@ -15,7 +15,11 @@ public class AirState : PlayableState
     {
         _enteredByJump = jump;
         _isJumping = jump;
-        _isRisingAnimationPlayed = new SmoothedCondition(_RISING_ANIMATION_SMOOTHING_TIME, _RISING_ANIMATION_THRESHOLD, Context.CurrentLinearVelocity.y > 0f);
+        _isRisingAnimationPlayed = new SmoothedCondition(
+            _RISING_ANIMATION_SMOOTHING_TIME,
+            _RISING_ANIMATION_THRESHOLD,
+            Context.CurrentLinearVelocity.y > 0f
+        );
     }
 
     public override void FixedUpdate(Vector2 inputDirection)
@@ -42,7 +46,8 @@ public class AirState : PlayableState
         _isRisingAnimationPlayed.Update(Context.CurrentLinearVelocity.y > 0f, Time.deltaTime);
     }
 
-    public override bool IsFootFrictionEnabled => Mathf.Approximately(Context.CurrentInputDirection.x, 0f);
+    public override bool IsFootFrictionEnabled =>
+        Mathf.Approximately(Context.CurrentInputDirection.x, 0f);
     public override bool IsHeadFrictionEnabled => false;
 
     public override string GetAnimationName()

@@ -12,7 +12,11 @@ public class GroundState : PlayableState
     public GroundState(IPlayerStateContext context)
         : base(context)
     {
-        _isUnstableAnimationPlayed = new SmoothedCondition(UNSTABLE_ANIMATION_SMOOTHING_TIME, UNSTABLE_ANIMATION_THRESHOLD, !Context.IsSupportedFromFeet());
+        _isUnstableAnimationPlayed = new SmoothedCondition(
+            UNSTABLE_ANIMATION_SMOOTHING_TIME,
+            UNSTABLE_ANIMATION_THRESHOLD,
+            !Context.IsSupportedFromFeet()
+        );
     }
 
     public override void FixedUpdate(Vector2 inputDirection)

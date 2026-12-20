@@ -38,7 +38,7 @@ public partial class Player
         {
             return _player.CurrentGroundState.IsSupportedFromFeet;
         }
-        
+
         bool IPlayerStateContext.IsOnRegularFlatGround()
         {
             return _player.CurrentGroundState.IsRegularFlatGround;

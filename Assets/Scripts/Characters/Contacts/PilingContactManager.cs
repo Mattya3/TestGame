@@ -18,9 +18,9 @@ public class PilingContactManager : ContactManagerBase
         }
 
         public void UnregisterPilee(PilingContactManager pilee) => _target._UnregisterPilee(pilee);
-        
+
         public float SumMasses(int recursion) => _target.SumMasses(recursion);
-        
+
         public void AddResistanceForce(Vector2 force, Rigidbody2D rigidbody)
         {
             if (_target.Rigidbody == rigidbody)
@@ -108,10 +108,13 @@ public class PilingContactManager : ContactManagerBase
                 continue;
 
             // Rigidbodyごとに1点のみ取得
-            if(_uniqueContactPoints.ContainsKey(contact.rigidbody))
+            if (_uniqueContactPoints.ContainsKey(contact.rigidbody))
             {
                 // 接触点のY座標が最も低い接触点を選択する
-                float lowestContactYAlongGravity = Vector2.Dot(_uniqueContactPoints[contact.rigidbody].point, down);
+                float lowestContactYAlongGravity = Vector2.Dot(
+                    _uniqueContactPoints[contact.rigidbody].point,
+                    down
+                );
                 var contactYAlongGravity = Vector2.Dot(contact.point, down);
                 if (contactYAlongGravity > lowestContactYAlongGravity)
                     _uniqueContactPoints[contact.rigidbody] = contact;
@@ -134,12 +137,12 @@ public class PilingContactManager : ContactManagerBase
         _oldUniqueContactPoints.CopyFrom(_uniqueContactPoints);
 
         // 上に乗っていた対象から自身の登録を解除
-        foreach(var piler in _upperPilers)
+        foreach (var piler in _upperPilers)
             piler.Value.UnregisterPilee(this);
 
         // ターゲット集合を再構築
         _upperPilers.Clear();
-        foreach ( var contact in _uniqueContactPoints )
+        foreach (var contact in _uniqueContactPoints)
         {
             var targetRigidbody = contact.Value.rigidbody;
             var targetObject = targetRigidbody.gameObject;
@@ -228,7 +231,9 @@ public class PilingContactManager : ContactManagerBase
         foreach (var pilee in _lowerPilees)
         {
             float distance = Vector2.Distance(Rigidbody.position, pilee.Key.Rigidbody.position);
-            float velocityDifference = (Rigidbody.linearVelocity - pilee.Key.Rigidbody.linearVelocity).magnitude;
+            float velocityDifference = (
+                Rigidbody.linearVelocity - pilee.Key.Rigidbody.linearVelocity
+            ).magnitude;
             if (velocityDifference > _snapActivationVelocityDifference)
                 continue;
             if (distance < closestDistance)
@@ -280,7 +285,9 @@ public class PilingContactManager : ContactManagerBase
         if (!IsInLayerMask(targetCollider, _lowerPileeTargetLayerMask))
             return;
 
-        var velocityDifference = (Rigidbody.linearVelocity - targetRigidbody.linearVelocity).magnitude;
+        var velocityDifference = (
+            Rigidbody.linearVelocity - targetRigidbody.linearVelocity
+        ).magnitude;
         if (velocityDifference > _snapActivationVelocityDifference)
             return;
 
@@ -294,7 +301,7 @@ public class PilingContactManager : ContactManagerBase
             var currentLinearOffset = _pilingSnapJoint.linearOffset;
             if (newLinearOffset.sqrMagnitude > currentLinearOffset.sqrMagnitude)
                 return;
-        }            
+        }
         _MakePilingSnapConnection(pilee);
     }
 }

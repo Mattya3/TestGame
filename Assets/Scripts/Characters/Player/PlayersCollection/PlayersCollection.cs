@@ -140,12 +140,14 @@ public class PlayersCollection : MonoBehaviour, IPlayersCollection
         // 上にいるプレイヤほど先にFixedUpdateが呼ばれるようにする
         _sortedPlayers.Clear();
         _sortedPlayers.AddRange(_players);
-        _sortedPlayers.Sort((a, b) =>
-        {
-            float aDepth = Vector2.Dot(a.RigidbodyPosition, Physics2D.gravity);
-            float bDepth = Vector2.Dot(b.RigidbodyPosition, Physics2D.gravity);
-            return aDepth.CompareTo(bDepth);
-        });
+        _sortedPlayers.Sort(
+            (a, b) =>
+            {
+                float aDepth = Vector2.Dot(a.RigidbodyPosition, Physics2D.gravity);
+                float bDepth = Vector2.Dot(b.RigidbodyPosition, Physics2D.gravity);
+                return aDepth.CompareTo(bDepth);
+            }
+        );
 
         foreach (var player in _sortedPlayers)
         {

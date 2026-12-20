@@ -13,11 +13,14 @@ public class ColliderMaterialSwitcher : MonoBehaviour
     private void Awake()
     {
         _collider = GetComponent<Collider2D>();
-        foreach(var material in _materials)
+        foreach (var material in _materials)
         {
             if (material == null)
             {
-                Debug.LogError("PhysicsMaterial2Dが未設定です。_materials に有効なPhysicsMaterial2Dを設定してください。", this);
+                Debug.LogError(
+                    "PhysicsMaterial2Dが未設定です。_materials に有効なPhysicsMaterial2Dを設定してください。",
+                    this
+                );
             }
         }
         SetMaterial(0);

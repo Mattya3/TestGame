@@ -66,7 +66,7 @@ public class SideContactManager : ContactManagerBase
             float normalDotUp = Vector2.Dot(contact.normal, up);
             if (normalDotUp > MAX_NORMAL_DOT || normalDotUp < MIN_NORMAL_DOT)
                 continue;
-            
+
             float normalDotRight = Vector2.Dot(contact.normal, right);
             if (normalDotRight > 0f)
                 _isTouchingLeftSide = true;

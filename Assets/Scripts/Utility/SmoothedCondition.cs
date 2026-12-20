@@ -6,7 +6,11 @@ public class SmoothedCondition
     private float _smoothingTime;
     private float _threshold;
 
-    public SmoothedCondition(float smoothingTime = 0.1f, float threshold = 0.9f, bool initialValue = false)
+    public SmoothedCondition(
+        float smoothingTime = 0.1f,
+        float threshold = 0.9f,
+        bool initialValue = false
+    )
     {
         _smoothingTime = smoothingTime;
         _threshold = threshold;

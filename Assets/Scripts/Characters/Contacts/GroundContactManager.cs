@@ -6,7 +6,7 @@ public class GroundContactManager : ContactManagerBase
 {
     private const float STEEP_NORMAL_DOT_THRESHOULD = 0.70710678f; // cos(45 degrees)
     private const float SUPPORT_NORMAL_DOT_LIMIT = 0.17364818f; // cos(80 degrees)
-    
+
     [SerializeField]
     private Collider2D _groundingCollider;
 
@@ -93,10 +93,7 @@ public class GroundContactManager : ContactManagerBase
         private readonly bool _isSnapped;
         private readonly GroundState _groundState;
 
-        public GroundSnapResult(
-            bool isSnapped = false,
-            GroundState groundState = default
-        )
+        public GroundSnapResult(bool isSnapped = false, GroundState groundState = default)
         {
             _isSnapped = isSnapped;
             _groundState = groundState;
@@ -134,11 +131,22 @@ public class GroundContactManager : ContactManagerBase
         Vector2 meanGroundVelocity = Vector2.zero;
         Vector2 meanGroundNormal = Vector2.zero;
         float meanFriction = 0f;
-        int validContactCount = _CountValidContacts(out meanGroundVelocity, out meanGroundNormal, out meanFriction);
+        int validContactCount = _CountValidContacts(
+            out meanGroundVelocity,
+            out meanGroundNormal,
+            out meanFriction
+        );
         if (validContactCount == 0)
             return _TryFindSupportingContacts();
 
-        return new GroundState(true, meanGroundVelocity, meanGroundNormal, meanFriction, _groundContacts, true);
+        return new GroundState(
+            true,
+            meanGroundVelocity,
+            meanGroundNormal,
+            meanFriction,
+            _groundContacts,
+            true
+        );
     }
 
     private GroundState _TryFindSupportingContacts()
@@ -150,16 +158,27 @@ public class GroundContactManager : ContactManagerBase
         Vector2 meanGroundVelocity = Vector2.zero;
         Vector2 meanGroundNormal = Vector2.zero;
         float meanFriction = 0f;
-        int validContactCount = _CountValidContacts(out meanGroundVelocity, out meanGroundNormal, out meanFriction);
+        int validContactCount = _CountValidContacts(
+            out meanGroundVelocity,
+            out meanGroundNormal,
+            out meanFriction
+        );
         if (validContactCount == 0)
             return new GroundState(false);
 
-        return new GroundState(true, meanGroundVelocity, meanGroundNormal, meanFriction, _groundContacts, false);
+        return new GroundState(
+            true,
+            meanGroundVelocity,
+            meanGroundNormal,
+            meanFriction,
+            _groundContacts,
+            false
+        );
     }
 
     private bool _IsValidContact(ContactPoint2D contact, Vector2 down)
     {
-         // 自分自身のコライダーとの接触は無視
+        // 自分自身のコライダーとの接触は無視
         if (contact.rigidbody == Rigidbody)
             return false;
         // 接触点の法線が重力方向と同じ方向を向いている場合は無視
@@ -174,7 +193,11 @@ public class GroundContactManager : ContactManagerBase
         return true;
     }
 
-    private int _CountValidContacts(out Vector2 meanGroundVelocity, out Vector2 meanGroundNormal, out float meanFriction)
+    private int _CountValidContacts(
+        out Vector2 meanGroundVelocity,
+        out Vector2 meanGroundNormal,
+        out float meanFriction
+    )
     {
         meanGroundVelocity = Vector2.zero;
         meanGroundNormal = Vector2.zero;
@@ -189,7 +212,10 @@ public class GroundContactManager : ContactManagerBase
             if (!_IsValidContact(contact, down))
                 continue;
 
-            meanGroundVelocity += contact.rigidbody != null ? contact.rigidbody.GetPointVelocity(contact.point) : Vector2.zero;
+            meanGroundVelocity +=
+                contact.rigidbody != null
+                    ? contact.rigidbody.GetPointVelocity(contact.point)
+                    : Vector2.zero;
             var normalWeight = Mathf.Max(contact.normalImpulse, 1e-3f);
             meanGroundNormal += contact.normal * normalWeight;
             meanFriction += contact.friction;
@@ -261,12 +287,12 @@ public class GroundContactManager : ContactManagerBase
 
         // スナップ後の速度補正
         var groundRigidbody = closestHit.rigidbody;
-        Vector2 groundVelocity = groundRigidbody != null
-            ? groundRigidbody.GetPointVelocity(closestHit.point)
-            : Vector2.zero;
-        bool isOnDynamicRigidbody = groundRigidbody != null
-            ? groundRigidbody.bodyType == RigidbodyType2D.Dynamic
-            : false;
+        Vector2 groundVelocity =
+            groundRigidbody != null
+                ? groundRigidbody.GetPointVelocity(closestHit.point)
+                : Vector2.zero;
+        bool isOnDynamicRigidbody =
+            groundRigidbody != null ? groundRigidbody.bodyType == RigidbodyType2D.Dynamic : false;
         Vector2 relativeVelocity = Rigidbody.linearVelocity - groundVelocity;
         float normalVelocity = Vector2.Dot(relativeVelocity, closestHit.normal);
         if (normalVelocity > 0f)
@@ -278,8 +304,17 @@ public class GroundContactManager : ContactManagerBase
             Rigidbody.linearVelocity = relativeVelocity + groundVelocity;
         }
 
-        _groundContacts.Add(new GroundContact(closestHit.point, closestHit.normal, closestHit.collider));
-        var newGroundState = new GroundState(true, groundVelocity, closestHit.normal, closestHit.fraction, _groundContacts, true);
+        _groundContacts.Add(
+            new GroundContact(closestHit.point, closestHit.normal, closestHit.collider)
+        );
+        var newGroundState = new GroundState(
+            true,
+            groundVelocity,
+            closestHit.normal,
+            closestHit.fraction,
+            _groundContacts,
+            true
+        );
         return new GroundSnapResult(true, newGroundState);
     }
 }

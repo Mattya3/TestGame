@@ -48,9 +48,10 @@ public abstract class ContactManagerBase : MonoBehaviour
     protected bool IsMovingApart(ContactPoint2D contact)
     {
         var thisVelocity = _rigidBody.linearVelocity;
-        var otherVelocity = contact.rigidbody != null
-            ? contact.rigidbody.GetPointVelocity(contact.point)
-            : Vector2.zero;
+        var otherVelocity =
+            contact.rigidbody != null
+                ? contact.rigidbody.GetPointVelocity(contact.point)
+                : Vector2.zero;
         Vector2 relativeVelocity = thisVelocity - otherVelocity;
         float relativeVelocityAlongNormal = Vector2.Dot(relativeVelocity, contact.normal);
         return relativeVelocityAlongNormal > MOVE_MARGIN;
