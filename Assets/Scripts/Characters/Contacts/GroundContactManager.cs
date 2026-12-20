@@ -326,7 +326,7 @@ public class GroundContactManager : ContactManagerBase
         return new GroundSnapResult(true, newGroundState);
     }
 
-    private static bool _IsPlatformSide(PlatformEffector2D effector,　Vector2 normal)
+    private static bool _IsPlatformSide(PlatformEffector2D effector, Vector2 normal)
     {
         if (effector.sideArc <= 0f)
             return false;
@@ -334,20 +334,13 @@ public class GroundContactManager : ContactManagerBase
         if (effector.sideArc >= 180f)
             return true;
 
-        float angle =
-            effector.transform.eulerAngles.z
-            + effector.rotationalOffset;
+        float angle = effector.transform.eulerAngles.z + effector.rotationalOffset;
 
-        Vector2 right =
-            Quaternion.Euler(0f, 0f, angle) * Vector3.right;
+        Vector2 right = Quaternion.Euler(0f, 0f, angle) * Vector3.right;
 
-        float dot = Mathf.Abs(
-            Vector2.Dot(normal.normalized, right)
-        );
+        float dot = Mathf.Abs(Vector2.Dot(normal.normalized, right));
 
-        float threshold = Mathf.Cos(
-            effector.sideArc * 0.5f * Mathf.Deg2Rad
-        );
+        float threshold = Mathf.Cos(effector.sideArc * 0.5f * Mathf.Deg2Rad);
 
         return dot >= threshold;
     }
@@ -372,8 +365,10 @@ public class GroundContactManager : ContactManagerBase
             return friction;
 
         // Effectorの対象レイヤーか判定
-        if (effector.useColliderMask &&
-            (effector.colliderMask & (1 << sourceCollider.gameObject.layer)) == 0)
+        if (
+            effector.useColliderMask
+            && (effector.colliderMask & (1 << sourceCollider.gameObject.layer)) == 0
+        )
             return friction;
 
         // 左右の側面に該当するか判定
