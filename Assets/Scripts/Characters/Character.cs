@@ -346,6 +346,19 @@ public abstract class Character : MonoEventReactingBehaviour
 
     public Vector2 RigidbodyPosition => _rigidBody.position;
 
+    public Vector2 Gravity => Physics2D.gravity * _rigidBody.gravityScale;
+
+    public Vector2 NormalizedGravity
+    {
+        get
+        {
+            var gravity = Gravity;
+            if (gravity == Vector2.zero)
+                return Vector2.zero;
+            return gravity.normalized;
+        }
+    }
+
     protected Vector2 CurrentLinearVelocity => _rigidBody.linearVelocity;
 
     protected GroundContactManager.GroundState CurrentGroundState => _groundState;

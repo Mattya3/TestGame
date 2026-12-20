@@ -143,8 +143,8 @@ public class PlayersCollection : MonoBehaviour, IPlayersCollection
         _sortedPlayers.Sort(
             (a, b) =>
             {
-                float aDepth = Vector2.Dot(a.RigidbodyPosition, Physics2D.gravity);
-                float bDepth = Vector2.Dot(b.RigidbodyPosition, Physics2D.gravity);
+                float aDepth = Vector2.Dot(a.RigidbodyPosition, a.NormalizedGravity);
+                float bDepth = Vector2.Dot(b.RigidbodyPosition, b.NormalizedGravity);
                 return aDepth.CompareTo(bDepth);
             }
         );
