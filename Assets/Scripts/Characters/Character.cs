@@ -125,7 +125,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void ApplyMovement(Vector2 direction)
     {
-        if (CurrentGroundState.IsSupported)
+        if (CurrentGroundState.IsRegularFlatGround)
             ApplyMovementGrounded(direction);
         else
             ApplyMovementAirborne(direction);
@@ -219,7 +219,7 @@ public abstract class Character : MonoEventReactingBehaviour
         // 下のキャラクターに対するスナップ
         if (_pilingContactManager != null)
         {
-            bool shouldSnap = CurrentGroundState.IsRegularFlatGround && isStopping && !isTouchingAnySide;
+            bool shouldSnap = isStopping && !isTouchingAnySide;
             _pilingContactManager.EnablePilingSnap(shouldSnap);
         }
     }
