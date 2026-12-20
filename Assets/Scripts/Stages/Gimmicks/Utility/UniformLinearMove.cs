@@ -1,25 +1,23 @@
 ﻿using UnityEngine;
 
-public class UniformLinearMove : MonoEventReactingBehaviour
+public class UniformLinearMove : ProgrammedMovementBase
 {
     [SerializeField]
     private float _moveSpeed;
 
     [SerializeField]
-    private Vector3 _direction = Vector3.right;
+    private Vector2 _direction = Vector2.right;
 
-    private void Update()
+    private Vector2 _normalizedDirection;
+
+    protected override void Awake()
     {
-        transform.Translate(_direction * _moveSpeed * Time.deltaTime);
+        base.Awake();
+        _normalizedDirection = _direction.normalized;
     }
 
-    protected override void OnFailure()
+    protected override Vector2 GetNextPosition()
     {
-        enabled = false;
-    }
-
-    protected override void OnSuccess()
-    {
-        enabled = false;
+        return InitialPosition + _normalizedDirection * _moveSpeed * ElapsedTime;
     }
 }

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaac5398905964070b3a2b749de8083d, type: 3}
+  m_Name: SurfaceMaterialDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::SurfaceMaterialDatabase
+  materials:
+  - {fileID: 11400000, guid: 7ae44f619e15b4ead9ed40c6603366d6, type: 2}
+  - {fileID: 11400000, guid: 606faab4141f049fda1ce486ff51b722, type: 2}
+  - {fileID: 11400000, guid: a6daf23acf5c2451ba7a14d8c3fbdc3b, type: 2}
+  - {fileID: 11400000, guid: 71d0dca4533904dfe8a9a930e97edc3b, type: 2}
+  - {fileID: 11400000, guid: 41af3d9943fed4bc490587f9660a3e8c, type: 2}
+  defaultMaterial: {fileID: 11400000, guid: 7ae44f619e15b4ead9ed40c6603366d6, type: 2}
