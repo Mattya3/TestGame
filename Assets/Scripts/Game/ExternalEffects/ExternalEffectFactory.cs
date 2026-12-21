@@ -5,29 +5,18 @@ public static class ExternalEffectFactory
 {
     public static IExternalEffect Create(
         Constants.ExternalEffectType externalEffectType,
-        IReadOnlyList<Player> players,
-        int playerIndex
+        PlayersCollectionReadonlyAccess playersAccess,
+        IExternalEffectTarget target
     )
     {
-        Player player = players[playerIndex];
-
         switch (externalEffectType)
         {
             case Constants.ExternalEffectType.ReverseInput:
-                return new ReverseInputExternalEffect(
-                    players,
-                    new PlayerInputDirectionEffectTarget()
-                );
+                return new ReverseInputExternalEffect(playersAccess, target);
             case Constants.ExternalEffectType.ReverseGravity:
-                return new ReverseGravityExternalEffect(
-                    players,
-                    new PlayerGravityEffectTarget(player.GetComponent<Rigidbody2D>())
-                );
+                return new ReverseGravityExternalEffect(playersAccess, target);
             case Constants.ExternalEffectType.StopVerticalMovement:
-                return new StopVerticalMovementExternalEffect(
-                    players,
-                    new PlayerVerticalMovementEffectTarget(player.GetComponent<Rigidbody2D>())
-                );
+                return new StopVerticalMovementExternalEffect(playersAccess, target);
             case Constants.ExternalEffectType.None:
             default:
                 return new NoneExternalEffect();

@@ -30,7 +30,7 @@ public class DeadState : UnplayableState
         }
 
         Context.NotifyDied(_deathReason);
-        Context.Freeze();
+        Context.FreezePhysics();
     }
 
     public override void Die(DeathReason deathReason)
@@ -42,6 +42,8 @@ public class DeadState : UnplayableState
     {
         Debug.LogWarning("Goal() was called while in DeadState.", Context.LogContext);
     }
+
+    public override bool IsAlive => false;
 
     public override string GetAnimationName()
     {

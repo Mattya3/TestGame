@@ -14,11 +14,13 @@ public class GoalState : UnplayableState
 
         Context.PlayCharacterEffect(_EFFECT_KEY_GOAL);
         Context.NotifyGoalReached();
-        Context.Freeze();
+        Context.FreezePhysics();
     }
 
     public override void Die(DeathReason deathReason)
     {
         Debug.LogWarning("Die() was called while in GoalState.", Context.LogContext);
     }
+
+    public override bool HasReachedGoal => true;
 }

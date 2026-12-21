@@ -47,9 +47,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayersCameraTarget
   _offset: {x: 0, y: 1, z: -10}
   _shift:
-    _velocityCoeff: {x: 3, y: 0}
+    _velocityCoeff: {x: 2, y: 0}
     _deltaSmoothTime: 0.1
-    _maxShiftAmount: {x: 8, y: 0}
+    _maxShiftAmount: {x: 9, y: 0}
   _shiftDamp:
     _leftCollider: {fileID: 4354148885458570813}
     _rightCollider: {fileID: 962672201265683304}
@@ -205,6 +205,7 @@ GameObject:
   - component: {fileID: 6946700086926892314}
   - component: {fileID: 967594412041580335}
   - component: {fileID: 2110364193458618547}
+  - component: {fileID: 3575400311278889117}
   m_Layer: 6
   m_Name: StageCameraController
   m_TagString: Untagged
@@ -242,16 +243,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6e267d69a715fc49bfb7fad50ea8eab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraController
-  _colliderRoot: {fileID: 4629220188696146990}
+  _colliderRoot: {fileID: 6419628654394864360}
   _smoothTimeX: 0.2
   _smoothTimeY: 0.8
-  _bounds:
-    _freezeX: 0
-    _freezeY: 0
-    _leftBound: -10
-    _rightBound: 10
-    _bottomBound: -10
-    _topBound: 10
 --- !u!114 &2110364193458618547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -264,6 +258,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4032ccd99bdb0db41ab7e1769270c75d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShakeEffectsPlayer
+--- !u!114 &3575400311278889117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9033739131359358864}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67e0a9dbe5204424dbd984c3b348e268, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraBoundsReadonlyAccess
 --- !u!1001 &2827361594449915644
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -398,8 +404,14 @@ BoxCollider2D:
   m_CorrespondingSourceObject: {fileID: 8379273108055648032, guid: bbf1791046d7e0444a2228cf46db72ff, type: 3}
   m_PrefabInstance: {fileID: 5198318526901266717}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &4629220188696146990 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 583893539742866739, guid: bbf1791046d7e0444a2228cf46db72ff, type: 3}
+--- !u!114 &6419628654394864360 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1239397093778906101, guid: bbf1791046d7e0444a2228cf46db72ff, type: 3}
   m_PrefabInstance: {fileID: 5198318526901266717}
   m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57f6ee3354b444003928201e71be9ef3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraCollider

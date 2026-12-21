@@ -26,7 +26,7 @@ public partial class Player
 
         bool IPlayerStateContext.IsGrounded()
         {
-            return _player._IsGrounded();
+            return _player.IsGrounded();
         }
 
         bool IPlayerStateContext.TryJump()
@@ -34,9 +34,9 @@ public partial class Player
             return _player._TryJump();
         }
 
-        void IPlayerStateContext.Freeze()
+        void IPlayerStateContext.FreezePhysics()
         {
-            _player.Freeze();
+            _player.FreezePhysics();
         }
 
         void IPlayerStateContext.NotifyDied(DeathReason deathReason)
@@ -51,17 +51,27 @@ public partial class Player
 
         void IPlayerStateContext.SetAnimatorSpeed(float speed)
         {
-            _player._SetAnimatorSpeed(speed);
+            _player.SetAnimatorSpeed(speed);
         }
 
         void IPlayerStateContext.SetAnimatorUpdateMode(AnimatorUpdateMode updateMode)
         {
-            _player._SetAnimatorUpdateMode(updateMode);
+            _player.SetAnimatorUpdateMode(updateMode);
+        }
+
+        void IPlayerStateContext.CompleteCurrentAnimation()
+        {
+            _player.CompleteCurrentAnimation();
         }
 
         void IPlayerStateContext.PlayCharacterEffect(string effectKey)
         {
-            _player._PlayCharacterEffect(effectKey);
+            _player.PlayCharacterEffect(effectKey);
+        }
+
+        void IPlayerStateContext.StopCharacterEffect(string effectKey)
+        {
+            _player.StopCharacterEffect(effectKey);
         }
 
         Vector2 IPlayerStateContext.CurrentInputDirection => _player._inputDirection;

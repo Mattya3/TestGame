@@ -19,9 +19,11 @@ public abstract class PlayerStateBase : IPlayerState
     protected float ElapsedTimeInState => Time.time - _enabledTime;
     protected float ElapsedUnscaledTimeInState => Time.unscaledTime - _enabledUnscaledTime;
 
-    public virtual void OnMove(Vector2 inputDirection) { }
+    public virtual void Update(Vector2 inputDirection) { }
 
-    public virtual void OnJump() { }
+    public virtual void FixedUpdate(Vector2 inputDirection) { }
+
+    public virtual void OnJumpInput() { }
 
     public virtual void Die(DeathReason deathReason) { }
 
@@ -34,6 +36,11 @@ public abstract class PlayerStateBase : IPlayerState
     }
 
     public virtual void OnDisabled() { }
+
+    public virtual void Freeze() { }
+
+    public virtual bool IsAlive => true;
+    public virtual bool HasReachedGoal => false;
 
     public virtual string GetAnimationName()
     {

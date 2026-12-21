@@ -14,4 +14,9 @@ public abstract class PlayableState : PlayerStateBase
     {
         Context.ChangeState(new GoalState(Context));
     }
+
+    public override void Freeze()
+    {
+        Context.ChangeState(new FrozenState(Context));
+    }
 }

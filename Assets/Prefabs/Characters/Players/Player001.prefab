@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 3439068681331588861}
   - component: {fileID: 6672952484177911739}
-  - component: {fileID: 688057045003942054}
   m_Layer: 7
   m_Name: PlayerSprite
   m_TagString: Untagged
@@ -92,20 +91,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &688057045003942054
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 697538565314256778}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8ce0c47134b4fc244a29111c95b73163, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TransformOffsetController
-  _originTransform: {fileID: 8368867623444757617}
-  _targetTransform: {fileID: 3439068681331588861}
 --- !u!1 &1805016092611110415
 GameObject:
   m_ObjectHideFlags: 0
@@ -304,6 +289,7 @@ GameObject:
   - component: {fileID: 4295684135927181264}
   - component: {fileID: 3582197858781000411}
   - component: {fileID: 360478932538162378}
+  - component: {fileID: 6816282281450693163}
   - component: {fileID: 1372485290124437161}
   - component: {fileID: 3158664309901774910}
   - component: {fileID: 6668691793731276845}
@@ -324,7 +310,7 @@ Transform:
   m_GameObject: {fileID: 5426529304151448434}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7, y: 3, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 2, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -449,7 +435,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 8942516767250795539}
         m_TargetAssemblyTypeName: Player, Assembly-CSharp
-        m_MethodName: OnMove
+        m_MethodName: OnMoveInput
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -465,7 +451,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 8942516767250795539}
         m_TargetAssemblyTypeName: Player, Assembly-CSharp
-        m_MethodName: OnJump
+        m_MethodName: OnJumpInput
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -531,6 +517,9 @@ MonoBehaviour:
   _animator: {fileID: 4295684135927181264}
   _transitions:
   - _source: Idle
+    _destination: Run
+    _oneShot: BeginRun
+  - _source: Idle
     _destination: AirUp
     _oneShot: Jump
   - _source: Run
@@ -560,7 +549,7 @@ MonoBehaviour:
   _sourceTransform: {fileID: 3439068681331588861}
   _soundEffectOutput: {fileID: 6811618089356569331}
   _cameraAccess: {fileID: 6668691793731276845}
-  _transformOffsetController: {fileID: 688057045003942054}
+  _transformOffsetController: {fileID: 6816282281450693163}
   _renderer: {fileID: 6672952484177911739}
   _effectPrefabs:
   - _key: Goal
@@ -569,6 +558,8 @@ MonoBehaviour:
     _effectPrefab: {fileID: 8555158167546874534, guid: d43b716f007c3bf4682da4f58aa8513b, type: 3}
   - _key: FallDeath
     _effectPrefab: {fileID: 8555158167546874534, guid: d286d829fee8ae34fa587ef8fda79bd4, type: 3}
+  - _key: FirstStep
+    _effectPrefab: {fileID: 2236425536881500068, guid: 3192ad4d41adb479bb4bf0fc42743f81, type: 3}
   - _key: Footstep
     _effectPrefab: {fileID: 8555158167546874534, guid: 23da21b5eec7f214899db258ac32ffc6, type: 3}
   - _key: Jump
@@ -581,6 +572,28 @@ MonoBehaviour:
     _effectPrefab: {fileID: 8555158167546874534, guid: 0c8c18d37f6809e46bd8858182ea9105, type: 3}
   - _key: FrictionSound
     _effectPrefab: {fileID: 2236425536881500068, guid: 7214af8fba34c424b87c3a3c86d1b0ab, type: 3}
+  - _key: RotationWindY
+    _effectPrefab: {fileID: 8555158167546874534, guid: 4b0921b51c0204c8999813fb882f5abf, type: 3}
+  - _key: RotationWindZ
+    _effectPrefab: {fileID: 8555158167546874534, guid: 02244661cab494b9a9fa13b9af3d4a29, type: 3}
+  - _key: EntranceTwinkle
+    _effectPrefab: {fileID: 8555158167546874534, guid: 2656de0e875db41f19dc929d02ad77be, type: 3}
+--- !u!114 &6816282281450693163
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5426529304151448434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ce0c47134b4fc244a29111c95b73163, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TransformOffsetController
+  _targetTransform: {fileID: 3439068681331588861}
+  _animationPositionOffset: {x: 0, y: 0, z: 0}
+  _animationRotationOffset: {x: 0, y: 0, z: 0}
+  _animationScaleOffset: {x: 1, y: 1, z: 1}
 --- !u!114 &1372485290124437161
 MonoBehaviour:
   m_ObjectHideFlags: 0
