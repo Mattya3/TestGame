@@ -10,8 +10,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 918262a35897c4c178617a3fce1c371f, type: 3}
-  m_Name: PlayerBody
+  m_Name: PlayerHeadFrictionless
   m_EditorClassIdentifier: Assembly-CSharp::CustomPhysicsMaterialProperties
-  _physicsMaterial: {fileID: 6200000, guid: 8c90ed86c01fd40e584b34afafa544ea, type: 2}
-  _velocityResponse: 0
-  _staticFriction: 0
+  _physicsMaterial: {fileID: 6200000, guid: 09834b96a6b854215aa57a23b66ef0e6, type: 2}

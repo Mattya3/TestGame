@@ -31,12 +31,27 @@ public partial class Player
 
         bool IPlayerStateContext.IsGrounded()
         {
-            return _player.CurrentGroundState.IsGrounded;
+            return _player.CurrentGroundState.IsSupported;
+        }
+
+        bool IPlayerStateContext.IsSupportedFromFeet()
+        {
+            return _player.CurrentGroundState.IsSupportedFromFeet;
+        }
+
+        bool IPlayerStateContext.IsOnRegularFlatGround()
+        {
+            return _player.CurrentGroundState.IsRegularFlatGround;
         }
 
         bool IPlayerStateContext.TryJump()
         {
             return _player._TryJump();
+        }
+
+        bool IPlayerStateContext.TrySnapToGround()
+        {
+            return _player.TrySnapToGround();
         }
 
         void IPlayerStateContext.FreezePhysics()

@@ -14,4 +14,13 @@ public class PlayerActionConfiguration : ScriptableObject
 
     [SerializeField, Range(0f, 1f)]
     public float _jumpVelocityDampingFactor;
+
+    [SerializeField, Min(1f)]
+    public float _pushForceStrength = 4f;
+
+    [SerializeField, Range(0f, 1f)]
+    public float _pushVelocityScale = 0.5f;
+
+    [SerializeField, Min(0f)]
+    public float _resistanceForceLimitScale = 1f;
 }

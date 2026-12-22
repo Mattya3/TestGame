@@ -14,5 +14,7 @@ public interface IPlayerState
 
     bool IsAlive { get; }
     bool HasReachedGoal { get; }
+    bool IsFootFrictionEnabled { get; }
+    bool IsHeadFrictionEnabled { get; }
     string GetAnimationName();
 }
