@@ -58,6 +58,7 @@ public class GroundContactManager : ContactManagerBase
         private readonly bool _isSupported;
         private readonly Vector2 _velocity;
         private readonly Vector2 _normal;
+        private readonly Vector2 _tangent;
         private readonly bool _isSteep;
         private readonly float _friction;
         private readonly List<GroundContact> _groundContacts;
@@ -76,6 +77,9 @@ public class GroundContactManager : ContactManagerBase
             _isSupported = isSupported;
             _velocity = velocity;
             _normal = normal;
+            _tangent = new Vector2(_normal.y, -_normal.x);
+            if (Vector2.Dot(_normal, upVector) < 0f)
+                _tangent = -_tangent;
             _isSteep = Vector2.Dot(_normal, upVector) < STEEP_NORMAL_DOT_THRESHOLD;
             _friction = friction;
             _groundContacts = groundContacts ?? EmptyGroundContacts;
@@ -85,6 +89,7 @@ public class GroundContactManager : ContactManagerBase
         public bool IsSupported => _isSupported;
         public Vector2 Velocity => _velocity;
         public Vector2 Normal => _normal;
+        public Vector2 Tangent => _tangent;
         public float Friction => IsSteep ? 0f : _friction;
 
         /// <summary>

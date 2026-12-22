@@ -368,22 +368,14 @@ public abstract class Character : MonoEventReactingBehaviour
 
     private Vector2 _ToGroundTangentSpace(Vector2 direction)
     {
-        Vector2 groundNormal = CurrentGroundState.Normal;
-        Vector2 rightVector = new Vector2(groundNormal.y, -groundNormal.x);
-        rightVector = groundNormal.y < 0f ? -rightVector : rightVector;
-
         return new Vector2(
-            Vector2.Dot(direction, rightVector),
-            Vector2.Dot(direction, groundNormal)
+            Vector2.Dot(direction, CurrentGroundState.Tangent),
+            Vector2.Dot(direction, CurrentGroundState.Normal)
         );
     }
 
     private Vector2 _AlignToGround(Vector2 direction)
     {
-        Vector2 groundNormal = CurrentGroundState.Normal;
-        Vector2 rightVector = new Vector2(groundNormal.y, -groundNormal.x);
-        rightVector = groundNormal.y < 0f ? -rightVector : rightVector;
-
-        return direction.ComplexMultiply(rightVector);
+        return direction.ComplexMultiply(CurrentGroundState.Tangent);
     }
 }
