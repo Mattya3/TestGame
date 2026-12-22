@@ -111,10 +111,7 @@ public class PilingContactManager : ContactManagerBase
             if (_uniqueContactPoints.TryGetValue(contact.rigidbody, out var existingContact))
             {
                 // 接触点のY座標が最も低い接触点を選択する
-                float lowestContactYAlongGravity = Vector2.Dot(
-                    existingContact.point,
-                    down
-                );
+                float lowestContactYAlongGravity = Vector2.Dot(existingContact.point, down);
                 var contactYAlongGravity = Vector2.Dot(contact.point, down);
                 if (contactYAlongGravity > lowestContactYAlongGravity)
                     _uniqueContactPoints[contact.rigidbody] = contact;
