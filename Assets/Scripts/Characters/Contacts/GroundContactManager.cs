@@ -4,7 +4,7 @@ using static Constants;
 
 public class GroundContactManager : ContactManagerBase
 {
-    private const float STEEP_NORMAL_DOT_THRESHOULD = 0.70710678f; // cos(45 degrees)
+    private const float STEEP_NORMAL_DOT_THRESHOLD = 0.70710678f; // cos(45 degrees)
     private const float SUPPORT_NORMAL_DOT_LIMIT = 0.17364818f; // cos(80 degrees)
 
     [SerializeField]
@@ -76,7 +76,7 @@ public class GroundContactManager : ContactManagerBase
             _isSupported = isSupported;
             _velocity = velocity;
             _normal = normal;
-            _isSteep = Vector2.Dot(_normal, upVector) < STEEP_NORMAL_DOT_THRESHOULD;
+            _isSteep = Vector2.Dot(_normal, upVector) < STEEP_NORMAL_DOT_THRESHOLD;
             _friction = friction;
             _groundContacts = groundContacts ?? EmptyGroundContacts;
             _isSupportedFromFeet = isSupportedFromFeet;
