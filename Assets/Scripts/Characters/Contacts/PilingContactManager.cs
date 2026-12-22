@@ -229,18 +229,18 @@ public class PilingContactManager : ContactManagerBase
 
         // 最も距離が近いPileeをスナップ対象に
         PilingContactManager closestPilee = null;
-        float closestDistance = float.MaxValue;
+        float closestSqrDistance = float.MaxValue;
         foreach (var pilee in _lowerPilees)
         {
-            float distance = Vector2.Distance(Rigidbody.position, pilee.Key.Rigidbody.position);
+            float sqrDistance = (Rigidbody.position - pilee.Key.Rigidbody.position).sqrMagnitude;
             float velocityDifference = (
                 Rigidbody.linearVelocity - pilee.Key.Rigidbody.linearVelocity
             ).magnitude;
             if (velocityDifference > _snapActivationVelocityDifference)
                 continue;
-            if (distance < closestDistance)
+            if (sqrDistance < closestSqrDistance)
             {
-                closestDistance = distance;
+                closestSqrDistance = sqrDistance;
                 closestPilee = pilee.Key;
             }
         }
