@@ -157,8 +157,8 @@ public abstract class Character : MonoEventReactingBehaviour
 
         // 接線方向の重力加速度と，地面に押し付ける方向の重力加速度
         // 接線空間のY軸が地面の外向き法線であることを想定
-        float gt = tangentGravity.x;
-        float gn = Mathf.Max(0f, -tangentGravity.y);
+        float tangentGravityAcceleration = tangentGravity.x;
+        float normalGravityAcceleration = Mathf.Max(0f, -tangentGravity.y);
 
         // 進行方向に押そうとしているかどうかを判定
         bool isTouchingLeftSide = _sideContactManager?.IsTouchingLeftSide ?? false;
@@ -175,7 +175,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
         // 加速力
         float forceScale = Mathf.Max(pushFactor, loadScale);
-        float forceMagnitude = groundFriction * _rigidBody.mass * gn * (forceScale + loadScale); // 直後の摩擦による減速を打ち消すために+loadScale
+        float forceMagnitude = groundFriction * _rigidBody.mass * normalGravityAcceleration * (forceScale + loadScale); // 直後の摩擦による減速を打ち消すために+loadScale
 
         // 目標速度への加速力
         float desiredTangentVelocity =
@@ -189,10 +189,10 @@ public abstract class Character : MonoEventReactingBehaviour
             tangentForce = 0f;
 
         // 静止時の滑り落ちに対する補正
-        if (isStopping && gt * tangentVelocityDifference < -1e-3f)
+        if (isStopping && tangentGravityAcceleration * tangentVelocityDifference < -1e-3f)
         {
-            float slopeForce = groundFriction * _rigidBody.mass * loadScale * gn;
-            tangentForce -= slopeForce * Mathf.Sign(gt);
+            float slopeForce = groundFriction * _rigidBody.mass * loadScale * normalGravityAcceleration;
+            tangentForce -= slopeForce * Mathf.Sign(tangentGravityAcceleration);
         }
 
         // 元空間に戻す
@@ -203,7 +203,7 @@ public abstract class Character : MonoEventReactingBehaviour
         if (_pilingContactManager != null)
         {
             var maxResistanceForce =
-                groundFriction * _rigidBody.mass * gn * loadScale * ResistanceForceLimitScale;
+                groundFriction * _rigidBody.mass * normalGravityAcceleration * loadScale * ResistanceForceLimitScale;
             var resistanceForce = _pilingContactManager.GetResistanceForce();
             var tangentResistanceForce = _ToGroundTangentSpace(resistanceForce);
             var clampedTangentResistanceForce = Vector2.ClampMagnitude(
