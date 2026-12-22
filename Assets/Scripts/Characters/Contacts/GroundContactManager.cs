@@ -86,6 +86,11 @@ public class GroundContactManager : ContactManagerBase
         public Vector2 Velocity => _velocity;
         public Vector2 Normal => _normal;
         public float Friction => IsSteep ? 0f : _friction;
+        /// <summary>
+        /// 接地点の情報を取得する．
+        /// GroundContactManager内のフィールドを参照するため，次回取得までのみ有効であることに注意．
+        /// また，取得した接地点の情報は読み取り専用であることに注意．
+        /// </summary>
         public IReadOnlyCollection<GroundContact> GroundContacts => _groundContacts;
         public bool IsSteep => _isSteep;
         public bool IsSupportedFromFeet => _isSupportedFromFeet;
