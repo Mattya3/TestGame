@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class CoinCollector : MonoBehaviour, ICoinCollector
+public class PlayerCoinCollector : MonoBehaviour, ICoinCollector
 {
     public void CollectCoin(Coin coin)
     {
