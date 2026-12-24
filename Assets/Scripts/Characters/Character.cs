@@ -12,6 +12,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     public enum FacingDirectionType
     {
+        None = 0,
         Left = -1,
         Right = 1,
     }
