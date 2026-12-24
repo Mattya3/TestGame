@@ -47,6 +47,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Coin
   _amount: 1
+  _acquisitionEffectKey: AcquireCoin
 --- !u!212 &1041625058786884684
 SpriteRenderer:
   serializedVersion: 2
