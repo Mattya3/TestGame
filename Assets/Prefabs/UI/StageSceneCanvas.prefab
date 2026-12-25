@@ -1506,6 +1506,7 @@ GameObject:
   - component: {fileID: 4924971170815545444}
   - component: {fileID: 1632973259848488056}
   - component: {fileID: 2645629706935279089}
+  - component: {fileID: 137532571560382495}
   m_Layer: 5
   m_Name: CountText
   m_TagString: Untagged
@@ -1632,6 +1633,18 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &137532571560382495
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7371173474097264316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06e6d9ec2e1304331bdbe66f58c7f57b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CoinsCountDisplay
 --- !u!1 &8537026246332122428
 GameObject:
   m_ObjectHideFlags: 0
