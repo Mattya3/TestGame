@@ -1507,7 +1507,7 @@ GameObject:
   - component: {fileID: 1632973259848488056}
   - component: {fileID: 2645629706935279089}
   m_Layer: 5
-  m_Name: AmountText
+  m_Name: CountText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
