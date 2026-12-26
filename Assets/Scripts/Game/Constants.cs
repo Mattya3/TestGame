@@ -44,4 +44,6 @@
 
         AcquireItem = 10,
     }
+
+    public const int MAX_NUM_COINS = 99999999;
 }

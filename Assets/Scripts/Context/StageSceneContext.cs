@@ -50,10 +50,12 @@ public class StageSceneContext : MonoEventReactingBehaviour, IStageSceneContext
 
     public bool IsCoinCollected(ulong coinId) => _progressDataPerAttempt.IsCoinCollected(coinId);
 
-    public void CollectCoin(Coin coin)
+    public bool TryCollectCoin(Coin coin)
     {
-        _progressDataPerAttempt.CollectCoin(coin);
-        _gameManagerAccess.HandleAcquireItem();
+        bool collected = _progressDataPerAttempt.TryCollectCoin(coin);
+        if (collected)
+            _gameManagerAccess.HandleAcquireItem();
+        return collected;
     }
 
     protected override void OnSuccess()

@@ -17,9 +17,16 @@ public class ProgressDataPerAttempt
         _collectedCoinIds = new HashSet<ulong>(dataPerStageSession.CollectedCoinIds);
     }
 
-    public void CollectCoin(Coin coin)
+    public bool TryCollectCoin(Coin coin)
     {
+        if (_numCoins >= Constants.MAX_NUM_COINS)
+            return false;
+        if (!_collectedCoinIds.Add(coin.Id))
+            return false;
+
         _numCoins += coin.Amount;
-        _collectedCoinIds.Add(coin.Id);
+        if (_numCoins > Constants.MAX_NUM_COINS)
+            _numCoins = Constants.MAX_NUM_COINS;
+        return true;
     }
 }

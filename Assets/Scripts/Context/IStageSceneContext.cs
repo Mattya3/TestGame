@@ -4,7 +4,7 @@
     public int NumCoins { get; }
     public bool IsCoinCollected(ulong coinId);
 
-    public void CollectCoin(Coin coin);
+    public bool TryCollectCoin(Coin coin);
 
     /*
         必要に応じて、ステージシーンをまたいで共有されるべきデータや機能をここに追加
