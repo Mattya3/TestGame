@@ -16,7 +16,7 @@ public class PlayerCoinCollector : MonoBehaviour, ICoinCollector
     public void AcquireCoin(Coin coin)
     {
         // コイン加算
-        _stageSceneContextAccess.AddCoins(coin.Amount);
+        _stageSceneContextAccess.CollectCoin(coin);
 
         // エフェクト
         string effectKey = coin.AcquisitionEffectKey;

@@ -12,6 +12,7 @@ public class Coin : MonoBehaviour
 
     public int Amount => _amount;
     public string AcquisitionEffectKey => _acquisitionEffectKey;
+    public ulong Id => transform.position.XY().ToIntegerKey();
 
     private void OnTriggerEnter2D(Collider2D other)
     {

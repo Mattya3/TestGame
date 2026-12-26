@@ -2,8 +2,9 @@
 {
     public bool AfterRestart { get; }
     public int NumCoins { get; }
+    public bool IsCoinCollected(ulong coinId);
 
-    public void AddCoins(int amount);
+    public void CollectCoin(Coin coin);
 
     /*
         必要に応じて、ステージシーンをまたいで共有されるべきデータや機能をここに追加

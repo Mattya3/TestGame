@@ -47,10 +47,11 @@ public class StageSceneContext : MonoEventReactingBehaviour, IStageSceneContext
 
     public bool AfterRestart => _progressDataPerStageSession.RestartCount > 0;
     public int NumCoins => _progressDataPerAttempt.NumCoins;
+    public bool IsCoinCollected(ulong coinId) => _progressDataPerAttempt.IsCoinCollected(coinId);
 
-    public void AddCoins(int amount)
+    public void CollectCoin(Coin coin)
     {
-        _progressDataPerAttempt.AddCoins(amount);
+        _progressDataPerAttempt.CollectCoin(coin);
         _gameManagerAccess.HandleAcquireItem();
     }
 

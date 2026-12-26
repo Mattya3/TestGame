@@ -2,8 +2,8 @@ using UnityEngine;
 
 public class StageSceneContextMutableAccess : AccessComponent<IStageSceneContext>
 {
-    public void AddCoins(int amount)
+    public void CollectCoin(Coin coin)
     {
-        Reference?.AddCoins(amount);
+        Reference?.CollectCoin(coin);
     }
 }
