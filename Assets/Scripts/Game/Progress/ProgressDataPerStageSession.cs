@@ -20,6 +20,8 @@ public class ProgressDataPerStageSession
     public void Commit(ProgressDataPerAttempt dataPerAttempt)
     {
         _numCoins = dataPerAttempt.NumCoins;
+        foreach (var coinId in dataPerAttempt.CollectedCoinIds)
+            _collectedCoinIds.Add(coinId);
     }
 
     public void OnFailure()

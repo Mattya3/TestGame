@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[RequireComponent(typeof(StageSceneContextReadonlyAccess))]
 public class Coin : MonoBehaviour
 {
     [SerializeField, Min(1)]
@@ -9,10 +10,26 @@ public class Coin : MonoBehaviour
     private string _acquisitionEffectKey;
 
     private bool _collected = false;
+    private StageSceneContextReadonlyAccess _stageSceneContextAccess;
 
     public int Amount => _amount;
     public string AcquisitionEffectKey => _acquisitionEffectKey;
     public ulong Id => transform.position.XY().ToIntegerKey();
+
+    private void Awake()
+    {
+        _stageSceneContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
+    }
+
+    private void Start()
+    {
+        // ステージ開始時にすでに回収済みのコインであれば破棄
+        if (_stageSceneContextAccess.IsCoinCollected(Id))
+        {
+            _collected = true;
+            Destroy(gameObject);
+        }
+    }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
