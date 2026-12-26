@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6617908593755286796}
   - component: {fileID: 3243676264679826293}
   - component: {fileID: 7344528816473449015}
+  - component: {fileID: 8038877434374902668}
   m_Layer: 0
   m_Name: SceneContext
   m_TagString: Untagged
@@ -57,3 +58,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 350ef0f6403c0f04b914a103f74b1680, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameEventRegistrationAccess
+--- !u!114 &8038877434374902668
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4112453259852671918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd383902712b75847a449af61607c483, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameManagerMutableAccess

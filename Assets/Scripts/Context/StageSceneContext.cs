@@ -1,6 +1,7 @@
 ﻿using System;
 using UnityEngine;
 
+[RequireComponent(typeof(GameManagerMutableAccess))]
 public class StageSceneContext : MonoEventReactingBehaviour, IStageSceneContext
 {
     private static StageSceneContext _instance;
@@ -9,6 +10,8 @@ public class StageSceneContext : MonoEventReactingBehaviour, IStageSceneContext
     private ProgressDataPerGameMode _progressDataPerGameMode;
     private ProgressDataPerStageSession _progressDataPerStageSession; // ステージセッションの初期化は，ワールドマップとの遷移が実装できてから作成する
     private ProgressDataPerAttempt _progressDataPerAttempt;
+
+    private GameManagerMutableAccess _gameManagerAccess;
 
     private void Awake()
     {
@@ -25,6 +28,8 @@ public class StageSceneContext : MonoEventReactingBehaviour, IStageSceneContext
         DontDestroyOnLoad(gameObject);
 
         _CreateProgressDataInstances();
+        _gameManagerAccess = GetComponent<GameManagerMutableAccess>();
+        
         _OnSceneBegin();
 
         AccessComponent<IStageSceneContext>.RegisterReference(this);
@@ -45,6 +50,7 @@ public class StageSceneContext : MonoEventReactingBehaviour, IStageSceneContext
     public void AddCoins(int amount)
     {
         _progressDataPerAttempt.AddCoins(amount);
+        _gameManagerAccess.HandleAcquireItem();
     }
 
     protected override void OnSuccess()
