@@ -2,5 +2,5 @@ using UnityEngine;
 
 public interface ICoinCollector
 {
-    void AcquireCoin(Coin coin);
+    bool TryCollectCoin(Coin coin);
 }

@@ -42,8 +42,8 @@ public class Coin : MonoBehaviour
         if (collector != null)
         {
             _collected = true;
-            collector.AcquireCoin(this);
-            Destroy(gameObject);
+            if (collector.TryCollectCoin(this))
+                Destroy(gameObject);
         }
     }
 }
