@@ -13,5 +13,3 @@ MonoBehaviour:
   m_Name: IcyGround
   m_EditorClassIdentifier: Assembly-CSharp::CustomPhysicsMaterialProperties
   _physicsMaterial: {fileID: 6200000, guid: 0e681c230dd2147c388967b8650178a4, type: 2}
-  _velocityResponse: 0.02
-  _staticFriction: 0.05

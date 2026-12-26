@@ -20,7 +20,13 @@ public abstract class Character : MonoEventReactingBehaviour
     private PlayerActionConfiguration _actionConfiguration;
 
     [SerializeField]
-    private GroundDetector _groundDetector;
+    private GroundContactManager _groundContactManager;
+
+    [SerializeField]
+    private PilingContactManager _pilingContactManager;
+
+    [SerializeField]
+    private SideContactManager _sideContactManager;
 
     private Rigidbody2D _rigidBody;
     private Collider2D[] _colliders;
@@ -28,7 +34,8 @@ public abstract class Character : MonoEventReactingBehaviour
     private CharacterEffectsPlayer _effectsPlayer;
 
     private FacingDirectionType _facingDirection = FacingDirectionType.Right;
-    private GroundDetector.GroundState _groundState;
+    private GroundContactManager.GroundState _groundState;
+    private Vector2 _lastMovementForceDirection;
 
     private bool _isInitialized = false;
 
@@ -54,7 +61,7 @@ public abstract class Character : MonoEventReactingBehaviour
             enabled = false;
             return;
         }
-        if (_groundDetector == null)
+        if (_groundContactManager == null)
         {
             Debug.LogError("GroundDetector is not assigned in the inspector.");
             enabled = false;
@@ -69,7 +76,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected virtual void Initialize()
     {
-        _groundState = _groundDetector.GetGroundState();
+        _groundState = _groundContactManager.GetGroundState();
     }
 
     public void EnsureInitialized()
@@ -90,7 +97,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected virtual void FixedUpdate()
     {
-        _groundState = _groundDetector.GetGroundState();
+        _groundState = _groundContactManager.GetGroundState();
     }
 
     protected virtual string GetAnimationName()
@@ -103,6 +110,10 @@ public abstract class Character : MonoEventReactingBehaviour
     protected virtual float AirControlFactor => _actionConfiguration._airControlFactor;
     protected virtual float JumpVelocityDampingFactor =>
         _actionConfiguration._jumpVelocityDampingFactor;
+    protected virtual float PushForceStrength => _actionConfiguration._pushForceStrength;
+    protected virtual float PushVelocityScale => _actionConfiguration._pushVelocityScale;
+    protected virtual float ResistanceForceLimitScale =>
+        _actionConfiguration._resistanceForceLimitScale;
 
     protected FacingDirectionType FacingDirection
     {
@@ -116,7 +127,9 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void ApplyMovement(Vector2 direction)
     {
-        if (CurrentGroundState.IsGrounded)
+        _lastMovementForceDirection = direction;
+
+        if (CurrentGroundState.IsRegularFlatGround)
             ApplyMovementGrounded(direction);
         else
             ApplyMovementAirborne(direction);
@@ -125,55 +138,109 @@ public abstract class Character : MonoEventReactingBehaviour
     protected void ApplyMovementGrounded(Vector2 direction)
     {
         var horizontalDirection = new Vector2(direction.x, 0f);
+        float targetSpeedScale = 1f;
 
+        // 入力判定
+        bool isStopping = Mathf.Approximately(horizontalDirection.x, 0f);
+        bool isMoving = !isStopping;
+        bool isMovingRight = isMoving && horizontalDirection.x > 0f;
+        bool isMovingLeft = isMoving && horizontalDirection.x < 0f;
+
+        // 地面の接線方向の速度
         Vector2 groundVelocity = CurrentGroundState.Velocity;
-        var groundTangentVelocity = _ToGroundTangentSpace(groundVelocity);
-
         float groundFriction = CurrentGroundState.Friction;
-        float staticFriction = CurrentGroundState.StaticFriction;
-        float velocityResponse = CurrentGroundState.VelocityResponse;
+        var groundTangentVelocity = _ToGroundTangentSpace(groundVelocity);
 
         // 重力加速度を地面の接線・法線空間に変換
         Vector2 gravity = Physics2D.gravity * _rigidBody.gravityScale;
         Vector2 tangentGravity = _ToGroundTangentSpace(gravity);
 
-        // 接線方向の重力加速度
-        float gt = tangentGravity.x;
-
-        // 地面に押し付ける方向の重力加速度
+        // 接線方向の重力加速度と，地面に押し付ける方向の重力加速度
         // 接線空間のY軸が地面の外向き法線であることを想定
-        float gn = Mathf.Max(0f, -tangentGravity.y);
+        float tangentGravityAcceleration = tangentGravity.x;
+        float normalGravityAcceleration = Mathf.Max(0f, -tangentGravity.y);
 
-        // 摩擦で相殺可能な加速度
-        float maxFrictionAcceleration = staticFriction * gn;
+        // 進行方向に押そうとしているかどうかを判定
+        bool isTouchingLeftSide = _sideContactManager?.IsTouchingLeftSide ?? false;
+        bool isTouchingRightSide = _sideContactManager?.IsTouchingRightSide ?? false;
+        bool isTouchingAnySide = isTouchingLeftSide || isTouchingRightSide;
+        bool isTouchingAgainstGoingDirection =
+            (isMovingRight && isTouchingRightSide) || (isMovingLeft && isTouchingLeftSide);
+        float pushFactor = isTouchingAgainstGoingDirection ? PushForceStrength : 1f;
+        if (isTouchingAgainstGoingDirection)
+            targetSpeedScale *= PushVelocityScale;
 
-        // 重力を打ち消すための加速度
-        float gravityCompensationAcceleration = -Mathf.Clamp(
-            gt,
-            -maxFrictionAcceleration,
-            maxFrictionAcceleration
-        );
+        // 荷重による増加分
+        float loadScale = _pilingContactManager?.ComputeLoadScale() ?? 1f;
 
-        // 加速直後の摩擦による加速度を打ち消す項
-        float frictionCompensationAcceleration = horizontalDirection.x * groundFriction * gn;
+        // 加速力
+        float forceScale = Mathf.Max(pushFactor, loadScale);
+        float forceMagnitude =
+            groundFriction * _rigidBody.mass * normalGravityAcceleration * (forceScale + loadScale); // 直後の摩擦による減速を打ち消すために+loadScale
 
-        // 元の速度制御
-        Vector2 targetTangentVelocity = horizontalDirection * MoveSpeed + groundTangentVelocity;
+        // 目標速度への加速力
+        float desiredTangentVelocity =
+            horizontalDirection.x * MoveSpeed * targetSpeedScale + groundTangentVelocity.x;
+        float currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity).x;
+        float tangentVelocityDifference = desiredTangentVelocity - currentTangentVelocity;
+        float tangentForce = forceMagnitude * Mathf.Sign(tangentVelocityDifference);
 
-        Vector2 currentTangentVelocity = _ToGroundTangentSpace(_rigidBody.linearVelocity);
+        // 入力方向による制限
+        if (horizontalDirection.x * tangentForce <= 1e-3f)
+            tangentForce = 0f;
 
-        Vector2 deltaV = targetTangentVelocity - currentTangentVelocity;
+        // 静止時の滑り落ちに対する補正
+        if (isStopping && tangentGravityAcceleration * tangentVelocityDifference < -1e-3f)
+        {
+            float slopeForce =
+                groundFriction * _rigidBody.mass * loadScale * normalGravityAcceleration;
+            tangentForce -= slopeForce * Mathf.Sign(tangentGravityAcceleration);
+        }
 
-        // 摩擦による重力相殺分を追加
-        float adjustedDeltaVX =
-            deltaV.x * velocityResponse
-            + (gravityCompensationAcceleration + frictionCompensationAcceleration)
-                * Time.fixedDeltaTime;
+        // 元空間に戻す
+        Vector2 tangentForceVector = new Vector2(tangentForce, 0f);
+        Vector2 force = _AlignToGround(tangentForceVector);
 
-        Vector2 adjustedDeltaV = new Vector2(adjustedDeltaVX, 0f);
-        var alignedAdjustedDeltaV = _AlignToGround(adjustedDeltaV);
+        // 上から受けた反作用に踏ん張る力
+        if (_pilingContactManager != null)
+        {
+            var maxResistanceForce =
+                groundFriction
+                * _rigidBody.mass
+                * normalGravityAcceleration
+                * loadScale
+                * ResistanceForceLimitScale;
+            var resistanceForce = _pilingContactManager.GetResistanceForce();
+            var tangentResistanceForce = _ToGroundTangentSpace(resistanceForce);
+            var clampedTangentResistanceForce = Vector2.ClampMagnitude(
+                new Vector2(tangentResistanceForce.x, 0f),
+                maxResistanceForce
+            );
+            var alignedResistanceForce = _AlignToGround(clampedTangentResistanceForce);
+            force += alignedResistanceForce;
+        }
 
-        _rigidBody.AddForce(alignedAdjustedDeltaV * _rigidBody.mass, ForceMode2D.Impulse);
+        // 力を適用
+        _rigidBody.AddForce(force, ForceMode2D.Force);
+
+        // 反作用を適用
+        var groundContacts = CurrentGroundState.GroundContacts;
+        Vector2 reactionForcePerContact = -force / groundContacts.Count;
+        foreach (var contact in groundContacts)
+        {
+            contact.AddForce(reactionForcePerContact);
+            _pilingContactManager?.AddResistanceForceToLowerPilees(
+                -reactionForcePerContact,
+                contact.Rigidbody
+            );
+        }
+
+        // 下のキャラクターに対するスナップ
+        if (_pilingContactManager != null)
+        {
+            bool shouldSnap = isStopping && !isTouchingAnySide;
+            _pilingContactManager.EnablePilingSnap(shouldSnap);
+        }
     }
 
     protected void ApplyMovementAirborne(Vector2 direction)
@@ -184,23 +251,24 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 adjustedDeltaV = deltaV * AirControlFactor;
 
         _rigidBody.AddForce(
-            new Vector2(adjustedDeltaV.x, 0) * _rigidBody.mass,
+            new Vector2(adjustedDeltaV.x * _rigidBody.mass, 0),
             ForceMode2D.Impulse
         );
+        _pilingContactManager?.EnablePilingSnap(false);
     }
 
     protected void ApplyJump()
     {
-        if (!CurrentGroundState.IsGrounded)
+        if (!CurrentGroundState.IsSupported)
             return;
 
         Vector2 deltaV = new Vector2(
             0f,
             Mathf.Max(JumpInitialVelocity - _rigidBody.linearVelocity.y, 0f)
         );
-        if (CurrentGroundState.IsSteep)
+        if (!CurrentGroundState.IsRegularFlatGround)
         {
-            // 急傾斜時のジャンプ制御
+            // 急傾斜時・足元が接地していない場合のジャンプ制御
             deltaV *= JUMP_CONTROL_ON_STEEP_SLOPE;
             deltaV +=
                 CurrentGroundState.Normal
@@ -210,6 +278,7 @@ public abstract class Character : MonoEventReactingBehaviour
         }
 
         _rigidBody.AddForce(deltaV * _rigidBody.mass, ForceMode2D.Impulse);
+        _pilingContactManager?.EnablePilingSnap(false);
     }
 
     protected void ApplyVerticalVelocityDamping(float dampingFactor)
@@ -217,6 +286,20 @@ public abstract class Character : MonoEventReactingBehaviour
         Vector2 currentVelocity = _rigidBody.linearVelocity;
         float newVy = currentVelocity.y * dampingFactor;
         _rigidBody.linearVelocity = new Vector2(currentVelocity.x, newVy);
+    }
+
+    protected bool TrySnapToGround()
+    {
+        var snapResult = _groundContactManager.TrySnapToGround();
+        if (!snapResult.IsSnapped)
+            return false;
+        _groundState = snapResult.GroundState;
+
+        var groundContacts = CurrentGroundState.GroundContacts;
+        foreach (var contact in groundContacts)
+            _pilingContactManager?.TrySnapTo(contact.Rigidbody, contact.Collider);
+
+        return true;
     }
 
     protected override void OnFailure() { }
@@ -246,7 +329,7 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void PlayCharacterEffect(string effectKey)
     {
-        EffectsPlayer.Play(effectKey, FacingDirection);
+        EffectsPlayer.Play(effectKey, FacingDirection, _lastMovementForceDirection);
     }
 
     protected void StopCharacterEffect(string effectKey)
@@ -270,28 +353,35 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected CharacterEffectsPlayer EffectsPlayer => _effectsPlayer;
 
+    public Vector2 RigidbodyPosition => _rigidBody.position;
+
+    public Vector2 Gravity => Physics2D.gravity * _rigidBody.gravityScale;
+
+    public Vector2 NormalizedGravity
+    {
+        get
+        {
+            var gravity = Gravity;
+            if (gravity == Vector2.zero)
+                return Vector2.zero;
+            return gravity.normalized;
+        }
+    }
+
     protected Vector2 CurrentLinearVelocity => _rigidBody.linearVelocity;
 
-    protected GroundDetector.GroundState CurrentGroundState => _groundState;
+    protected GroundContactManager.GroundState CurrentGroundState => _groundState;
 
     private Vector2 _ToGroundTangentSpace(Vector2 direction)
     {
-        Vector2 groundNormal = CurrentGroundState.Normal;
-        Vector2 rightVector = new Vector2(groundNormal.y, -groundNormal.x);
-        rightVector = groundNormal.y < 0f ? -rightVector : rightVector;
-
         return new Vector2(
-            Vector2.Dot(direction, rightVector),
-            Vector2.Dot(direction, groundNormal)
+            Vector2.Dot(direction, CurrentGroundState.Tangent),
+            Vector2.Dot(direction, CurrentGroundState.Normal)
         );
     }
 
     private Vector2 _AlignToGround(Vector2 direction)
     {
-        Vector2 groundNormal = CurrentGroundState.Normal;
-        Vector2 rightVector = new Vector2(groundNormal.y, -groundNormal.x);
-        rightVector = groundNormal.y < 0f ? -rightVector : rightVector;
-
-        return direction.ComplexMultiply(rightVector);
+        return direction.ComplexMultiply(CurrentGroundState.Tangent);
     }
 }

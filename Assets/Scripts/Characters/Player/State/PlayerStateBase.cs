@@ -41,6 +41,8 @@ public abstract class PlayerStateBase : IPlayerState
 
     public virtual bool IsAlive => true;
     public virtual bool HasReachedGoal => false;
+    public virtual bool IsFootFrictionEnabled => true;
+    public virtual bool IsHeadFrictionEnabled => true;
 
     public virtual string GetAnimationName()
     {

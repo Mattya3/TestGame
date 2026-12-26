@@ -13,5 +13,3 @@ MonoBehaviour:
   m_Name: PlayerFoot
   m_EditorClassIdentifier: Assembly-CSharp::CustomPhysicsMaterialProperties
   _physicsMaterial: {fileID: 6200000, guid: 8aac1cf8a84964085834730b81939221, type: 2}
-  _velocityResponse: 1
-  _staticFriction: 1
