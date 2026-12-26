@@ -42,6 +42,11 @@ public class StageSceneContext : MonoEventReactingBehaviour, IStageSceneContext
 
     public bool AfterRestart => _progressDataPerStageSession.RestartCount > 0;
 
+    public void AddCoins(int amount)
+    {
+        _progressDataPerAttempt.AddCoins(amount);
+    }
+
     protected override void OnSuccess()
     {
         _onSceneEnd += () =>

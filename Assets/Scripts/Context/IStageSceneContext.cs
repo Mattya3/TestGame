@@ -2,6 +2,8 @@
 {
     public bool AfterRestart { get; }
 
+    public void AddCoins(int amount);
+
     /*
         必要に応じて、ステージシーンをまたいで共有されるべきデータや機能をここに追加
         ・現在のステージのIDや名前

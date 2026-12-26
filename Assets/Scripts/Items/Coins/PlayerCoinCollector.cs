@@ -1,20 +1,22 @@
 using UnityEngine;
 
-
+[RequireComponent(typeof(StageSceneContextMutableAccess))]
 [RequireComponent(typeof(CharacterEffectsPlayer))]
 public class PlayerCoinCollector : MonoBehaviour, ICoinCollector
 {
     private CharacterEffectsPlayer _characterEffectsPlayer;
+    private StageSceneContextMutableAccess _stageSceneContextAccess;
 
     private void Awake()
     {
         _characterEffectsPlayer = GetComponent<CharacterEffectsPlayer>();
+        _stageSceneContextAccess = GetComponent<StageSceneContextMutableAccess>();
     }
 
     public void CollectCoin(Coin coin)
     {
-        // Implement coin collection logic here
-        int amount = coin.Amount;
+        // コイン加算
+        _stageSceneContextAccess.AddCoins(coin.Amount);
 
         // エフェクト
         string effectKey = coin.AcquisitionEffectKey;
