@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6003512023056258983}
   - component: {fileID: -2212097100237574106}
   - component: {fileID: 4532746462708881693}
+  - component: {fileID: 4425576112207767307}
   m_Layer: 7
   m_Name: AcquireCoin
   m_TagString: Untagged
@@ -98,6 +99,21 @@ MonoBehaviour:
       m_ColorSpace: -1
       m_NumColorKeys: 2
       m_NumAlphaKeys: 2
+--- !u!114 &4425576112207767307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8555158167546874534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a8d705cd2e608043ae5d61cc2b8a85d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EffectsCompositeComponent.SoundEffect
+  _audioClip: {fileID: 8300000, guid: 0bbfd35a89eec490298b01fcff17cc2d, type: 3}
+  _outputBus: 2
+  _volume: 1
 --- !u!1001 &4994859181521373644
 PrefabInstance:
   m_ObjectHideFlags: 0
