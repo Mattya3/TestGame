@@ -8,6 +8,7 @@ public class CoinsCountDisplay : MonoEventReactingBehaviour
     [SerializeField]
     private float _mspace = 0.6f;
 
+    private bool _isInitialized = false;
     private TMP_Text _text;
     private StageSceneContextReadonlyAccess _contextAccess;
 
@@ -20,6 +21,14 @@ public class CoinsCountDisplay : MonoEventReactingBehaviour
     private void Start()
     {
         _SetCoinsCount(_contextAccess.NumCoins);
+        _isInitialized = true;
+    }
+
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        if (_isInitialized)
+            _SetCoinsCount(_contextAccess.NumCoins);
     }
 
     protected override void OnAcquireItem()
