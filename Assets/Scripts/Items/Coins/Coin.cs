@@ -9,15 +9,17 @@ public class Coin : MonoBehaviour
     [SerializeField]
     private string _acquisitionEffectKey;
 
+    private ulong _id;
     private bool _collected = false;
     private StageSceneContextReadonlyAccess _stageSceneContextAccess;
 
     public int Amount => _amount;
     public string AcquisitionEffectKey => _acquisitionEffectKey;
-    public ulong Id => transform.position.XY().ToIntegerKey();
+    public ulong Id => _id;
 
     private void Awake()
     {
+        _id = transform.position.XY().ToIntegerKey();
         _stageSceneContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
     }
 
