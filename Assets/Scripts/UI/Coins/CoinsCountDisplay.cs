@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 
@@ -39,6 +40,8 @@ public class CoinsCountDisplay : MonoEventReactingBehaviour
 
     private void _SetCoinsCount(int count)
     {
-        _text.SetText("<mspace={0:3}em>{1}</mspace>", _mspace, count);
+        _text.SetText(
+            FormattableString.Invariant($"<mspace={_mspace:F3}em>{count}</mspace>")
+        );
     }
 }
