@@ -23,7 +23,7 @@ public class PlayerCoinCollector : MonoBehaviour, ICoinCollector
         string effectKey = coin.AcquisitionEffectKey;
         if (!string.IsNullOrEmpty(effectKey))
             _characterEffectsPlayer.Play(effectKey, coin.transform.position);
-            
+
         return true;
     }
 }

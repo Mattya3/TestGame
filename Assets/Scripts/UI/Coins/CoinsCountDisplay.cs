@@ -40,8 +40,6 @@ public class CoinsCountDisplay : MonoEventReactingBehaviour
 
     private void _SetCoinsCount(int count)
     {
-        _text.SetText(
-            FormattableString.Invariant($"<mspace={_mspace:F3}em>{count}</mspace>")
-        );
+        _text.SetText(FormattableString.Invariant($"<mspace={_mspace:F3}em>{count}</mspace>"));
     }
 }
