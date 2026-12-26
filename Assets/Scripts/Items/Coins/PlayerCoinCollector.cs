@@ -13,7 +13,7 @@ public class PlayerCoinCollector : MonoBehaviour, ICoinCollector
         _stageSceneContextAccess = GetComponent<StageSceneContextMutableAccess>();
     }
 
-    public void CollectCoin(Coin coin)
+    public void AcquireCoin(Coin coin)
     {
         // コイン加算
         _stageSceneContextAccess.AddCoins(coin.Amount);

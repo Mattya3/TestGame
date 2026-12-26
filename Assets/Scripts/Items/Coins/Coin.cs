@@ -16,7 +16,7 @@ public class Coin : MonoBehaviour
         ICoinCollector collector = other.GetComponentInParent<ICoinCollector>();
         if (collector != null)
         {
-            collector.CollectCoin(this);
+            collector.AcquireCoin(this);
             Destroy(gameObject);
         }
     }
