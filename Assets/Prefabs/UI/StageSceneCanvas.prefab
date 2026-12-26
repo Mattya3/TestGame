@@ -1563,10 +1563,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 00000000
+  m_text: <mspace=1.0em>0123456789</mspace>
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 9e27fbd06bf12584f84b688bb39a2aee, type: 2}
-  m_sharedMaterial: {fileID: 2177649080967499129, guid: 9e27fbd06bf12584f84b688bb39a2aee, type: 2}
+  m_sharedMaterial: {fileID: 2100000, guid: bca19f43e8d2e483ca091c6d30b81a30, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1590,8 +1590,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 28
-  m_fontSizeBase: 28
+  m_fontSize: 30
+  m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1647,6 +1647,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 06e6d9ec2e1304331bdbe66f58c7f57b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CoinsCountDisplay
+  _mspace: 1
 --- !u!114 &5660379243282659863
 MonoBehaviour:
   m_ObjectHideFlags: 0

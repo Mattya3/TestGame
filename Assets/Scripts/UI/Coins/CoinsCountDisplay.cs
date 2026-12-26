@@ -5,6 +5,9 @@ using TMPro;
 [RequireComponent(typeof(StageSceneContextReadonlyAccess))]
 public class CoinsCountDisplay : MonoEventReactingBehaviour
 {
+    [SerializeField]
+    private float _mspace = 0.6f;
+
     private TMP_Text _text;
     private StageSceneContextReadonlyAccess _contextAccess;
 
@@ -27,6 +30,6 @@ public class CoinsCountDisplay : MonoEventReactingBehaviour
     
     private void _SetCoinsCount(int count)
     {
-        _text.SetText("{0}", count);
+        _text.SetText("<mspace={0:3}em>{1}</mspace>", _mspace, count);
     }
 }
