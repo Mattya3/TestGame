@@ -4,4 +4,5 @@
     void HandleFailure();
     void HandleSuccess();
     void HandleSceneEnd();
+    void HandleAcquireItem();
 }

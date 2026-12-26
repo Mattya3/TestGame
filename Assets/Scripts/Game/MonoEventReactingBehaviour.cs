@@ -19,6 +19,7 @@ public abstract class MonoEventReactingBehaviour : MonoBehaviour
             { GameEvent.Success, (nameof(OnSuccess), OnSuccess) },
             { GameEvent.Failure, (nameof(OnFailure), OnFailure) },
             { GameEvent.SceneEnd, (nameof(OnSceneEnd), OnSceneEnd) },
+            { GameEvent.AcquireItem, (nameof(OnAcquireItem), OnAcquireItem) },
         };
     }
 
@@ -39,6 +40,8 @@ public abstract class MonoEventReactingBehaviour : MonoBehaviour
     protected virtual void OnFailure() { }
 
     protected virtual void OnSceneEnd() { }
+
+    protected virtual void OnAcquireItem() { }
 
     protected virtual void OnGameEvent(GameEvent gameEvent) { }
 
