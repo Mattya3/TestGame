@@ -1,5 +1,5 @@
-using UnityEngine;
 using TMPro;
+using UnityEngine;
 
 [RequireComponent(typeof(TMP_Text))]
 [RequireComponent(typeof(StageSceneContextReadonlyAccess))]
@@ -27,7 +27,7 @@ public class CoinsCountDisplay : MonoEventReactingBehaviour
         base.OnAcquireItem();
         _SetCoinsCount(_contextAccess.NumCoins);
     }
-    
+
     private void _SetCoinsCount(int count)
     {
         _text.SetText("<mspace={0:3}em>{1}</mspace>", _mspace, count);

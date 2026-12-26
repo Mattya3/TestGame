@@ -1,5 +1,5 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 
 public class ProgressDataPerAttempt
 {
@@ -8,6 +8,7 @@ public class ProgressDataPerAttempt
 
     public int NumCoins => _numCoins;
     public IReadOnlyCollection<ulong> CollectedCoinIds => _collectedCoinIds;
+
     public bool IsCoinCollected(ulong coinId) => _collectedCoinIds.Contains(coinId);
 
     public ProgressDataPerAttempt(ProgressDataPerStageSession dataPerStageSession)

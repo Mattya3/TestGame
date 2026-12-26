@@ -29,7 +29,7 @@ public class StageSceneContext : MonoEventReactingBehaviour, IStageSceneContext
 
         _CreateProgressDataInstances();
         _gameManagerAccess = GetComponent<GameManagerMutableAccess>();
-        
+
         _OnSceneBegin();
 
         AccessComponent<IStageSceneContext>.RegisterReference(this);
@@ -47,6 +47,7 @@ public class StageSceneContext : MonoEventReactingBehaviour, IStageSceneContext
 
     public bool AfterRestart => _progressDataPerStageSession.RestartCount > 0;
     public int NumCoins => _progressDataPerAttempt.NumCoins;
+
     public bool IsCoinCollected(ulong coinId) => _progressDataPerAttempt.IsCoinCollected(coinId);
 
     public void CollectCoin(Coin coin)
