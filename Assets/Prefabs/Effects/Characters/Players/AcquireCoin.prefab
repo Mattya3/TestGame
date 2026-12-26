@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6003512023056258983}
   - component: {fileID: -2212097100237574106}
+  - component: {fileID: 4532746462708881693}
   m_Layer: 7
   m_Name: AcquireCoin
   m_TagString: Untagged
@@ -49,8 +50,54 @@ MonoBehaviour:
   _playInUnscaledTime: 0
   _ignoreParentScale: 1
   _playbackSpeedRate: 1
-  _duration: 5
+  _duration: 0.5
   _delayTime: 0
+--- !u!114 &4532746462708881693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8555158167546874534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e06cabe3b95b784080a71143f1b3f2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EffectsCompositeComponent.SpriteShaderPropertiesEffect
+  floatProperties: []
+  colorProperties:
+  - propertyName: _OverwriteColor
+    duration: 0.2
+    gradient:
+      serializedVersion: 2
+      key0: {r: 1, g: 1, b: 1, a: 0.39215687}
+      key1: {r: 1, g: 1, b: 1, a: 0}
+      key2: {r: 0, g: 0, b: 0, a: 0}
+      key3: {r: 0, g: 0, b: 0, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 65535
+      ctime2: 0
+      ctime3: 0
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 65535
+      atime2: 0
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 2
+      m_NumAlphaKeys: 2
 --- !u!1001 &4994859181521373644
 PrefabInstance:
   m_ObjectHideFlags: 0
