@@ -46,6 +46,7 @@ public class StageSceneContext : MonoEventReactingBehaviour, IStageSceneContext
     }
 
     public bool AfterRestart => _progressDataPerStageSession.RestartCount > 0;
+    public int NumCoins => _progressDataPerAttempt.NumCoins;
 
     public void AddCoins(int amount)
     {

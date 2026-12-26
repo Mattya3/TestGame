@@ -1,6 +1,7 @@
 ﻿public interface IStageSceneContext : IAccessTarget
 {
     public bool AfterRestart { get; }
+    public int NumCoins { get; }
 
     public void AddCoins(int amount);
 
