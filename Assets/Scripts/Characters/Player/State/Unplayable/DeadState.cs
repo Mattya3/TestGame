@@ -33,10 +33,7 @@ public class DeadState : UnplayableState
         Context.FreezePhysics();
     }
 
-    public override void Die(DeathReason deathReason)
-    {
-        Debug.LogWarning("Die() was called while in DeadState.", Context.LogContext);
-    }
+    public override void Die(DeathReason deathReason) { }
 
     public override void Goal()
     {

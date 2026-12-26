@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public sealed class PlayerExternalEffectApplier
 {
@@ -31,8 +31,11 @@ public sealed class PlayerExternalEffectApplier
 
     public void SetExternalEffect(IExternalEffect externalEffect)
     {
-        _externalEffect?.Reset();
+        if (_isEffectActive)
+        {
+            _externalEffect?.Reset();
+            _isEffectActive = false;
+        }
         _externalEffect = externalEffect;
-        _isEffectActive = false;
     }
 }

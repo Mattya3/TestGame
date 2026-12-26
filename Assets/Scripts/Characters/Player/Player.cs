@@ -7,6 +7,12 @@ using static Constants;
 [RequireComponent(typeof(StageSceneContextReadonlyAccess))]
 public partial class Player : Character
 {
+    [SerializeField]
+    private ColliderMaterialSwitcher _headColliderMaterialSwitcher;
+
+    [SerializeField]
+    private ColliderMaterialSwitcher _footColliderMaterialSwitcher;
+
     public event Action<Player> OnGoal;
     public event Action<DeathReason> OnDied;
 
@@ -14,6 +20,7 @@ public partial class Player : Character
 
     private PlayerExternalEffectApplier _externalEffectApplier;
     private Vector2 _inputDirection;
+    private bool _isJumpInputPressed;
     private Func<Vector2, Vector2> _inputDirectionConversion;
     private IPlayerStateContext _stateContext;
 
@@ -31,6 +38,19 @@ public partial class Player : Character
 
         _stateContext = new StateContext(this);
         _externalEffectApplier = new PlayerExternalEffectApplier();
+
+        if (_headColliderMaterialSwitcher == null)
+        {
+            Debug.LogError("Head Collider Material Switcher is not assigned.", this);
+            enabled = false;
+            return;
+        }
+        if (_footColliderMaterialSwitcher == null)
+        {
+            Debug.LogError("Foot Collider Material Switcher is not assigned.", this);
+            enabled = false;
+            return;
+        }
     }
 
     protected override void Start()
@@ -41,6 +61,7 @@ public partial class Player : Character
 
     protected override void Initialize()
     {
+        base.Initialize();
         _ChangeState(_CreateInitialState());
     }
 
@@ -57,8 +78,13 @@ public partial class Player : Character
 
     protected override void FixedUpdate()
     {
+        // ExplictFixedUpdateで更新を行うため，ここでは何もしない
+    }
+
+    public void ExplicitFixedUpdate()
+    {
         base.FixedUpdate();
-        // memo: このメソッドはここではない気がするが(character側にこれを置きたい), 次issueで対応
+        _UpdateColliderMaterialSwitchers();
         _externalEffectApplier.UpdateEffectState();
         _currentState?.FixedUpdate(_inputDirection);
     }
@@ -82,6 +108,8 @@ public partial class Player : Character
 
     public void OnJumpInput(InputAction.CallbackContext context)
     {
+        _isJumpInputPressed = context.performed;
+
         if (!context.performed)
             return;
 
@@ -127,15 +155,15 @@ public partial class Player : Character
             _inputDirectionConversion != null
                 ? _inputDirectionConversion(inputDirection)
                 : inputDirection;
-        _ApplyMovement(direction);
+        ApplyMovement(direction);
     }
 
     private bool _TryJump()
     {
-        if (!IsGrounded())
+        if (!CurrentGroundState.IsSupported)
             return false;
 
-        _ApplyJump();
+        ApplyJump();
         return true;
     }
 
@@ -160,8 +188,14 @@ public partial class Player : Character
 
     private IPlayerState _CreateGamePlayStartState()
     {
-        return _groundDetector.IsGrounded()
+        return CurrentGroundState.IsSupported
             ? new GroundState(_stateContext)
             : new AirState(_stateContext);
+    }
+
+    private void _UpdateColliderMaterialSwitchers()
+    {
+        _footColliderMaterialSwitcher?.SetMaterial(_currentState.IsFootFrictionEnabled ? 0 : 1);
+        _headColliderMaterialSwitcher?.SetMaterial(_currentState.IsHeadFrictionEnabled ? 0 : 1);
     }
 }

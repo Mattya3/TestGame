@@ -24,14 +24,34 @@ public partial class Player
             _player._MoveByInput(inputDirection);
         }
 
+        void IPlayerStateContext.ApplyJumpVelocityDamping()
+        {
+            _player.ApplyVerticalVelocityDamping(_player.JumpVelocityDampingFactor);
+        }
+
         bool IPlayerStateContext.IsGrounded()
         {
-            return _player.IsGrounded();
+            return _player.CurrentGroundState.IsSupported;
+        }
+
+        bool IPlayerStateContext.IsSupportedFromFeet()
+        {
+            return _player.CurrentGroundState.IsSupportedFromFeet;
+        }
+
+        bool IPlayerStateContext.IsOnRegularFlatGround()
+        {
+            return _player.CurrentGroundState.IsRegularFlatGround;
         }
 
         bool IPlayerStateContext.TryJump()
         {
             return _player._TryJump();
+        }
+
+        bool IPlayerStateContext.TrySnapToGround()
+        {
+            return _player.TrySnapToGround();
         }
 
         void IPlayerStateContext.FreezePhysics()
@@ -75,6 +95,7 @@ public partial class Player
         }
 
         Vector2 IPlayerStateContext.CurrentInputDirection => _player._inputDirection;
+        bool IPlayerStateContext.IsJumpInputPressed => _player._isJumpInputPressed;
         Vector2 IPlayerStateContext.CurrentLinearVelocity => _player.CurrentLinearVelocity;
 
         FacingDirectionType IPlayerStateContext.FacingDirection
