@@ -26,6 +26,8 @@ public partial class Player : Character
 
     private StageSceneContextReadonlyAccess _stageContextAccess;
 
+    private AirState CurrentAirState => _currentState as AirState;
+
     public bool IsInGoalState => _currentState?.HasReachedGoal ?? false;
     public bool IsAlive => _currentState?.IsAlive ?? true;
     public Vector2 InputDirection => _inputDirection;
@@ -160,7 +162,7 @@ public partial class Player : Character
 
     private bool _TryJump()
     {
-        if (!CurrentGroundState.IsSupported)
+        if (!CurrentGroundState.IsSupported && (CurrentAirState?.IsJumpable != true))
             return false;
 
         ApplyJump();

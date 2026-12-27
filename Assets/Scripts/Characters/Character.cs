@@ -259,14 +259,11 @@ public abstract class Character : MonoEventReactingBehaviour
 
     protected void ApplyJump()
     {
-        if (!CurrentGroundState.IsSupported)
-            return;
-
         Vector2 deltaV = new Vector2(
             0f,
             Mathf.Max(JumpInitialVelocity - _rigidBody.linearVelocity.y, 0f)
         );
-        if (!CurrentGroundState.IsRegularFlatGround)
+        if (CurrentGroundState.IsSupported && !CurrentGroundState.IsRegularFlatGround)
         {
             // 急傾斜時・足元が接地していない場合のジャンプ制御
             deltaV *= JUMP_CONTROL_ON_STEEP_SLOPE;
