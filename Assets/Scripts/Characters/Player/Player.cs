@@ -37,6 +37,7 @@ public partial class Player : Character
         base.Awake();
 
         _stageContextReadonlyAccess = GetComponent<StageSceneContextReadonlyAccess>();
+        _stageContextMutableAccess = GetComponent<StageSceneContextMutableAccess>();
 
         _stateContext = new StateContext(this);
         _externalEffectApplier = new PlayerExternalEffectApplier();

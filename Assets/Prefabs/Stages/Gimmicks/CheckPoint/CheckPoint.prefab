@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4209285027336262021}
   - component: {fileID: 2883471549455144969}
+  - component: {fileID: 1948588295341528108}
   m_Layer: 0
   m_Name: CheckPoint
   m_TagString: Untagged
@@ -79,6 +80,20 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.15, y: 1.2}
   m_EdgeRadius: 0
+--- !u!114 &1948588295341528108
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 366213575022555436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d265487ff3c9843fca4909977f135784, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CheckPoint
+  _priority: 0
+  _reachEffectKey: ReachCheckPoint
 --- !u!1 &3719805055978717687
 GameObject:
   m_ObjectHideFlags: 0
