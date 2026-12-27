@@ -58,6 +58,11 @@ public class StageSceneContext : MonoEventReactingBehaviour, IStageSceneContext
         return collected;
     }
 
+    public bool TryReachCheckPoint(CheckPoint checkPoint)
+    {
+        return _progressDataPerStageSession.TryReachCheckPoint(checkPoint);
+    }
+
     protected override void OnSuccess()
     {
         _onSceneEnd += () =>

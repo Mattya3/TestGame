@@ -5,6 +5,7 @@ using static Constants;
 
 [RequireComponent(typeof(PlayerInputSetup))]
 [RequireComponent(typeof(StageSceneContextReadonlyAccess))]
+[RequireComponent(typeof(StageSceneContextMutableAccess))]
 public partial class Player : Character
 {
     [SerializeField]
@@ -24,7 +25,8 @@ public partial class Player : Character
     private Func<Vector2, Vector2> _inputDirectionConversion;
     private IPlayerStateContext _stateContext;
 
-    private StageSceneContextReadonlyAccess _stageContextAccess;
+    private StageSceneContextReadonlyAccess _stageContextReadonlyAccess;
+    private StageSceneContextMutableAccess _stageContextMutableAccess;
 
     public bool IsInGoalState => _currentState?.HasReachedGoal ?? false;
     public bool IsAlive => _currentState?.IsAlive ?? true;
@@ -34,7 +36,7 @@ public partial class Player : Character
     {
         base.Awake();
 
-        _stageContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
+        _stageContextReadonlyAccess = GetComponent<StageSceneContextReadonlyAccess>();
 
         _stateContext = new StateContext(this);
         _externalEffectApplier = new PlayerExternalEffectApplier();
@@ -131,6 +133,15 @@ public partial class Player : Character
         _currentState?.Freeze();
     }
 
+    public bool TryReachCheckPoint(CheckPoint checkPoint)
+    {
+        bool result = _stageContextMutableAccess.TryReachCheckPoint(checkPoint);
+        if (!result)
+            return false;
+        
+        return true;
+    }
+
     public void SetExternalEffect(IExternalEffect externalEffect)
     {
         _externalEffectApplier.SetExternalEffect(externalEffect);
@@ -180,7 +191,7 @@ public partial class Player : Character
     private IPlayerState _CreateInitialState()
     {
         // リスタート時はEntranceStateを経由せずにゲームプレイ開始状態に遷移する
-        if (_stageContextAccess.AfterRestart)
+        if (_stageContextReadonlyAccess.AfterRestart)
             return _CreateGamePlayStartState();
 
         return new EntranceState(_stateContext);
