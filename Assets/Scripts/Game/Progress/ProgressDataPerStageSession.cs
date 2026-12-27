@@ -7,13 +7,15 @@ public class ProgressDataPerStageSession
     private int _restartCount = 0;
     private HashSet<ulong> _collectedCoinIds = new HashSet<ulong>();
     private HashSet<ulong> _reachedCheckPointIds = new HashSet<ulong>();
-    private CheckPoint _topPriorityReachedCheckPoint = null;
+    private ulong _topPriorityReachedCheckPointId = ulong.MaxValue;
+    private int _topPriorityReachedCheckPointPriority = int.MinValue;
 
     public int NumCoins => _numCoins;
     public int RestartCount => _restartCount;
     public IReadOnlyCollection<ulong> CollectedCoinIds => _collectedCoinIds;
-    public IReadOnlyCollection<ulong> ReachedCheckPointIds => _reachedCheckPointIds;
+    public bool IsAnyCheckPointReached => _topPriorityReachedCheckPointId != ulong.MaxValue;
     public bool IsCheckPointReached(ulong checkPointId) => _reachedCheckPointIds.Contains(checkPointId);
+    public ulong TopPriorityReachedCheckPointId => _topPriorityReachedCheckPointId;
 
     public ProgressDataPerStageSession(ProgressDataPerGameMode dataPerGameMode)
     {
@@ -37,8 +39,11 @@ public class ProgressDataPerStageSession
         if (!_reachedCheckPointIds.Add(checkPoint.Id))
             return false;
 
-        if (_topPriorityReachedCheckPoint == null || checkPoint.Priority > _topPriorityReachedCheckPoint.Priority)
-            _topPriorityReachedCheckPoint = checkPoint;
+        if (_topPriorityReachedCheckPointId == ulong.MaxValue || checkPoint.Priority > _topPriorityReachedCheckPointPriority)
+        {
+            _topPriorityReachedCheckPointId = checkPoint.Id;
+            _topPriorityReachedCheckPointPriority = checkPoint.Priority;
+        }
 
         return true;
     }

@@ -2,7 +2,10 @@
 {
     public bool AfterRestart { get; }
     public int NumCoins { get; }
+    public bool IsAnyCheckPointReached { get; }
+    public ulong TopPriorityReachedCheckPointId { get; }
     public bool IsCoinCollected(ulong coinId);
+    public bool IsCheckPointReached(ulong checkPointId);
 
     public bool TryCollectCoin(Coin coin);
     public bool TryReachCheckPoint(CheckPoint checkPoint);
