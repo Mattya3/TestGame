@@ -35,9 +35,10 @@ public class CheckPoint : MonoBehaviour
         _stageSceneContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
         _effectsCompositePlayer = new EffectsCompositePlayer(
             _reachEffectPrefab,
-            GetComponent<SoundEffectOutput>(),
-            null, null, null,
-            default, default,
+            GetComponentInChildren<SoundEffectOutput>(),
+            null, null,
+            GetComponentInChildren<Renderer>(),
+            transform.position, transform.rotation,
             transform
         );
         
