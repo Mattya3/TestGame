@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using UnityEngine;
 
 [RequireComponent(typeof(Animator))]
@@ -16,7 +18,7 @@ public class CheckPoint : MonoBehaviour
     private GameObject _reachEffectPrefab;
 
     [SerializeField]
-    private string _reachEffectKey;
+    private List<Transform> _spawnPoints = new List<Transform>();
 
     private ulong _id;
     private bool _isReached = false;
@@ -25,8 +27,8 @@ public class CheckPoint : MonoBehaviour
     private StageSceneContextReadonlyAccess _stageSceneContextAccess;
 
     public int Priority => _priority;
-    public string ReachEffectKey => _reachEffectKey;
     public ulong Id => _id;
+    public ReadOnlyCollection<Transform> SpawnPoints => _spawnPoints.AsReadOnly();
 
     private void Awake()
     {
