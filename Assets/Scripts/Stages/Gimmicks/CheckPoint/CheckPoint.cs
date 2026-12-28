@@ -28,6 +28,9 @@ public class CheckPoint : MonoBehaviour
         _id = transform.position.XY().ToIntegerKey();
         _animator = GetComponent<Animator>();
         _stageSceneContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
+        
+        if (Application.isEditor)
+            _CheckUniquePriority();
     }
 
     private void Start()
@@ -60,5 +63,18 @@ public class CheckPoint : MonoBehaviour
 
         // TODO: エフェクト追加・スプライトの変更
         _animator.Play(TRANSITION_TO_REACHED_STATE_HASH);
+    }
+
+    private void _CheckUniquePriority()
+    {
+        // Debug用: 同じ優先度のチェックポイントが他に存在しないか確認
+        CheckPoint[] allCheckPoints = FindObjectsByType<CheckPoint>(FindObjectsSortMode.None);
+        foreach (var cp in allCheckPoints)
+        {
+            if (cp != this && cp.Priority == _priority)
+            {
+                Debug.LogWarning($"同じ優先度のチェックポイントが存在します: {_priority}", this);
+            }
+        }
     }
 }
