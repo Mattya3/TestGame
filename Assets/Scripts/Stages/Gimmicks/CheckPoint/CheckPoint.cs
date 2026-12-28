@@ -1,6 +1,7 @@
 using UnityEngine;
 
 [RequireComponent(typeof(Animator))]
+[RequireComponent(typeof(SoundEffectOutput))]
 [RequireComponent(typeof(StageSceneContextReadonlyAccess))]
 public class CheckPoint : MonoBehaviour
 {
@@ -12,10 +13,14 @@ public class CheckPoint : MonoBehaviour
     private int _priority;
 
     [SerializeField]
+    private GameObject _reachEffectPrefab;
+
+    [SerializeField]
     private string _reachEffectKey;
 
     private ulong _id;
     private bool _isReached = false;
+    private EffectsCompositePlayer _effectsCompositePlayer;
     private Animator _animator;
     private StageSceneContextReadonlyAccess _stageSceneContextAccess;
 
@@ -28,6 +33,13 @@ public class CheckPoint : MonoBehaviour
         _id = transform.position.XY().ToIntegerKey();
         _animator = GetComponent<Animator>();
         _stageSceneContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
+        _effectsCompositePlayer = new EffectsCompositePlayer(
+            _reachEffectPrefab,
+            GetComponent<SoundEffectOutput>(),
+            null, null, null,
+            default, default,
+            transform
+        );
         
         if (Application.isEditor)
             _CheckUniquePriority();
@@ -63,6 +75,7 @@ public class CheckPoint : MonoBehaviour
 
         // TODO: エフェクト追加・スプライトの変更
         _animator.Play(TRANSITION_TO_REACHED_STATE_HASH);
+        _effectsCompositePlayer.PlayEffects();
     }
 
     private void _CheckUniquePriority()
