@@ -51,7 +51,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CheckPoint
   _priority: 0
-  _reachEffectPrefab: {fileID: 0}
+  _reachEffectPrefab: {fileID: 8555158167546874534, guid: 69b76144b550242cfa4d60dd36b4b4d0, type: 3}
   _reachEffectKey: ReachCheckPoint
 --- !u!61 &2883471549455144969
 BoxCollider2D:
