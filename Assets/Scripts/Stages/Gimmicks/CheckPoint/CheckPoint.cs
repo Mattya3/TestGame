@@ -1,8 +1,13 @@
 using UnityEngine;
 
+[RequireComponent(typeof(Animator))]
 [RequireComponent(typeof(StageSceneContextReadonlyAccess))]
 public class CheckPoint : MonoBehaviour
 {
+    private static readonly int REACHED_STATE_HASH = Animator.StringToHash("Reached");
+    private static readonly int UNREACHED_STATE_HASH = Animator.StringToHash("Unreached");
+    private static readonly int TRANSITION_TO_REACHED_STATE_HASH = Animator.StringToHash("TransitionToReached");
+
     [SerializeField]
     private int _priority;
 
@@ -11,6 +16,7 @@ public class CheckPoint : MonoBehaviour
 
     private ulong _id;
     private bool _isReached = false;
+    private Animator _animator;
     private StageSceneContextReadonlyAccess _stageSceneContextAccess;
 
     public int Priority => _priority;
@@ -20,6 +26,7 @@ public class CheckPoint : MonoBehaviour
     private void Awake()
     {
         _id = transform.position.XY().ToIntegerKey();
+        _animator = GetComponent<Animator>();
         _stageSceneContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
     }
 
@@ -27,7 +34,14 @@ public class CheckPoint : MonoBehaviour
     {
         // ステージ開始時にチェックポイントがすでに到達済みか確認
         if (_stageSceneContextAccess.IsCheckPointReached(_id))
+        {
             _isReached = true;
+            _animator.Play(REACHED_STATE_HASH);
+        }
+        else
+        {
+            _animator.Play(UNREACHED_STATE_HASH);
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -45,5 +59,6 @@ public class CheckPoint : MonoBehaviour
         _isReached = true;
 
         // TODO: エフェクト追加・スプライトの変更
+        _animator.Play(TRANSITION_TO_REACHED_STATE_HASH);
     }
 }
