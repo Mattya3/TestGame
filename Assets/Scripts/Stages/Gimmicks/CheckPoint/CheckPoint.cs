@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[RequireComponent(typeof(StageSceneContextReadonlyAccess))]
 public class CheckPoint : MonoBehaviour
 {
     [SerializeField]
@@ -10,6 +11,7 @@ public class CheckPoint : MonoBehaviour
 
     private ulong _id;
     private bool _isReached = false;
+    private StageSceneContextReadonlyAccess _stageSceneContextAccess;
 
     public int Priority => _priority;
     public string ReachEffectKey => _reachEffectKey;
@@ -18,6 +20,14 @@ public class CheckPoint : MonoBehaviour
     private void Awake()
     {
         _id = transform.position.XY().ToIntegerKey();
+        _stageSceneContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
+    }
+
+    private void Start()
+    {
+        // ステージ開始時にチェックポイントがすでに到達済みか確認
+        if (_stageSceneContextAccess.IsCheckPointReached(_id))
+            _isReached = true;
     }
 
     private void OnTriggerEnter2D(Collider2D other)
