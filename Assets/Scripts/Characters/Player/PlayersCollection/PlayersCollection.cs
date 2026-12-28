@@ -54,6 +54,22 @@ public class PlayersCollection : MonoBehaviour, IPlayersCollection
             return;
         }
 
+        AccessComponent<IPlayersCollection>.RegisterReference(this);
+    }
+
+    public void EnsureInitialized()
+    {
+        if (_isInitialized)
+            return;
+
+        _CreatePlayers();
+        _EnsurePlayersInitialized();
+
+        _isInitialized = true;
+    }
+
+    private void _CreatePlayers()
+    {
         var playerPrefabs = _playerPrefabsSpecifier.GetPlayerPrefabs();
         if (playerPrefabs.Count == 0)
         {
@@ -111,22 +127,15 @@ public class PlayersCollection : MonoBehaviour, IPlayersCollection
             playerComponent.SetupPlayerInput(i);
             _RegisterPlayer(playerComponent);
         }
-
-        AccessComponent<IPlayersCollection>.RegisterReference(this);
     }
 
-    public void EnsureInitialized()
+    private void _EnsurePlayersInitialized()
     {
-        if (_isInitialized)
-            return;
-
         foreach (var player in _players)
         {
             if (player.isActiveAndEnabled)
                 player.EnsureInitialized();
         }
-
-        _isInitialized = true;
     }
 
     private void OnDestroy()
