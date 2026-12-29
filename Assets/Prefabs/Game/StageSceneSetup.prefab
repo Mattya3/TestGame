@@ -624,18 +624,30 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1446618245210168579}
     m_Modifications:
-    - target: {fileID: 4361468912709287555, guid: 7f46454a0404bb54fa061493b43602c3, type: 3}
-      propertyPath: '_spawnPoints.Array.data[0]'
-      value: 
-      objectReference: {fileID: 8692078339990468873}
-    - target: {fileID: 4361468912709287555, guid: 7f46454a0404bb54fa061493b43602c3, type: 3}
-      propertyPath: '_spawnPoints.Array.data[1]'
-      value: 
-      objectReference: {fileID: 5778722819226855665}
     - target: {fileID: 5462825433317694749, guid: 7f46454a0404bb54fa061493b43602c3, type: 3}
       propertyPath: m_Name
       value: StageSceneSystem
       objectReference: {fileID: 0}
+    - target: {fileID: 6810022856703077377, guid: 7f46454a0404bb54fa061493b43602c3, type: 3}
+      propertyPath: _checkPoints.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6810022856703077377, guid: 7f46454a0404bb54fa061493b43602c3, type: 3}
+      propertyPath: '_checkPoints.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8786593767865462597}
+    - target: {fileID: 6810022856703077377, guid: 7f46454a0404bb54fa061493b43602c3, type: 3}
+      propertyPath: _initialSpawnPoints.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6810022856703077377, guid: 7f46454a0404bb54fa061493b43602c3, type: 3}
+      propertyPath: '_initialSpawnPoints.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8692078339990468873}
+    - target: {fileID: 6810022856703077377, guid: 7f46454a0404bb54fa061493b43602c3, type: 3}
+      propertyPath: '_initialSpawnPoints.Array.data[1]'
+      value: 
+      objectReference: {fileID: 5778722819226855665}
     - target: {fileID: 6989057818289904579, guid: 7f46454a0404bb54fa061493b43602c3, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -872,6 +884,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4209285027336262021, guid: 6170cf4b4539546baa37fc527a8a7124, type: 3}
   m_PrefabInstance: {fileID: 7132161125429869417}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8786593767865462597 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1948588295341528108, guid: 6170cf4b4539546baa37fc527a8a7124, type: 3}
+  m_PrefabInstance: {fileID: 7132161125429869417}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d265487ff3c9843fca4909977f135784, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CheckPoint
 --- !u!1001 &8996399527287173104
 PrefabInstance:
   m_ObjectHideFlags: 0
