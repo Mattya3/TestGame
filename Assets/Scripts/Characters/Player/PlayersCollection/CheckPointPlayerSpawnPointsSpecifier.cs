@@ -41,7 +41,11 @@ public class CheckPointPlayerSpawnPointsSpecifier : MonoBehaviour, IPlayerSpawnP
         _spawnPointsReadOnly = new ReadOnlyCollection<Transform>(_spawnPoints);
 
         if (Application.isEditor)
-            ValidateSpawnPoints();
+        {
+            _CheckForDuplicateCheckPoints();
+            _ValidateCheckPoints();
+            _ValidateSpawnPoints();
+        }
     }
 
     private void Start()
@@ -84,17 +88,39 @@ public class CheckPointPlayerSpawnPointsSpecifier : MonoBehaviour, IPlayerSpawnP
         _isInitialized = true;
     }
 
-    private void ValidateSpawnPoints()
+    private void _ValidateCheckPoints()
     {
-        var checkPointsInScene = FindObjectsByType<CheckPoint>(FindObjectsSortMode.None);
-        if (_checkPoints.Count != checkPointsInScene.Length)
+        var checkPointsInScene = FindObjectsByType<CheckPoint>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        HashSet<CheckPoint> checkPointsSet = new(_checkPoints);
+        foreach (var checkPoint in checkPointsInScene)
         {
-            Debug.LogWarning(
-                $"シーン内のチェックポイントの数({checkPointsInScene.Length})が設定されているチェックポイントの数({_checkPoints.Count})と一致しません。",
-                this
-            );
+            if (!checkPointsSet.Contains(checkPoint))
+            {
+                Debug.LogWarning(
+                    $"シーン内に設定されていないチェックポイントが存在します: {checkPoint.name}",
+                    this
+                );
+            }
         }
+    }
 
+    private void _CheckForDuplicateCheckPoints()
+    {
+        var checkPointsSet = new HashSet<CheckPoint>();
+        foreach (var checkPoint in _checkPoints)
+        {
+            if (checkPoint != null && !checkPointsSet.Add(checkPoint))
+            {
+                Debug.LogWarning(
+                    $"重複しているチェックポイントが存在します: {checkPoint.name}",
+                    this
+                );
+            }
+        }
+    }
+
+    private void _ValidateSpawnPoints()
+    {
         var playerPrefabsSpecifier = GetComponent<IPlayerPrefabsSpecifier>();
         if (playerPrefabsSpecifier == null)
         {
