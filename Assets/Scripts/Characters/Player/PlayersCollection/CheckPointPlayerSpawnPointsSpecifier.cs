@@ -114,6 +114,11 @@ public class CheckPointPlayerSpawnPointsSpecifier : MonoBehaviour, IPlayerSpawnP
 
         foreach (var checkPoint in _checkPoints)
         {
+            if (checkPoint == null)
+            {
+                Debug.LogError("チェックポイントが設定されていません。", this);
+                return;
+            }
             if (checkPoint.SpawnPoints.Count != expectedPlayersCount)
             {
                 Debug.LogError(
