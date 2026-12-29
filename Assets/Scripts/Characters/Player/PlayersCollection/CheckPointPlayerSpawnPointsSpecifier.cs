@@ -66,7 +66,9 @@ public class CheckPointPlayerSpawnPointsSpecifier : MonoBehaviour, IPlayerSpawnP
         else
         {
             var targetCheckPointId = _stageSceneContextAccess.TopPriorityReachedCheckPointId;
-            var targetCheckPoint = _checkPoints.Find(cp => cp != null && cp.Id == targetCheckPointId);
+            var targetCheckPoint = _checkPoints.Find(cp =>
+                cp != null && cp.Id == targetCheckPointId
+            );
             if (targetCheckPoint != null)
                 _spawnPoints.AddRange(targetCheckPoint.SpawnPoints);
             else
@@ -94,7 +96,10 @@ public class CheckPointPlayerSpawnPointsSpecifier : MonoBehaviour, IPlayerSpawnP
 
         if (_initialSpawnPoints.Count != expectedPlayersCount)
         {
-            Debug.LogError($"初期スポーンポイントの数({_initialSpawnPoints.Count})が期待されるプレイヤー数({expectedPlayersCount})と一致しません。", this);
+            Debug.LogError(
+                $"初期スポーンポイントの数({_initialSpawnPoints.Count})が期待されるプレイヤー数({expectedPlayersCount})と一致しません。",
+                this
+            );
             return;
         }
 
@@ -102,7 +107,10 @@ public class CheckPointPlayerSpawnPointsSpecifier : MonoBehaviour, IPlayerSpawnP
         {
             if (checkPoint.SpawnPoints.Count != expectedPlayersCount)
             {
-                Debug.LogError($"スポーンポイントの数({checkPoint.SpawnPoints.Count})が期待されるプレイヤー数({expectedPlayersCount})と一致しません。", this);
+                Debug.LogError(
+                    $"スポーンポイントの数({checkPoint.SpawnPoints.Count})が期待されるプレイヤー数({expectedPlayersCount})と一致しません。",
+                    this
+                );
                 return;
             }
             foreach (var spawnPoint in checkPoint.SpawnPoints)
