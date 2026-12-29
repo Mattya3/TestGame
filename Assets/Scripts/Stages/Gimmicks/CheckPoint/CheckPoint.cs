@@ -76,7 +76,6 @@ public class CheckPoint : MonoBehaviour
 
         _isReached = true;
 
-        // TODO: エフェクト追加・スプライトの変更
         _animator.Play(TRANSITION_TO_REACHED_STATE_HASH);
         _effectsCompositePlayer.PlayEffects();
     }
