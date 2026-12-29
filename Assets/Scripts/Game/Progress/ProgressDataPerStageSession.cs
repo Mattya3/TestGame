@@ -14,7 +14,10 @@ public class ProgressDataPerStageSession
     public int RestartCount => _restartCount;
     public IReadOnlyCollection<ulong> CollectedCoinIds => _collectedCoinIds;
     public bool IsAnyCheckPointReached => _topPriorityReachedCheckPointId != ulong.MaxValue;
-    public bool IsCheckPointReached(ulong checkPointId) => _reachedCheckPointIds.Contains(checkPointId);
+
+    public bool IsCheckPointReached(ulong checkPointId) =>
+        _reachedCheckPointIds.Contains(checkPointId);
+
     public ulong TopPriorityReachedCheckPointId => _topPriorityReachedCheckPointId;
 
     public ProgressDataPerStageSession(ProgressDataPerGameMode dataPerGameMode)
@@ -39,7 +42,10 @@ public class ProgressDataPerStageSession
         if (!_reachedCheckPointIds.Add(checkPoint.Id))
             return false;
 
-        if (_topPriorityReachedCheckPointId == ulong.MaxValue || checkPoint.Priority > _topPriorityReachedCheckPointPriority)
+        if (
+            _topPriorityReachedCheckPointId == ulong.MaxValue
+            || checkPoint.Priority > _topPriorityReachedCheckPointPriority
+        )
         {
             _topPriorityReachedCheckPointId = checkPoint.Id;
             _topPriorityReachedCheckPointPriority = checkPoint.Priority;

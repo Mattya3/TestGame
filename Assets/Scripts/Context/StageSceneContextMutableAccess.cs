@@ -6,6 +6,7 @@ public class StageSceneContextMutableAccess : AccessComponent<IStageSceneContext
     {
         return Reference?.TryCollectCoin(coin) ?? false;
     }
+
     public bool TryReachCheckPoint(CheckPoint checkPoint)
     {
         return Reference?.TryReachCheckPoint(checkPoint) ?? false;
