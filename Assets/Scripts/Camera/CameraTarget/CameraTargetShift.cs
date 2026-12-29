@@ -13,6 +13,9 @@ public class CameraTargetShift
     [SerializeField]
     private Vector2 _maxShiftAmount;
 
+    [SerializeField]
+    private Vector2 _initialShift;
+
     private Vector3 _smoothedDelta = Vector3.zero;
     private Vector3 _deltaVelocity = Vector3.zero;
     private Vector3 _shift = Vector3.zero;
@@ -38,11 +41,12 @@ public class CameraTargetShift
     public void Start(Vector3 targetPos)
     {
         _prevTargetPos = targetPos;
+        _shift = new Vector3(_initialShift.x, _initialShift.y, 0);
     }
 
     public void FixedUpdate(Vector3 targetPos, Vector2 damp)
     {
-        var dampedMaxShiftAmount = Vector2.Scale(_maxShiftAmount, damp);
+        var dampedMaxShiftAmount = _DampMaxShiftAmount(damp);
 
         var delta = targetPos - _prevTargetPos;
         _smoothedDelta = Vector3.SmoothDamp(
@@ -61,11 +65,7 @@ public class CameraTargetShift
         );
 
         _shift += scaledDelta;
-        _shift = new Vector3(
-            Mathf.Clamp(_shift.x, -dampedMaxShiftAmount.x, dampedMaxShiftAmount.x),
-            Mathf.Clamp(_shift.y, -dampedMaxShiftAmount.y, dampedMaxShiftAmount.y),
-            _shift.z
-        );
+        _shift = _ClipShift(_shift, dampedMaxShiftAmount);
 
         _prevTargetPos = targetPos;
     }
@@ -73,6 +73,20 @@ public class CameraTargetShift
     public Vector3 Get()
     {
         return _shift;
+    }
+
+    private Vector2 _DampMaxShiftAmount(Vector2 damp)
+    {
+        return Vector2.Scale(_maxShiftAmount, damp);
+    }
+
+    private Vector3 _ClipShift(Vector3 shift, Vector2 dampedMaxShiftAmount)
+    {
+        return new Vector3(
+            Mathf.Clamp(shift.x, -dampedMaxShiftAmount.x, dampedMaxShiftAmount.x),
+            Mathf.Clamp(shift.y, -dampedMaxShiftAmount.y, dampedMaxShiftAmount.y),
+            shift.z
+        );
     }
 
     // シフト量がクリッピング境界に近づくほど、速度を減衰させるスケールを計算
