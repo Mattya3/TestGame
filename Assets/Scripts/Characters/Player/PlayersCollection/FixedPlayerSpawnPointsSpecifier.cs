@@ -9,6 +9,12 @@ public class FixedPlayerSpawnPointsSpecifier : MonoBehaviour, IPlayerSpawnPoints
 
     private ReadOnlyCollection<Transform> _spawnPointsReadOnly;
 
+    private void Awake()
+    {
+        if (Application.isEditor)
+            _ValidateSpawnPoints();
+    }
+
     public ReadOnlyCollection<Transform> GetPlayerSpawnPoints()
     {
         _EnsureReadOnlyCollection();
@@ -20,6 +26,18 @@ public class FixedPlayerSpawnPointsSpecifier : MonoBehaviour, IPlayerSpawnPoints
         if (_spawnPointsReadOnly == null)
         {
             _spawnPointsReadOnly = new ReadOnlyCollection<Transform>(_spawnPoints);
+        }
+    }
+
+    private void _ValidateSpawnPoints()
+    {
+        var checkPointsInScene = FindObjectsByType<CheckPoint>(FindObjectsSortMode.None);
+        if (checkPointsInScene.Length != 0)
+        {
+            Debug.LogWarning(
+                $"シーン内にチェックポイントが存在します({checkPointsInScene.Length})が、固定スポーンポイント指定ではチェックポイントは使用されません。",
+                this
+            );
         }
     }
 }

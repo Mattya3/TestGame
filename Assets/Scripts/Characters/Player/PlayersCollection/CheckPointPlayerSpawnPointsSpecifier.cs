@@ -86,6 +86,15 @@ public class CheckPointPlayerSpawnPointsSpecifier : MonoBehaviour, IPlayerSpawnP
 
     private void ValidateSpawnPoints()
     {
+        var checkPointsInScene = FindObjectsByType<CheckPoint>(FindObjectsSortMode.None);
+        if (_checkPoints.Count != checkPointsInScene.Length)
+        {
+            Debug.LogWarning(
+                $"シーン内のチェックポイントの数({checkPointsInScene.Length})が設定されているチェックポイントの数({_checkPoints.Count})と一致しません。",
+                this
+            );
+        }
+
         var playerPrefabsSpecifier = GetComponent<IPlayerPrefabsSpecifier>();
         if (playerPrefabsSpecifier == null)
         {
