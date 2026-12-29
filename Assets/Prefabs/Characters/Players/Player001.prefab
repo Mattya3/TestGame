@@ -91,7 +91,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 3ce909eb5fa68f941a391de788063c45, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -566,9 +566,11 @@ GameObject:
   - component: {fileID: 360478932538162378}
   - component: {fileID: 6816282281450693163}
   - component: {fileID: 1372485290124437161}
+  - component: {fileID: 5171598228486820871}
   - component: {fileID: 3158664309901774910}
   - component: {fileID: 6668691793731276845}
   - component: {fileID: 6646266009093562514}
+  - component: {fileID: 3952765465471578660}
   m_Layer: 7
   m_Name: Player001
   m_TagString: Player
@@ -820,6 +822,8 @@ MonoBehaviour:
     _effectPrefab: {fileID: 8555158167546874534, guid: 3c5029af823232e45ab47bda39cf75b3, type: 3}
   - _key: Land
     _effectPrefab: {fileID: 8555158167546874534, guid: 6853bbbfea11d144cb792b78445ede89, type: 3}
+  - _key: AcquireCoin
+    _effectPrefab: {fileID: 8555158167546874534, guid: 0d7c0034464074874902524489774bb7, type: 3}
   - _key: FlySmoke
     _effectPrefab: {fileID: 8555158167546874534, guid: 558e175567861674da41035a9dfa92f1, type: 3}
   - _key: FrictionSmoke
@@ -861,6 +865,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SortingLayerConrtoller
   _renderer: {fileID: 6672952484177911739}
+--- !u!114 &5171598228486820871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5426529304151448434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d12e27fab6c84f779c9bd013080f22a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CoinCollector
 --- !u!114 &3158664309901774910
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -897,6 +913,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0edbeb03e2096d4984825a4adfbdc96, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StageSceneContextReadonlyAccess
+--- !u!114 &3952765465471578660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5426529304151448434}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad5f43874382d485a9c3864806796909, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StageSceneContextMutableAccess
 --- !u!1 &5944903759761878707
 GameObject:
   m_ObjectHideFlags: 0

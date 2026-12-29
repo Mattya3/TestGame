@@ -21,4 +21,9 @@ public class GameManagerMutableAccess : AccessComponent<IGameManager>
     {
         Reference?.HandleSceneEnd();
     }
+
+    public void HandleAcquireItem()
+    {
+        Reference?.HandleAcquireItem();
+    }
 }

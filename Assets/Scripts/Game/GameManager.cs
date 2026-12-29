@@ -38,4 +38,9 @@ public class GameManager : MonoBehaviour, IGameManager
     {
         _gameEventTriggerAccess.TriggerEventActions(GameEvent.SceneEnd);
     }
+
+    public void HandleAcquireItem()
+    {
+        _gameEventTriggerAccess.TriggerEventActions(GameEvent.AcquireItem);
+    }
 }

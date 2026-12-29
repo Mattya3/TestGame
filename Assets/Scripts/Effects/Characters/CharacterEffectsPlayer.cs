@@ -13,9 +13,15 @@ public class CharacterEffectsPlayer : MonoBehaviour
 
     private static Vector2 _FacingDirectionToVector(Character.FacingDirectionType facingDirection)
     {
-        return facingDirection == Character.FacingDirectionType.Right
-            ? Vector2.right
-            : Vector2.left;
+        switch (facingDirection)
+        {
+            case Character.FacingDirectionType.Right:
+                return Vector2.right;
+            case Character.FacingDirectionType.Left:
+                return Vector2.left;
+            default:
+                return Vector2.zero;
+        }
     }
 
     [Serializable]
@@ -121,8 +127,18 @@ public class CharacterEffectsPlayer : MonoBehaviour
 
     public void Play(
         string key,
-        Character.FacingDirectionType facingDirection,
-        Vector2 forceDirection
+        Character.FacingDirectionType facingDirection = Character.FacingDirectionType.None,
+        Vector2 forceDirection = default
+    )
+    {
+        Play(key, _sourceTransform.position, facingDirection, forceDirection);
+    }
+
+    public void Play(
+        string key,
+        Vector3 position,
+        Character.FacingDirectionType facingDirection = Character.FacingDirectionType.None,
+        Vector2 forceDirection = default
     )
     {
         if (_effectPlayers.TryGetValue(key, out var player))
@@ -132,7 +148,7 @@ public class CharacterEffectsPlayer : MonoBehaviour
                 _FacingDirectionToVector(facingDirection)
             );
             player.SetVFXVector2Property(FORCE_DIRECTION_PROPERTY_ID, forceDirection);
-            player.PlayEffects();
+            player.PlayEffects(position);
         }
         else
         {

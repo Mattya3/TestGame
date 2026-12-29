@@ -108,13 +108,10 @@ public class PilingContactManager : ContactManagerBase
                 continue;
 
             // Rigidbodyごとに1点のみ取得
-            if (_uniqueContactPoints.ContainsKey(contact.rigidbody))
+            if (_uniqueContactPoints.TryGetValue(contact.rigidbody, out var existingContact))
             {
                 // 接触点のY座標が最も低い接触点を選択する
-                float lowestContactYAlongGravity = Vector2.Dot(
-                    _uniqueContactPoints[contact.rigidbody].point,
-                    down
-                );
+                float lowestContactYAlongGravity = Vector2.Dot(existingContact.point, down);
                 var contactYAlongGravity = Vector2.Dot(contact.point, down);
                 if (contactYAlongGravity > lowestContactYAlongGravity)
                     _uniqueContactPoints[contact.rigidbody] = contact;
@@ -229,18 +226,18 @@ public class PilingContactManager : ContactManagerBase
 
         // 最も距離が近いPileeをスナップ対象に
         PilingContactManager closestPilee = null;
-        float closestDistance = float.MaxValue;
+        float closestSqrDistance = float.MaxValue;
         foreach (var pilee in _lowerPilees)
         {
-            float distance = Vector2.Distance(Rigidbody.position, pilee.Key.Rigidbody.position);
+            float sqrDistance = (Rigidbody.position - pilee.Key.Rigidbody.position).sqrMagnitude;
             float velocityDifference = (
                 Rigidbody.linearVelocity - pilee.Key.Rigidbody.linearVelocity
             ).magnitude;
             if (velocityDifference > _snapActivationVelocityDifference)
                 continue;
-            if (distance < closestDistance)
+            if (sqrDistance < closestSqrDistance)
             {
-                closestDistance = distance;
+                closestSqrDistance = sqrDistance;
                 closestPilee = pilee.Key;
             }
         }

@@ -41,5 +41,9 @@
         Failure = 1,
         Success = 2,
         SceneEnd = 3,
+
+        AcquireItem = 10,
     }
+
+    public const int MAX_NUM_COINS = 99999999;
 }
