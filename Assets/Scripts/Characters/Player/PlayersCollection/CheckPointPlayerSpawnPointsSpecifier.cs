@@ -63,7 +63,7 @@ public class CheckPointPlayerSpawnPointsSpecifier : MonoBehaviour, IPlayerSpawnP
         else
         {
             var targetCheckPointId = _stageSceneContextAccess.TopPriorityReachedCheckPointId;
-            var targetCheckPoint = _checkPoints.Find(cp => cp.Id == targetCheckPointId);
+            var targetCheckPoint = _checkPoints.Find(cp => cp != null && cp.Id == targetCheckPointId);
             if (targetCheckPoint != null)
                 _spawnPoints.AddRange(targetCheckPoint.SpawnPoints);
             else
