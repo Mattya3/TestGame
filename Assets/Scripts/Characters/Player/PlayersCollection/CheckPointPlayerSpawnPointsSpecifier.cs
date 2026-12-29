@@ -16,6 +16,25 @@ public class CheckPointPlayerSpawnPointsSpecifier : MonoBehaviour, IPlayerSpawnP
     private ReadOnlyCollection<Transform> _spawnPointsReadOnly;
     private StageSceneContextReadonlyAccess _stageSceneContextAccess;
 
+#if UNITY_EDITOR
+    [ContextMenu("現在のシーンのCheckPointを収集")]
+    private void _CollectCheckPointsInScene()
+    {
+        var scene = gameObject.scene;
+        if (!scene.IsValid() || !scene.isLoaded || Application.isPlaying)
+            return;
+
+        var checkPoints = new List<CheckPoint>();
+        foreach (var root in scene.GetRootGameObjects())
+            checkPoints.AddRange(root.GetComponentsInChildren<CheckPoint>(true));
+
+        UnityEditor.Undo.RecordObject(this, "Collect CheckPoints In Scene");
+        _checkPoints = checkPoints;
+        UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(this);
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+    }
+#endif
+
     private void Awake()
     {
         _stageSceneContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
