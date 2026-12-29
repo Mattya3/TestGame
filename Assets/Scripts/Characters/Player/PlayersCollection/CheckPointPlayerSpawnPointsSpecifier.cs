@@ -69,7 +69,10 @@ public class CheckPointPlayerSpawnPointsSpecifier : MonoBehaviour, IPlayerSpawnP
             else
             {
                 _spawnPoints.AddRange(_initialSpawnPoints);
-                Debug.LogWarning($"指定されたチェックポイントが見つかりませんでした: {targetCheckPointId}", this);
+                Debug.LogWarning(
+                    $"指定されたチェックポイントが見つかりませんでした: {targetCheckPointId}",
+                    this
+                );
             }
         }
 

@@ -139,7 +139,7 @@ public partial class Player : Character
         bool result = _stageContextMutableAccess.TryReachCheckPoint(checkPoint);
         if (!result)
             return false;
-        
+
         return true;
     }
 

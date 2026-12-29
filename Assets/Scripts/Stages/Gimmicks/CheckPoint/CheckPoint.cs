@@ -9,7 +9,9 @@ public class CheckPoint : MonoBehaviour
 {
     private static readonly int REACHED_STATE_HASH = Animator.StringToHash("Reached");
     private static readonly int UNREACHED_STATE_HASH = Animator.StringToHash("Unreached");
-    private static readonly int TRANSITION_TO_REACHED_STATE_HASH = Animator.StringToHash("TransitionToReached");
+    private static readonly int TRANSITION_TO_REACHED_STATE_HASH = Animator.StringToHash(
+        "TransitionToReached"
+    );
 
     [SerializeField]
     private int _priority;
@@ -38,12 +40,14 @@ public class CheckPoint : MonoBehaviour
         _effectsCompositePlayer = new EffectsCompositePlayer(
             _reachEffectPrefab,
             GetComponentInChildren<SoundEffectOutput>(),
-            null, null,
+            null,
+            null,
             GetComponentInChildren<Renderer>(),
-            transform.position, transform.rotation,
+            transform.position,
+            transform.rotation,
             transform
         );
-        
+
         if (Application.isEditor)
             _CheckUniquePriority();
     }
@@ -66,11 +70,11 @@ public class CheckPoint : MonoBehaviour
     {
         if (_isReached)
             return;
-        
+
         Player player = other.GetComponentInParent<Player>();
         if (player == null)
             return;
-        
+
         if (!player.TryReachCheckPoint(this))
             return;
 
