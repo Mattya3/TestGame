@@ -9,6 +9,8 @@ public class FixedPlayerPrefabsSpecifier : MonoBehaviour, IPlayerPrefabsSpecifie
 
     private ReadOnlyCollection<GameObject> _playerPrefabsReadOnly;
 
+    public int PlayersCount => _playerPrefabs.Count;
+
     public ReadOnlyCollection<GameObject> GetPlayerPrefabs()
     {
         _EnsureReadOnlyCollection();

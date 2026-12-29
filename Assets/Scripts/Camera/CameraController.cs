@@ -87,6 +87,9 @@ public class CameraController : MonoBehaviour, IAccessTarget
         _smoothedPosition = boundedDestination + _targetsStack.AnimatedShift;
         _camera.transform.position = _smoothedPosition;
 
+        // 物理対象に初期位置を反映
+        Physics2D.SyncTransforms();
+
         _isInitialized = true;
     }
 

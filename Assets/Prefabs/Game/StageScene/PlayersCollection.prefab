@@ -13,9 +13,10 @@ GameObject:
   - component: {fileID: 8743523913121635070}
   - component: {fileID: 750887048268055497}
   - component: {fileID: 146214669037434787}
-  - component: {fileID: 6318424433479006076}
+  - component: {fileID: 3867060325044708862}
   - component: {fileID: 7023984008672292103}
   - component: {fileID: 673814626787287013}
+  - component: {fileID: 3731475071943280151}
   m_Layer: 0
   m_Name: PlayersCollection
   m_TagString: Untagged
@@ -91,7 +92,7 @@ MonoBehaviour:
   _playerPrefabs:
   - {fileID: 5426529304151448434, guid: cc0317f18ee498b429905bf7ebccc87f, type: 3}
   - {fileID: 5426529304151448434, guid: cc0317f18ee498b429905bf7ebccc87f, type: 3}
---- !u!114 &6318424433479006076
+--- !u!114 &3867060325044708862
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -100,12 +101,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 8209415089649125394}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b3054f9784ab3ab47992ab6825d633ed, type: 3}
+  m_Script: {fileID: 11500000, guid: c50a4b509aeeb4bd8af15862a6369f3f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FixedPlayerSpawnPointsSpecifier
-  _spawnPoints:
-  - {fileID: 0}
-  - {fileID: 0}
+  m_EditorClassIdentifier: Assembly-CSharp::CheckPointPlayerSpawnPointsSpecifier
+  _initialSpawnPoints: []
+  _checkPoints: []
 --- !u!114 &7023984008672292103
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -130,3 +130,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4641bbaa9ec804f2bba14d2f28c0c0ae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayersCollectionMutableAccess
+--- !u!114 &3731475071943280151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8209415089649125394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0edbeb03e2096d4984825a4adfbdc96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StageSceneContextReadonlyAccess
