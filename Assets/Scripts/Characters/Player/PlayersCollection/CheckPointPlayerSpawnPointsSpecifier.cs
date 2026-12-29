@@ -39,6 +39,9 @@ public class CheckPointPlayerSpawnPointsSpecifier : MonoBehaviour, IPlayerSpawnP
     {
         _stageSceneContextAccess = GetComponent<StageSceneContextReadonlyAccess>();
         _spawnPointsReadOnly = new ReadOnlyCollection<Transform>(_spawnPoints);
+
+        if (Application.isEditor)
+            ValidateSpawnPoints();
     }
 
     private void Start()
@@ -77,5 +80,39 @@ public class CheckPointPlayerSpawnPointsSpecifier : MonoBehaviour, IPlayerSpawnP
         }
 
         _isInitialized = true;
+    }
+
+    private void ValidateSpawnPoints()
+    {
+        var playerPrefabsSpecifier = GetComponent<IPlayerPrefabsSpecifier>();
+        if (playerPrefabsSpecifier == null)
+        {
+            Debug.LogError("IPlayerPrefabsSpecifier コンポーネントが見つかりません。", this);
+            return;
+        }
+        var expectedPlayersCount = playerPrefabsSpecifier.PlayersCount;
+
+        if (_initialSpawnPoints.Count != expectedPlayersCount)
+        {
+            Debug.LogError($"初期スポーンポイントの数({_initialSpawnPoints.Count})が期待されるプレイヤー数({expectedPlayersCount})と一致しません。", this);
+            return;
+        }
+
+        foreach (var checkPoint in _checkPoints)
+        {
+            if (checkPoint.SpawnPoints.Count != expectedPlayersCount)
+            {
+                Debug.LogError($"スポーンポイントの数({checkPoint.SpawnPoints.Count})が期待されるプレイヤー数({expectedPlayersCount})と一致しません。", this);
+                return;
+            }
+            foreach (var spawnPoint in checkPoint.SpawnPoints)
+            {
+                if (spawnPoint == null)
+                {
+                    Debug.LogError("スポーンポイントが設定されていません。", this);
+                    return;
+                }
+            }
+        }
     }
 }
