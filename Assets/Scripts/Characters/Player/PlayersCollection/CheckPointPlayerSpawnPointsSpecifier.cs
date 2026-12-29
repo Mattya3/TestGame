@@ -90,7 +90,10 @@ public class CheckPointPlayerSpawnPointsSpecifier : MonoBehaviour, IPlayerSpawnP
 
     private void _ValidateCheckPoints()
     {
-        var checkPointsInScene = FindObjectsByType<CheckPoint>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        var checkPointsInScene = FindObjectsByType<CheckPoint>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None
+        );
         HashSet<CheckPoint> checkPointsSet = new(_checkPoints);
         foreach (var checkPoint in checkPointsInScene)
         {
